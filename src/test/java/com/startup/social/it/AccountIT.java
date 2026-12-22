@@ -73,7 +73,9 @@ class AccountIT extends TransportScenario {
     @Test
     void parallelGuessesDoNotGetAroundTheLimit() {
         String email = registerFreshUser();
-        List<Integer> results = atOnce(40, () -> login(email, "yanlis-parola").status());
+        // Ayrı bir istemci adresi: IP başına sayaç dolunca diğer testler etkilenmesin
+        List<Integer> results = atOnce(40, () -> send("POST", "/api/auth/login", null,
+                Map.of("email", email, "password", "yanlis-parola"), Map.of("X-Forwarded-For", "203.0.113.9")).status());
         long checked = results.stream().filter(status -> status == 401).count();
         assertTrue(checked <= 10, checked + " parola denendi, sınır 10");
         assertEquals(40 - checked, results.stream().filter(status -> status == 429).count(), results.toString());
