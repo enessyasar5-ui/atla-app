@@ -32,7 +32,7 @@ function ProtectedRoutes() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
+      <Router>
         <Routes>
           <Route path="/auth" element={<AuthPage />} />
           {/* Girişsiz yolculuk izleme linki (özellik: trip-safety) */}
