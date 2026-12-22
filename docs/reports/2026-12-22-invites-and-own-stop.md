@@ -34,7 +34,7 @@ Integration tests: 64 before, 79 after. Browser tests: 9 before, 12 after. [CI r
 
 ## What is still open
 
-- There is no admin page. Codes and objections work only with the API.
+- There was no admin page at first. It came [later the same day](2026-12-22-admin-page.md).
 - Only the place to get in can be chosen, not the place to get out.
 - A confirmed warning is not a guarantee. On Altınyol a wrong choice can be dangerous, so I want to watch how people use it.
 

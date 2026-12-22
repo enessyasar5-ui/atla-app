@@ -4,6 +4,7 @@ One short page for each piece of work: what the problem was, what changed, the p
 
 | Date | Report | Result | State |
 |---|---|---|---|
+| 2026-12-22 | [Admin page](2026-12-22-admin-page.md) | Everything that waits for a decision is on one page | draft |
 | 2026-12-22 | [Event and payment modules](2026-12-22-event-payment-modules.md) | Payments no longer know what they are for, and each table has one owner | draft |
 | 2026-12-22 | [Accept once](2026-12-22-accept-once.md) | The "accept" button for waiting passengers works now, and only one driver can use it | draft |
 | 2026-12-22 | [Invites and own stop](2026-12-22-invites-and-own-stop.md) | Employees join with a code, and passengers can choose their own stop | draft |
