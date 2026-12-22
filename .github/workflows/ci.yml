@@ -15,6 +15,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Maven Central bazen "çok fazla istek" (429) der: vazgeçmeden önce bekleyip tekrar dene
+  MAVEN_ARGS: >-
+    -Daether.connector.http.retryHandler.count=8
+    -Daether.connector.http.retryHandler.interval=10000
+
 jobs:
   backend-unit:
     name: Backend birim testleri
