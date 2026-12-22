@@ -36,6 +36,7 @@ class ReservationService implements Reservations {
     private final EventRepository eventRepository;
     private final CompanyMembershipRepository companyMembershipRepository;
     private final ReservationPayments payments;
+    private final UnpaidReservations unpaid;
     /** Etkinliğe bu kadar saatten fazla varken iptal: tam iade; daha az: iade yok. */
     private final int freeCancelHours;
 
@@ -43,11 +44,13 @@ class ReservationService implements Reservations {
                        EventRepository eventRepository,
                        CompanyMembershipRepository companyMembershipRepository,
                        ReservationPayments payments,
+                       UnpaidReservations unpaid,
                        @Value("${app.reservations.free-cancel-hours:24}") int freeCancelHours) {
         this.reservationRepository = reservationRepository;
         this.eventRepository = eventRepository;
         this.companyMembershipRepository = companyMembershipRepository;
         this.payments = payments;
+        this.unpaid = unpaid;
         this.freeCancelHours = freeCancelHours;
     }
 
@@ -67,6 +70,7 @@ class ReservationService implements Reservations {
             throw new ConflictException("EVENT_PAST", "Cannot reserve: Event date has already passed for event id: " + eventId);
         }
 
+        unpaid.releaseFor(eventId);
         if (reservationRepository.countByEvent_IdAndStatusIn(eventId, ReservationStatus.TAKES_A_PLACE) >= event.getCapacity()) {
             throw new ConflictException("EVENT_FULL", "Cannot reserve: Event capacity is full for event id: " + eventId);
         }
@@ -156,6 +160,9 @@ class ReservationService implements Reservations {
         if (!reservation.getUser().getId().equals(user.getId())) {
             throw new ForbiddenException("You can only initialize payment for your own reservation");
         }
+        if (reservation.getStatus() == ReservationStatus.EXPIRED || unpaid.overdue(reservation)) {
+            throw new ConflictException("RESERVATION_EXPIRED", "Ödeme süresi doldu, yeniden yer ayırabilirsin");
+        }
         if (reservation.getStatus() != ReservationStatus.AWAITING_PAYMENT) {
             throw new ConflictException("This reservation does not require payment");
         }
@@ -201,6 +208,7 @@ class ReservationService implements Reservations {
                 : "Platform");
         dto.setPaymentRequired(reservation.getStatus() == ReservationStatus.AWAITING_PAYMENT);
         dto.setAmountToPay(reservation.getAmountToPay());
+        dto.setPayUntil(reservation.getStatus() == ReservationStatus.AWAITING_PAYMENT ? unpaid.payUntil(reservation) : null);
         dto.setArrivalByCar(reservation.isArrivalByCar());
         if (reservation.getSelectedPackage() != null) {
             dto.setPackageId(reservation.getSelectedPackage().getId());

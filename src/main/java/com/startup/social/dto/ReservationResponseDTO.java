@@ -15,6 +15,8 @@ public class ReservationResponseDTO {
     private Long eventId;
     private String venueName;
     private boolean paymentRequired;
+    /** Ödeme bekleniyorsa son an; geçince yer açılır. */
+    private LocalDateTime payUntil;
     private java.math.BigDecimal amountToPay;
     private Long packageId;
     private String packageName;

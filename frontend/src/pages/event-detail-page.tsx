@@ -355,6 +355,9 @@ export function EventDetailPage() {
             ) : (
               <p>{t('Durum:')} {result.status}</p>
             )}
+            {result.payUntil ? (
+              <p>{t('Yerin saat {time} olana kadar ayrıldı. O zamana kadar ödenmezse başkasına açılır.', { time: new Date(result.payUntil).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) })}</p>
+            ) : null}
           </div>
           <button
             type="button"

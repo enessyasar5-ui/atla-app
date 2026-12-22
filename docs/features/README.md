@@ -112,6 +112,12 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Uç:** `POST /api/reservations/{id}/cancel`
 - **Ön yüz:** `frontend/src/features/reservation-cancel/*` (etkinlik sayfası)
 
+## reservation-expiry — Ödenmeyen yer düşer
+- **Kural:** Ücretli etkinlikte ayrılan yer `APP_RESERVATIONS_PAY_WITHIN_MINUTES` (varsayılan 30) dakika içinde ödenmezse açılır. Onaylı ve sponsorlu yerler etkilenmez.
+- Süre dolduktan sonra gelen ödeme yeri geri açmaz; log'a "İADE GEREKLİ" düşer.
+- **Dikkat:** Ödeme sağlayıcısı bağlanana kadar uygulamada ödeme düğmesi yok, bu yüzden ücretli etkinlikteki her yer 30 dakikada düşer.
+- **Dosyalar:** `event/UnpaidReservations.java`
+
 ## event-rides — Etkinliğe birlikte git
 - **Ne yapar:**
   - Etkinlik sayfasında o etkinliğe giden, yaklaşan ya da aktif sürüşler listelenir. Yalnızca onaylı sürücüler, ilk ad.

@@ -69,6 +69,7 @@ export const EVENTS_EN: Record<string, string> = {
   'Rezervasyon iptal edildi. {amount} TL iade edilecek.': 'Reservation cancelled. {amount} TL will be refunded.',
   'Rezervasyon iptal edildi. {amount} TL iaden bekliyor, henüz gönderilmedi.': 'Reservation cancelled. Your refund of {amount} TL is waiting and has not been sent yet.',
   'Rezervasyon iptal edildi.': 'Reservation cancelled.',
+  'Yerin saat {time} olana kadar ayrıldı. O zamana kadar ödenmezse başkasına açılır.': 'Your place is held until {time}. If it is not paid by then, it opens for somebody else.',
   'Bu etkinlikte rezervasyonun var': 'You have a reservation for this event',
   'Şimdi iptal edersen ücretin tamamı iade edilir.': 'Cancel now for a full refund.',
   'Etkinliğe 24 saatten az kaldı: iptal edebilirsin ama ücret iade edilmez.': 'Less than 24 hours to go: you can cancel, but there is no refund.',

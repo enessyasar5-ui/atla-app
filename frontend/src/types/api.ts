@@ -161,6 +161,8 @@ export interface ReservationResponse {
   eventTitle: string;
   venueName: string;
   paymentRequired: boolean;
+  /** Ödeme için son an; geçince yer açılır */
+  payUntil?: string | null;
   amountToPay: number;
   packageId?: number;
   packageName?: string;

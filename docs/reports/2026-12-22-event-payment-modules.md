@@ -24,7 +24,7 @@
 
 **What is still open.**
 
-- A reservation that is never paid keeps its place forever. It needs a time limit, for example 30 minutes. That is a product decision.
+- A reservation that was never paid kept its place forever. I decided on 30 minutes the same evening. Nobody can pay in the app yet, so for now every place at a paid event opens again after that time.
 - Who comes by car pays half, but nobody checks it.
 - The data export still reads the reservations table directly.
 

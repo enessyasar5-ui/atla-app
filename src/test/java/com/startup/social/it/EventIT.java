@@ -34,6 +34,8 @@ class EventIT extends ApiIT {
     private EventRepository events;
     @Autowired
     private UserRepository users;
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate sql;
 
     private String user;
 
@@ -165,6 +167,40 @@ class EventIT extends ApiIT {
         assertFalse(mine(reservation).path("freeCancellation").asBoolean());
     }
 
+    @Test
+    void anUnpaidPlaceIsFreeAgainAfterThirtyMinutes() throws Exception {
+        long id = paidEvent(1, 5);
+        long reservation = reserve(user, id, packageId(id, 0), false).body().path("id").asLong();
+        LocalDateTime payUntil = LocalDateTime.parse(mine(reservation).path("payUntil").asString());
+        long minutes = java.time.Duration.between(LocalDateTime.now(), payUntil).toMinutes();
+        assertTrue(minutes >= 28 && minutes <= 30, "kalan süre: " + minutes);
+        String other = newUser();
+        assertProblem(409, "EVENT_FULL", reserve(other, id, packageId(id, 0), false));
+
+        makeOlder(reservation, 29);
+        Thread.sleep(1_500); // zamanlanmış iş en az bir kez çalışsın
+        assertEquals("AWAITING_PAYMENT", mine(reservation).path("status").asString());
+
+        makeOlder(reservation, 31);
+        for (int i = 0; i < 40 && !"EXPIRED".equals(mine(reservation).path("status").asString()); i++) {
+            Thread.sleep(250);
+        }
+        assertEquals("EXPIRED", mine(reservation).path("status").asString());
+        assertTrue(mine(reservation).path("payUntil").isNull());
+        assertEquals(1, call("GET", "/api/events/" + id, user, null).body().path("remainingCapacity").asInt());
+        assertProblem(409, "RESERVATION_EXPIRED", call("POST", "/api/payments/checkout/init?reservationId=" + reservation, user, null));
+        assertEquals(200, reserve(other, id, packageId(id, 0), false).status());
+    }
+
+    @Test
+    void aConfirmedPlaceNeverExpires() throws Exception {
+        long id = event(EventPaymentMode.COMPANY_SPONSORED, 1, LocalDateTime.now().plusDays(3), false);
+        long reservation = reserve(user, id, null, false).body().path("id").asLong();
+        makeOlder(reservation, 600);
+        Thread.sleep(1_500);
+        assertEquals("CONFIRMED", mine(reservation).path("status").asString());
+    }
+
     // --- ödeme başlatma ve abonelik planları
 
     @Test
@@ -195,6 +231,10 @@ class EventIT extends ApiIT {
     }
 
     // --- yardımcılar
+
+    private void makeOlder(long reservationId, int minutes) {
+        sql.update("update reservations set created_at = ? where id = ?", java.sql.Timestamp.valueOf(LocalDateTime.now().minusMinutes(minutes)), reservationId);
+    }
 
     private long paidEvent(int capacity, int daysAhead) {
         return event(EventPaymentMode.USER_PAID, capacity, LocalDateTime.now().plusDays(daysAhead), true);
