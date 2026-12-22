@@ -61,7 +61,9 @@ export function SafetyActions({ rideRequestId }: { rideRequestId?: number }) {
     onSuccess: (result) => {
       setMessage(result.smsSent
         ? t('{name} kişisine konumun gönderildi.', { name: result.contactName ?? '' })
-        : t('Acil durum kaydedildi. Acil durum kişisi eklemek için Profil\'e git.'));
+        : result.contactName
+          ? t('{name} kişisine SMS gönderilemedi. Onu kendin ara.', { name: result.contactName })
+          : t('Acil durum kaydedildi. Acil durum kişisi eklemek için Profil\'e git.'));
     },
   });
 
@@ -240,7 +242,7 @@ export function EmergencyContactForm() {
   return (
     <div className="space-y-2 rounded-[18px] border border-[var(--kenar)] bg-[var(--kart)] p-4">
       <p className="text-sm font-semibold text-[var(--baslik)]">{t('Acil durum kişisi')}</p>
-      <p className="text-xs text-[var(--altmetin)]">{t('Acil butona basınca bu kişiye SMS ile canlı konumun gider.')}</p>
+      <p className="text-xs text-[var(--altmetin)]">{t('Acil buton 112 aramasını açar. Bu kişiye otomatik SMS henüz gitmiyor.')}</p>
       <input className={inputClass} placeholder={t('Ad')} value={name ?? query.data?.name ?? ''} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
       <input className={inputClass} placeholder={t('Telefon (05xx...)')} inputMode="tel" value={phone ?? query.data?.phone ?? ''} onChange={(e) => { setPhone(e.target.value); setSaved(false); }} />
       <button type="button" disabled={mutation.isPending} onClick={() => mutation.mutate()} className="rounded-[12px] bg-[var(--ana)] px-4 py-2 text-xs font-semibold text-[var(--ana-yazi)] disabled:opacity-45">

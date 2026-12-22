@@ -29,6 +29,8 @@ All protected endpoints require a bearer token from `POST /api/auth/login`.
 - `POST /api/payments/checkout/init?reservationId={id}`
 - `POST /api/payments/webhooks/iyzico`
 
+The webhook body is signed (HMAC-SHA256) and has `conversationId`, `status` (`SUCCEEDED` or `FAILED`), `paidPrice` and `providerPaymentId`. `paidPrice` must be the same as the expected amount, or the answer is 409 `PAYMENT_AMOUNT_MISMATCH`. Sending the same message again changes nothing. This is our own format. The iyzico documentation lists no price in its message, so the iyzico adapter must first ask iyzico for the payment details.
+
 ## Subscriptions
 
 - `GET /api/subscriptions/plans`

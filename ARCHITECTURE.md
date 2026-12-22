@@ -2,7 +2,7 @@
 
 This page is about the code of Atla: how it's built, why, and what is still weak. The [README](README.md) explains how to run it.
 
-Atla is a ride sharing and events app. The backend is Java 21 and Spring Boot 3.5 with MySQL. The frontend is React and TypeScript.
+Atla is a ride sharing and events app. The backend is Java 21 and Spring Boot 4.1 with MySQL. The frontend is React and TypeScript.
 
 ## How it's built
 
@@ -46,19 +46,23 @@ The tests use 25 saved İzmir routes, so they run without calling Google.
 - **Two people, one last seat:** the event or route row is locked in the database while the seat count is checked, so two requests can't both take the last seat.
 - **Boarding PIN:** it locks after 5 wrong tries, and the driver's app never receives the PIN.
 - **Google costs:** `GoogleApiBudget` stops calling Google at a daily limit. Routes and walking distances then use a simpler estimate, and place search returns nothing.
+- **Payment messages:** a message counts once, and only with the right signature and amount. The payment row is locked while this happens.
 - **Default secret:** the app doesn't start with the old JWT key that was public.
 
 ## Tests
 
-From the last CI run on `main` (1 December 2026):
+From the CI runs of 22 December 2026:
 
 | Check | Result |
 |---|---|
 | Unit tests | 80 passed |
-| Integration and security tests, with a real MySQL | 32 passed |
-| Frontend build | passed |
-| Browser tests (Playwright) | **did not run**: this Playwright version can't install Chromium on the new CI image |
-| Security scan (21 December) | secret scan passed, the other three **fail** |
+| Integration and security tests, with a real MySQL | 41 passed |
+| Browser tests (Playwright) | 9 passed |
+| Frontend: types and build | passed |
+| Backend container: builds, starts, is not root | passed |
+| Security scans (secrets, packages, code) | passed |
+
+How it got there: [security report](docs/reports/2026-12-22-security.md).
 
 The integration tests act like an attacker. For example, they send a token signed with the wrong key, or try to cancel another person's ride. More in [docs/testing.md](docs/testing.md) (Turkish).
 
@@ -66,8 +70,8 @@ The integration tests act like an attacker. For example, they send a token signe
 
 - `TransportService` has about 2,400 lines and does too many jobs. I want to split it into route offers, ride requests and trips.
 - `SocialApplication` also creates the demo data. That should be its own class.
-- Payments and SMS are not real yet. The stand-in refund even returns "success", so the app would show a refund that didn't happen.
-- The backend container runs as root. The security scan found this, and I still have to fix it.
+- Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.
+- Nobody can join a company from the app yet. New users start without one.
 - `RoadClassifier` is all static methods, so it can't be swapped like the interfaces above.
 - The database changes with `ddl-auto=update`. There's no migration tool yet.
 - The login limit and the Google limit are kept in memory, so they only work with one server.

@@ -1,0 +1,11 @@
+# Reports
+
+One short page for each piece of work: what the problem was, what changed, the proof, and what is still open.
+
+| Date | Report | Result | State |
+|---|---|---|---|
+| 2026-12-22 | [Security, step 1](2026-12-22-security.md) | All CI and security checks are green, and free rides through the demo company are closed | draft |
+
+"Draft" means that I haven't read and approved the text yet.
+
+I work on this project with an AI assistant (Claude Code). It wrote most of this code and the first version of these reports. The numbers come from CI runs, and each report links to them.

@@ -1,7 +1,7 @@
 # Claude handoff — read this before changing code (December 2026)
 
 Audience: an AI coding assistant working on this repo. Human-facing summary: `docs/ekip-notu-2026-12.md`.
-Product name is **Atla!** (repo/package still called `social`). Backend: Spring Boot 3.5 / Java 21 / MySQL. Frontend: Vite + React 18 + Tailwind v4 (`frontend/`). UI language: Turkish first (i18n via `useT()`).
+Product name is **Atla!** (repo/package still called `social`). Backend: Spring Boot 4.1 (JSON: Jackson 3, `tools.jackson.*`) / Java 21 / MySQL. Frontend: Vite + React 18 + Tailwind v4 (`frontend/`). UI language: Turkish first (i18n via `useT()`).
 
 ## Branch state
 - `main`: merged `onurtamer` + Atla! rebrand + safe pickup rules + optional features (flags) + JWT/demo-seed hardening + test/CI infrastructure.
@@ -14,7 +14,7 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 4. **Boarding PIN** is only ever returned to the passenger (`TransportService.toRideRequestResponse(request, viewer)`). Never put it in a driver-facing DTO.
 5. **Pickup/drop-off selection** goes through `StopPointSelector` + `RoadClassifier`. Never project onto the raw route without `NoStopRange`s. Rule changes need a case in `RoadClassifierIzmirTest` and must keep `RoadClassifierFieldTest` green.
 6. **Secrets**: never commit `.env`, `*.log`, keys or the ESHOT-derived data changes without the license header. `.gitleaks.toml` allowlists only test values.
-7. **External services are optional**: Google (Routes/Roads/Places), Web Push, SMS, refunds degrade gracefully when unconfigured. Keep that property (tests run with them off). Google calls go through `GoogleApiBudget`.
+7. **External services are optional**: Google (Routes/Roads/Places), Web Push, SMS, refunds degrade gracefully when unconfigured. Keep that property (tests run with them off). A stand-in must never report success for something that did not happen (`RefundGateway` returns false). Google calls go through `GoogleApiBudget`.
 
 ## Where things live
 - Feature flags: `config/FeatureFlags.java` (`app.features.<name>=false` disables; unlisted = on), `GET /api/features`, frontend `lib/features.ts` → `useFeature('<name>')`. Catalog with removal instructions: `docs/features/README.md`.
@@ -29,7 +29,7 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 - Backend unit tests: `.\scripts\maven.ps1 test` (Windows wrapper) / `mvn -B test` (CI, Linux).
 - Integration + security tests: `.\scripts\test-integration.ps1` → `mvn verify -Pintegration` against `social_db_it` (recreated each run; config `src/test/resources/it.properties`).
 - E2E: `.\scripts\test-e2e.ps1` (Playwright in `e2e/`, starts its own backend :8091 on `social_db_e2e` and frontend :5174).
-- Frontend: verify with `npx vite build`. `tsc -b` has ~100 pre-existing errors; do not treat them as regressions.
+- Frontend: verify with `npx tsc -b --force` and `npx vite build`; both must pass (CI checks both).
 - Run locally: backend `.\scripts\run-backend.ps1` (needs `APP_DB_PASSWORD`; reads root `.env` via `spring.config.import`), frontend `npm run dev` in `frontend/`.
 
 ## CI (GitHub Actions)

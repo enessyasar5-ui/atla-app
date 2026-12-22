@@ -51,6 +51,14 @@ Uygulama gerçek bir portta açılır, istekler gerçek HTTP ile atılır. Güve
 - Profil güncellemesiyle rol ya da puan yazılamaz.
 - Girişsiz izleme sayfası e-posta ya da telefon göstermez, yalnızca sürücünün ilk adını gösterir; link tahmin edilemez uzunlukta.
 
+**`PaymentWebhookIT`: ödeme bildirimi**
+- İmzasız ya da yanlış imzalı bildirim reddedilir.
+- Aynı bildirim 7 kez gelse de (6'sı aynı anda) tek dönem abonelik verilir.
+- Tutar eksik ya da yanlışsa ödeme kabul edilmez.
+- Abonelik süresi ödeme gelince başlar; erken yenileyen kalan gününü kaybetmez.
+- İptalden sonra gelen ödeme, bırakılan yeri geri açmaz.
+- Gönderilemeyen iade "bekliyor" görünür, "yapıldı" görünmez.
+
 Yeni bir uç nokta eklenince: girişsiz 401 listesine ve gerekiyorsa `AccessControlIT`'e bir satır ekle.
 
 ## 3. Uçtan uca testler (`e2e/`)
@@ -96,4 +104,4 @@ Her push'ta ve her pazartesi 09:00'da çalışır.
 
 - Testler yalnızca yazılmış senaryoları yakalar. Yeni bir özellik ya da bulunan her hata yeni bir testle gelmeli.
 - Uçtan uca testler demo verisine dayanır. Demo verisi (`SocialApplication.seedData`) değişirse `e2e/tests/helpers.ts` ve `ApiIT` sabitleri güncellenmeli.
-- Ön yüz `tsc` tip kontrolü eski hatalar yüzünden CI'da çalıştırılmıyor, yalnızca `vite build` çalışıyor. Lint bilgi amaçlı (kırmaz).
+- Lint bilgi amaçlı (kırmaz): eski kodda hâlâ uyarı ve hata var. Tip kontrolü (`tsc`) ise CI'yı kırar.

@@ -2,7 +2,7 @@
 
 ## Stack
 
-- Spring Boot 3.5
+- Spring Boot 4.1
 - Spring Web
 - Spring Data JPA
 - Spring Security

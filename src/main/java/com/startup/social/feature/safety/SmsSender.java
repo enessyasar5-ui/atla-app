@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * SMS gönderimi. Varsayılan: yalnızca log'a yazar (gerçek SMS gitmez).
+ * SMS gönderimi. Varsayılan: SMS gitmez, log'a "gönderilmedi" yazar.
  * Gerçek sağlayıcı (Netgsm, İleti Merkezi vb.) için bu arayüzü uygulayan bir @Component ekle;
  * o zaman varsayılan devre dışı kalır. Bkz. docs/features/README.md → trip-safety.
  */
@@ -26,7 +26,8 @@ public interface SmsSender {
         SmsSender loggingSmsSender() {
             return (phone, message) -> {
                 String masked = phone == null || phone.length() < 4 ? "***" : "***" + phone.substring(phone.length() - 4);
-                LOGGER.warn("SMS provider not configured; SMS to {} NOT sent: {}", masked, message);
+                // Mesaj loglanmaz: içinde kişinin adı ve canlı konum linki var.
+                LOGGER.warn("SMS provider not configured; SMS to {} NOT sent", masked);
                 return false;
             };
         }

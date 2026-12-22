@@ -47,8 +47,8 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - Yolculuk bitince kapanır. 7 günden eski linkler gece silinir (privacy).
 - **Acil durum:**
   - 3 saniye basılı tutunca `tel:112` açılır.
-  - Aynı anda acil durum kişisine SMS ile izleme linki ve plaka gider.
-- **SMS:** `feature/safety/SmsSender.java` arayüzü. Varsayılanı **yalnızca log'a yazar**. Gerçek SMS için Netgsm, İleti Merkezi vb. bir sağlayıcıyla bu arayüzü uygulayan bir `@Component` ekle.
+  - SMS sağlayıcısı bağlanınca acil durum kişisine izleme linki ve plaka gider. **Bugün SMS gitmiyor**, ekranda da böyle yazar.
+- **SMS:** `feature/safety/SmsSender.java` arayüzü. Varsayılanı SMS göndermez, log'a yalnızca "gönderilmedi" yazar (mesaj içeriği yazılmaz). Gerçek SMS için Netgsm, İleti Merkezi vb. bir sağlayıcıyla bu arayüzü uygulayan bir `@Component` ekle.
 - **Canlı konum:** `service/LiveLocationStore` yalnızca **bellekte** tutulur, veritabanına yazılmaz.
 - **Uçlar:**
   - `POST /api/safety/share-links`
@@ -95,7 +95,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - Etkinliğe `APP_RESERVATIONS_FREE_CANCEL_HOURS` (varsayılan 24) saatten fazla varken iptal: **tam iade**.
   - Daha az kaldıysa iade yok.
   - Her durumda yer geri açılır.
-- **İade:** `payment/RefundGateway.java`. Varsayılanı **sandbox**: para hareketi yok, log. iyzico canlı anahtarları gelince iyzico Refund API ile uygulanır.
+- **İade:** `payment/RefundGateway.java`. Varsayılanı para göndermez ve bunu söyler: yanıtta `pendingRefundAmount` dolar, ekranda "iaden bekliyor" yazar, log'a hata düşer. iyzico canlı anahtarları gelince iyzico Refund API ile uygulanır.
 - **Uç:** `POST /api/reservations/{id}/cancel`
 - **Ön yüz:** `frontend/src/features/reservation-cancel/*` (etkinlik sayfası)
 
