@@ -17,9 +17,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * dakikada bir temizlenir. Rastgele e-postalarla bombardiman bellegi sisiremez; sinir dolarsa
  * yeni anahtar acilmaz (o anahtar icin sayim yapilmaz) ve uyari loglanir.
  *
- * Hesap bazli sayim burada DEGIL, veritabaninda tutulur (kullanici satiri): boylece sunucu
- * yeniden baslasa da kaybolmaz ve var olmayan e-postalar bellek harcamaz.
- *
  * Not: Tek sunucu icin. Birden fazla sunucuya cikilirsa Redis gibi paylasimli depoya tasinmali.
  */
 @Component
@@ -80,6 +77,47 @@ public class LoginRateLimiter {
             }
             w.count++;
         }
+    }
+
+    /**
+     * Denemeyi sayar ve izin verir; sınır dolduysa saymadan reddeder. Denetim ve sayım tek adımdır: önce
+     * {@link #isBlocked}, sonra {@link #recordFailure} çağırmak aynı anda gelen isteklerin hepsini geçirir.
+     */
+    public boolean tryAcquire(String key, int max) {
+        long now = System.currentTimeMillis();
+        if (windows.size() >= maxEntries && !windows.containsKey(key)) {
+            purgeExpired();
+            if (windows.size() >= maxEntries) {
+                warnCapReached(now);
+                return true;
+            }
+        }
+        boolean[] allowed = {false};
+        windows.compute(key, (k, existing) -> {
+            Window w = existing == null ? new Window(now) : existing;
+            synchronized (w) {
+                if (now - w.windowStart > windowMs) {
+                    w.windowStart = now;
+                    w.count = 0;
+                }
+                if (w.count < max) {
+                    w.count++;
+                    allowed[0] = true;
+                }
+            }
+            return w;
+        });
+        return allowed[0];
+    }
+
+    /** {@link #tryAcquire} ile sayılan denemeyi geri alır (deneme başarılıydı). */
+    public void release(String key) {
+        windows.computeIfPresent(key, (k, w) -> {
+            synchronized (w) {
+                w.count = Math.max(0, w.count - 1);
+                return w.count == 0 ? null : w;
+            }
+        });
     }
 
     public void reset(String key) {

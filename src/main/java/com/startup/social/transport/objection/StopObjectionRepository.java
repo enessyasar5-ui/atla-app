@@ -14,4 +14,6 @@ interface StopObjectionRepository extends JpaRepository<StopObjection, Long> {
                                                                              double minLongitude, double maxLongitude);
 
     long countByUserIdAndCreatedAtAfter(Long userId, LocalDateTime after);
+
+    List<StopObjection> findAllByUserId(Long userId);
 }

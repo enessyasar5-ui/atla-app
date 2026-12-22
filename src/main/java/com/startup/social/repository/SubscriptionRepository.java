@@ -10,6 +10,8 @@ import java.util.Optional;
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
     Optional<Subscription> findFirstByUserIdAndStatusOrderByEndDateDesc(Long userId, String status);
 
+    java.util.List<Subscription> findAllByUser_Id(Long userId);
+
     @Transactional
     void deleteAllByUser_IdIn(Collection<Long> userIds);
 }

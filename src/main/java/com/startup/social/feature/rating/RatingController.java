@@ -1,6 +1,6 @@
 package com.startup.social.feature.rating;
 
-import com.startup.social.service.UserService;
+import com.startup.social.account.Accounts;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,21 +14,21 @@ import java.util.Map;
 public class RatingController {
 
     private final RatingService ratingService;
-    private final UserService userService;
+    private final Accounts accounts;
 
-    public RatingController(RatingService ratingService, UserService userService) {
+    public RatingController(RatingService ratingService, Accounts accounts) {
         this.ratingService = ratingService;
-        this.userService = userService;
+        this.accounts = accounts;
     }
 
     @PostMapping("/api/ratings")
     public ResponseEntity<RatingService.RatingSummary> rate(@RequestBody RatingService.RatingRequest request) {
-        return ResponseEntity.ok(ratingService.rate(userService.getCurrentUser(), request));
+        return ResponseEntity.ok(ratingService.rate(accounts.current(), request));
     }
 
     @GetMapping("/api/ratings/pending")
     public ResponseEntity<List<RatingService.PendingRating>> pending() {
-        return ResponseEntity.ok(ratingService.pending(userService.getCurrentUser()));
+        return ResponseEntity.ok(ratingService.pending(accounts.current()));
     }
 
     @GetMapping("/api/ratings/users/{userId}")
@@ -38,7 +38,7 @@ public class RatingController {
 
     @PostMapping("/api/reports")
     public ResponseEntity<RatingService.ReportView> report(@RequestBody RatingService.ReportRequest request) {
-        return ResponseEntity.ok(ratingService.report(userService.getCurrentUser(), request));
+        return ResponseEntity.ok(ratingService.report(accounts.current(), request));
     }
 
     @GetMapping("/api/admin/reports")

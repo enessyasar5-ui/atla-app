@@ -1,5 +1,6 @@
 package com.startup.social.transport.request;
 
+import com.startup.social.account.Accounts;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.dto.RideRequestCreateRequestDTO;
 import com.startup.social.dto.RideRequestResponseDTO;
@@ -23,7 +24,6 @@ import com.startup.social.feature.push.PushService;
 import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.subscription.Subscriptions;
-import com.startup.social.repository.UserRepository;
 import com.startup.social.driver.DriverPoints;
 import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.match.Matches;
@@ -67,12 +67,12 @@ class RideRequestService implements RideRequests {
     private final PushService pushes;
     private final FeatureFlags features;
     private final WaitingPassengers waiting;
-    private final UserRepository users;
+    private final Accounts accounts;
 
     RideRequestService(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                        RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
                        DriverPoints points, ReferralService referrals, PushService pushes, FeatureFlags features,
-                       WaitingPassengers waiting, UserRepository users) {
+                       WaitingPassengers waiting, Accounts accounts) {
         this.rideRequests = rideRequests;
         this.subscriptions = subscriptions;
         this.routes = routes;
@@ -86,7 +86,7 @@ class RideRequestService implements RideRequests {
         this.pushes = pushes;
         this.features = features;
         this.waiting = waiting;
-        this.users = users;
+        this.accounts = accounts;
     }
 
     @Transactional
@@ -385,7 +385,7 @@ class RideRequestService implements RideRequests {
         rideRequest.setStatus(RideRequestStatus.CANCELLED);
         rideRequest.setNoShow(true);
         User passenger = rideRequest.getPassenger();
-        users.addNoShow(passenger.getId());
+        accounts.addNoShow(passenger.getId());
         RideRequest saved = rideRequests.save(rideRequest);
         routes.redraw(saved.getRouteOffer());
         push(passenger.getId(), "Sürücü seni bulamadı",

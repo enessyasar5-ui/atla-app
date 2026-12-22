@@ -1,5 +1,8 @@
 package com.startup.social.feature.referral;
 
+import com.startup.social.account.Accounts;
+import com.startup.social.account.SignUpStep;
+import com.startup.social.dto.AuthRegisterRequestDTO;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.RideRequest;
 import com.startup.social.entity.User;
@@ -21,7 +24,7 @@ import java.util.Optional;
  * puan toplamayı zorlaştırmak için ödül kayıtta değil, gerçek yolculukta verilir.
  */
 @Service
-public class ReferralService {
+public class ReferralService implements SignUpStep {
 
     static final String FEATURE = "referral";
     static final int REWARD_POINTS = 50;
@@ -32,13 +35,16 @@ public class ReferralService {
     public record ReferralSummary(String code, String link, long invitedCount, long rewardedCount, int rewardPoints) {
     }
 
+    private final Accounts accounts;
     private final UserRepository userRepository;
     private final FeatureFlags featureFlags;
     private final String publicBaseUrl;
 
-    public ReferralService(UserRepository userRepository,
+    public ReferralService(Accounts accounts,
+                           UserRepository userRepository,
                            FeatureFlags featureFlags,
                            @Value("${app.public-base-url:http://localhost:5173}") String publicBaseUrl) {
+        this.accounts = accounts;
         this.userRepository = userRepository;
         this.featureFlags = featureFlags;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
@@ -47,25 +53,21 @@ public class ReferralService {
     @Transactional
     public ReferralSummary summary(User user) {
         featureFlags.require(FEATURE);
-        String code = ensureCode(user);
+        String code = ensureCode(accounts.lock(user.getId()));
         return new ReferralSummary(code, publicBaseUrl + "/auth?davet=" + code,
                 userRepository.countByReferredBy_Id(user.getId()),
                 userRepository.countByReferredBy_IdAndReferralRewardedTrue(user.getId()),
                 REWARD_POINTS);
     }
 
-    /** Kayıt sırasında: geçerli kod varsa yeni kullanıcıyı davet edene bağla (kendi kodu olamaz, sessizce yok sayılır). */
-    @Transactional
-    public void attachInviter(User newUser, String inviteCode) {
+    /** Geçerli kod varsa yeni kullanıcıyı davet edene bağlar; yanlış kod kaydı durdurmaz. */
+    @Override
+    public void signedUp(User newUser, AuthRegisterRequestDTO request) {
+        String inviteCode = request.getInviteCode();
         if (!featureFlags.isEnabled(FEATURE) || inviteCode == null || inviteCode.isBlank()) {
             return;
         }
-        userRepository.findByInviteCode(inviteCode.trim().toUpperCase(Locale.ROOT))
-                .filter(inviter -> !inviter.getId().equals(newUser.getId()))
-                .ifPresent(inviter -> {
-                    newUser.setReferredBy(inviter);
-                    userRepository.save(newUser);
-                });
+        userRepository.findByInviteCode(inviteCode.trim().toUpperCase(Locale.ROOT)).ifPresent(newUser::setReferredBy);
     }
 
     /** Yolculuk tamamlanınca çağrılır: davetlinin ilk gerçek yolculuğuysa iki tarafa ödül. */
@@ -100,7 +102,6 @@ public class ReferralService {
             Optional<User> taken = userRepository.findByInviteCode(code.toString());
             if (taken.isEmpty()) {
                 user.setInviteCode(code.toString());
-                userRepository.save(user);
                 return code.toString();
             }
         }

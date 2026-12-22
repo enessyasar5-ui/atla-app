@@ -1,5 +1,6 @@
 package com.startup.social.feature.safety;
 
+import com.startup.social.account.Accounts;
 import com.startup.social.driver.Drivers;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.DriverProfile;
@@ -14,7 +15,6 @@ import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.TripSessionRepository;
-import com.startup.social.repository.UserRepository;
 import com.startup.social.service.LiveLocationStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +65,7 @@ public class SafetyService {
     private final RideRequestRepository rideRequestRepository;
     private final TripSessionRepository tripSessionRepository;
     private final Drivers drivers;
-    private final UserRepository userRepository;
+    private final Accounts accounts;
     private final LiveLocationStore liveLocationStore;
     private final SmsSender smsSender;
     private final FeatureFlags featureFlags;
@@ -75,7 +75,7 @@ public class SafetyService {
                          RideRequestRepository rideRequestRepository,
                          TripSessionRepository tripSessionRepository,
                          Drivers drivers,
-                         UserRepository userRepository,
+                         Accounts accounts,
                          LiveLocationStore liveLocationStore,
                          SmsSender smsSender,
                          FeatureFlags featureFlags,
@@ -84,7 +84,7 @@ public class SafetyService {
         this.rideRequestRepository = rideRequestRepository;
         this.tripSessionRepository = tripSessionRepository;
         this.drivers = drivers;
-        this.userRepository = userRepository;
+        this.accounts = accounts;
         this.liveLocationStore = liveLocationStore;
         this.smsSender = smsSender;
         this.featureFlags = featureFlags;
@@ -171,11 +171,11 @@ public class SafetyService {
         if (phone != null && !phone.isBlank() && (phone.length() < 10 || phone.length() > 15)) {
             throw new BadRequestException("INVALID_PHONE", "Telefon numarası geçersiz");
         }
-        user.setEmergencyContactName(contact == null || contact.name() == null || contact.name().isBlank()
+        User locked = accounts.lock(user.getId());
+        locked.setEmergencyContactName(contact == null || contact.name() == null || contact.name().isBlank()
                 ? null : contact.name().trim().substring(0, Math.min(120, contact.name().trim().length())));
-        user.setEmergencyContactPhone(phone == null || phone.isBlank() ? null : phone);
-        userRepository.save(user);
-        return emergencyContact(user);
+        locked.setEmergencyContactPhone(phone == null || phone.isBlank() ? null : phone);
+        return emergencyContact(locked);
     }
 
     private RideRequest loadParticipating(User user, Long rideRequestId) {

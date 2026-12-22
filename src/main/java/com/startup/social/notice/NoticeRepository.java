@@ -16,7 +16,5 @@ interface NoticeRepository extends JpaRepository<Notice, Long> {
     @Query("update Notice n set n.readAt = :now where n.user.id = :userId and n.readAt is null")
     void markAllRead(@Param("userId") Long userId, @Param("now") LocalDateTime now);
 
-    @Modifying
-    @Query("delete from Notice n where n.user.id = :userId")
-    void deleteAllOf(@Param("userId") Long userId);
+    List<Notice> findAllByUserId(Long userId);
 }

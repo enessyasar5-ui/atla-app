@@ -1,6 +1,6 @@
 package com.startup.social.company;
 
-import com.startup.social.service.UserService;
+import com.startup.social.account.Accounts;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,16 +25,16 @@ class CompanyController {
     }
 
     private final Companies companies;
-    private final UserService users;
+    private final Accounts accounts;
 
-    CompanyController(Companies companies, UserService users) {
+    CompanyController(Companies companies, Accounts accounts) {
         this.companies = companies;
-        this.users = users;
+        this.accounts = accounts;
     }
 
     @PostMapping("/api/company/join")
     ResponseEntity<Companies.CompanyView> join(@RequestBody JoinRequest request) {
-        return ResponseEntity.ok(companies.join(users.getCurrentUser(), request.code()));
+        return ResponseEntity.ok(companies.join(accounts.current(), request.code()));
     }
 
     @GetMapping("/api/admin/companies")

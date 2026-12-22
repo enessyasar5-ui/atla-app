@@ -9,7 +9,7 @@ import com.startup.social.dto.VirtualStopResponseDTO;
 import com.startup.social.entity.ContextType;
 import com.startup.social.transport.match.Matches;
 import com.startup.social.transport.stop.Stops;
-import com.startup.social.service.UserService;
+import com.startup.social.account.Accounts;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,22 +22,22 @@ public class StopController {
 
     private final Stops stops;
     private final Matches matches;
-    private final UserService userService;
+    private final Accounts accounts;
 
-    public StopController(Stops stops, Matches matches, UserService userService) {
+    public StopController(Stops stops, Matches matches, Accounts accounts) {
         this.stops = stops;
         this.matches = matches;
-        this.userService = userService;
+        this.accounts = accounts;
     }
 
     @GetMapping
     public ResponseEntity<List<VirtualStopResponseDTO>> getStops(@RequestParam(defaultValue = "INDIVIDUAL") String context) {
         ContextType contextType = EnumParam.parse(ContextType.class, context, "context");
-        return ResponseEntity.ok(stops.list(contextType, userService.getCurrentUser()));
+        return ResponseEntity.ok(stops.list(contextType, accounts.current()));
     }
 
     @PostMapping("/suggestions")
     public ResponseEntity<VirtualStopResponseDTO> suggestStop(@RequestBody @Valid StopSuggestionRequestDTO request) {
-        return ResponseEntity.ok(matches.suggestStop(userService.getCurrentUser(), request));
+        return ResponseEntity.ok(matches.suggestStop(accounts.current(), request));
     }
 }

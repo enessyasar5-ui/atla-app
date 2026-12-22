@@ -1,5 +1,6 @@
 package com.startup.social.company;
 
+import com.startup.social.account.Accounts;
 import com.startup.social.audit.Decisions;
 import com.startup.social.notice.Notices;
 import com.startup.social.config.FeatureFlags;
@@ -13,7 +14,6 @@ import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.NotFoundException;
 import com.startup.social.repository.CompanyMembershipRepository;
 import com.startup.social.repository.CompanyRepository;
-import com.startup.social.repository.UserRepository;
 import com.startup.social.security.LoginRateLimiter;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -43,19 +43,19 @@ class CompanyService implements Companies {
     private final CompanyRepository companies;
     private final CompanyInviteRepository invites;
     private final CompanyMembershipRepository memberships;
-    private final UserRepository users;
+    private final Accounts accounts;
     private final LoginRateLimiter limiter;
     private final FeatureFlags features;
     private final Decisions decisions;
     private final Notices notices;
 
     CompanyService(CompanyRepository companies, CompanyInviteRepository invites, CompanyMembershipRepository memberships,
-                   UserRepository users, LoginRateLimiter limiter, FeatureFlags features,
+                   Accounts accounts, LoginRateLimiter limiter, FeatureFlags features,
                    Decisions decisions, Notices notices) {
         this.companies = companies;
         this.invites = invites;
         this.memberships = memberships;
-        this.users = users;
+        this.accounts = accounts;
         this.limiter = limiter;
         this.features = features;
         this.decisions = decisions;
@@ -67,22 +67,21 @@ class CompanyService implements Companies {
     public CompanyView join(User user, String rawCode) {
         features.require(FEATURE);
         String attempts = "company-join:" + user.getId();
-        if (limiter.isBlocked(attempts, MAX_WRONG_CODES)) {
+        // Kod denetlenmeden önce sayılır: aynı anda gelen denemeler sınırı aşamaz.
+        if (!limiter.tryAcquire(attempts, MAX_WRONG_CODES)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Çok fazla deneme. Biraz sonra tekrar dene.");
         }
         // Önce kişi kilitlenir: aynı kişi iki farklı kodla aynı anda iki şirkete giremez.
-        users.findByIdForUpdate(user.getId()).orElseThrow(() -> new NotFoundException("User not found"));
+        accounts.lock(user.getId());
         if (memberships.existsByUserIdAndActiveTrue(user.getId())) {
+            limiter.release(attempts);
             throw new ConflictException("ALREADY_MEMBER", "Zaten bir şirketin üyesisin");
         }
         String code = rawCode == null ? "" : rawCode.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
         CompanyInvite invite = invites.findByCodeForUpdate(code)
                 .filter(found -> found.usable(LocalDateTime.now()))
-                .orElseThrow(() -> {
-                    limiter.recordFailure(attempts);
-                    // Neden bilerek söylenmez: kod deneyen biri hangi kodların var olduğunu öğrenmesin.
-                    return new BadRequestException("INVITE_INVALID", "Kod geçersiz, süresi dolmuş ya da kullanım hakkı bitmiş");
-                });
+                // Neden bilerek söylenmez: kod deneyen biri hangi kodların var olduğunu öğrenmesin.
+                .orElseThrow(() -> new BadRequestException("INVITE_INVALID", "Kod geçersiz, süresi dolmuş ya da kullanım hakkı bitmiş"));
         invite.setUsedCount(invite.getUsedCount() + 1);
 
         CompanyMembership membership = new CompanyMembership();
@@ -156,7 +155,7 @@ class CompanyService implements Companies {
     @Override
     @Transactional
     public void remove(Long companyId, Long userId) {
-        User user = users.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Member not found"));
+        User user = accounts.lock(userId);
         CompanyMembership membership = memberships.findFirstByUserIdAndActiveTrue(userId)
                 .filter(found -> found.getCompany().getId().equals(companyId))
                 .orElseThrow(() -> new NotFoundException("Member not found"));
@@ -167,9 +166,9 @@ class CompanyService implements Companies {
     }
 
     @Override
-    @Transactional
-    public void forget(Long userId) {
-        memberships.findFirstByUserIdAndActiveTrue(userId).ifPresent(membership -> membership.setActive(false));
+    @Transactional(readOnly = true)
+    public boolean isMember(Long userId) {
+        return memberships.existsByUserIdAndActiveTrue(userId);
     }
 
     private Company company(Long id) {

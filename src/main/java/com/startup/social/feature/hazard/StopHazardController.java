@@ -1,6 +1,6 @@
 package com.startup.social.feature.hazard;
 
-import com.startup.social.service.UserService;
+import com.startup.social.account.Accounts;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,18 +12,18 @@ import java.util.Map;
 public class StopHazardController {
 
     private final StopHazardService service;
-    private final UserService userService;
+    private final Accounts accounts;
 
-    public StopHazardController(StopHazardService service, UserService userService) {
+    public StopHazardController(StopHazardService service, Accounts accounts) {
         this.service = service;
-        this.userService = userService;
+        this.accounts = accounts;
     }
 
     @PostMapping("/api/stop-hazards")
     public ResponseEntity<StopHazardService.HazardView> report(@RequestBody Map<String, Object> body) {
         Double latitude = body.get("latitude") instanceof Number number ? number.doubleValue() : null;
         Double longitude = body.get("longitude") instanceof Number number ? number.doubleValue() : null;
-        return ResponseEntity.ok(service.report(userService.getCurrentUser(), latitude, longitude, (String) body.get("note")));
+        return ResponseEntity.ok(service.report(accounts.current(), latitude, longitude, (String) body.get("note")));
     }
 
     @GetMapping("/api/admin/stop-hazards")

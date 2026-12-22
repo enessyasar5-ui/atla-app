@@ -27,4 +27,6 @@ public interface PassengerIntentRepository extends JpaRepository<PassengerIntent
     Optional<PassengerIntent> findByIdForUpdate(@Param("id") Long id);
 
     List<PassengerIntent> findAllByPassenger_IdAndStatusIn(Long passengerId, Collection<PassengerIntentStatus> statuses);
+
+    List<PassengerIntent> findAllByPassenger_Id(Long passengerId);
 }

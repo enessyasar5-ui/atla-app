@@ -1,7 +1,7 @@
 package com.startup.social.it;
 
 import com.startup.social.entity.User;
-import com.startup.social.feature.privacy.PrivacyService;
+import com.startup.social.privacy.Privacy;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AccountIT extends TransportScenario {
 
     @Autowired
-    private PrivacyService privacy;
+    private Privacy privacy;
     @Autowired
     private JdbcTemplate sql;
 

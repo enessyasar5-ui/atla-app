@@ -1,5 +1,6 @@
 package com.startup.social.transport;
 
+import com.startup.social.account.Accounts;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.event.EventWiring;
 import com.startup.social.feature.hazard.StopHazardService;
@@ -13,7 +14,6 @@ import com.startup.social.repository.RouteOfferRepository;
 import com.startup.social.repository.StopSuggestionRepository;
 import com.startup.social.repository.SubscriptionRepository;
 import com.startup.social.repository.TripSessionRepository;
-import com.startup.social.repository.UserRepository;
 import com.startup.social.repository.VirtualStopRepository;
 import com.startup.social.driver.DriverPoints;
 import com.startup.social.driver.DriverWiring;
@@ -74,6 +74,6 @@ class TransportModules {
                 mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class),
                 mock(StopObjections.class), intents, features);
         requests = RequestWiring.requests(rideRequests, SubscriptionWiring.subscriptions(subscriptions), offers, bookings, trips, matches, stops, people,
-                points, mock(ReferralService.class), mock(PushService.class), features, intents, mock(UserRepository.class));
+                points, mock(ReferralService.class), mock(PushService.class), features, intents, mock(Accounts.class));
     }
 }

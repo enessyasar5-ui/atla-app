@@ -17,6 +17,8 @@ import java.util.Optional;
 public interface RouteOfferRepository extends JpaRepository<RouteOffer, Long> {
     List<RouteOffer> findAllByOrderByDepartureTimeAsc();
 
+    List<RouteOffer> findAllByDriver_Id(Long driverId);
+
     boolean existsByContextAndOriginStop_IdAndDestinationStop_Id(com.startup.social.entity.ContextType context,
                                                                  Long originStopId,
                                                                  Long destinationStopId);

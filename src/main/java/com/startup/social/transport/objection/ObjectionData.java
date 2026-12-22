@@ -1,0 +1,48 @@
+package com.startup.social.transport.objection;
+
+import com.startup.social.account.PersonalData;
+import org.springframework.stereotype.Component;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@Component
+class ObjectionData implements PersonalData {
+
+    private final StopObjectionRepository objections;
+
+    ObjectionData(StopObjectionRepository objections) {
+        this.objections = objections;
+    }
+
+    @Override
+    public String name() {
+        return "stopObjections";
+    }
+
+    @Override
+    public Object export(Long userId) {
+        return objections.findAllByUserId(userId).stream()
+                .map(objection -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("createdAt", objection.getCreatedAt());
+                    row.put("latitude", objection.getLatitude());
+                    row.put("longitude", objection.getLongitude());
+                    row.put("note", objection.getNote());
+                    row.put("status", objection.getStatus().name());
+                    return row;
+                })
+                .toList();
+    }
+
+    @Override
+    public void forget(Long userId) {
+        for (StopObjection objection : objections.findAllByUserId(userId)) {
+            if (objection.getStatus() == StopObjection.Status.APPROVED) {
+                objection.setNote(null); // onaylanan nokta herkes için açık kalır
+            } else {
+                objections.delete(objection);
+            }
+        }
+    }
+}

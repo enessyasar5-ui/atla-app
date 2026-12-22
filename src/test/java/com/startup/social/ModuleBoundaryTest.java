@@ -13,6 +13,7 @@ import com.startup.social.repository.SubscriptionPlanRepository;
 import com.startup.social.repository.SubscriptionRepository;
 import com.startup.social.repository.SubscriptionTransactionRepository;
 import com.startup.social.repository.TripSessionRepository;
+import com.startup.social.repository.UserRepository;
 import com.startup.social.repository.VehicleProfileRepository;
 import com.startup.social.repository.VenueRepository;
 import com.startup.social.repository.VirtualStopRepository;
@@ -67,6 +68,7 @@ class ModuleBoundaryTest {
                         TRANSPORT + "offer", TRANSPORT + "stop", TRANSPORT + "objection", "com.startup.social.company",
                         "com.startup.social.event", "com.startup.social.payment", "com.startup.social.subscription",
                         "com.startup.social.notice", "com.startup.social.audit", "com.startup.social.driver",
+                        "com.startup.social.account", "com.startup.social.profile", "com.startup.social.privacy",
                         TRANSPORT + "waiting")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
@@ -84,7 +86,7 @@ class ModuleBoundaryTest {
     @Test
     void eachTransportTableHasOneOwner() {
         owner(RouteOfferRepository.class, "offer", Set.of());
-        owner(RideRequestRepository.class, "request", Set.of("PrivacyService", "ApproachNotifier", "RatingService",
+        owner(RideRequestRepository.class, "request", Set.of("ApproachNotifier", "RatingService",
                 "SafetyService", "TopicSubscriptionGuard"));
         owner(TripSessionRepository.class, "trip", Set.of("TripLocationController", "ApproachNotifier", "SafetyService",
                 "TopicSubscriptionGuard", "WaitingService"));
@@ -96,11 +98,23 @@ class ModuleBoundaryTest {
     void eachEventAndPaymentTableHasOneOwner() {
         ownerIn("com.startup.social.event", EventRepository.class, Set.of());
         ownerIn("com.startup.social.event", VenueRepository.class, Set.of());
-        ownerIn("com.startup.social.event", ReservationRepository.class, Set.of("PrivacyService"));
+        ownerIn("com.startup.social.event", ReservationRepository.class, Set.of());
         ownerIn("com.startup.social.event", PaymentTransactionRepository.class, Set.of());
         ownerIn("com.startup.social.subscription", SubscriptionRepository.class, Set.of());
         ownerIn("com.startup.social.subscription", SubscriptionPlanRepository.class, Set.of());
         ownerIn("com.startup.social.subscription", SubscriptionTransactionRepository.class, Set.of());
+    }
+
+    /** Hesap en alttadır: herkes ona bakar, o kimseye bakmaz. */
+    @Test
+    void accountsKnowNothingAboutOtherModules() {
+        ownerIn("com.startup.social.account", UserRepository.class, Set.of("ReferralService", "CustomUserDetailsService"));
+        noClasses().that().resideInAPackage("com.startup.social.account")
+                .should().dependOnClassesThat().resideInAnyPackage("com.startup.social.transport..", "com.startup.social.feature..",
+                        "com.startup.social.company", "com.startup.social.driver", "com.startup.social.event", "com.startup.social.payment",
+                        "com.startup.social.subscription", "com.startup.social.notice", "com.startup.social.audit",
+                        "com.startup.social.profile", "com.startup.social.privacy")
+                .check(APP);
     }
 
     @Test

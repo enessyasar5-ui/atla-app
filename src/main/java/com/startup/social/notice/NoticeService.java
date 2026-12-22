@@ -44,10 +44,4 @@ class NoticeService implements Notices {
     public void markAllRead(User user) {
         notices.markAllRead(user.getId(), LocalDateTime.now());
     }
-
-    @Override
-    @Transactional
-    public void forget(Long userId) {
-        notices.deleteAllOf(userId);
-    }
 }

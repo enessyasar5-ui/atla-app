@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface VirtualStopRepository extends JpaRepository<VirtualStop, Long> {
     Optional<VirtualStop> findFirstByName(String name);
 
+    List<VirtualStop> findAllByCreatedBy_Id(Long userId);
+
     Optional<VirtualStop> findFirstByCreatedBy_IdAndTemporaryStopTrueAndLatitudeBetweenAndLongitudeBetween(
             Long createdByUserId,
             Double minLatitude,

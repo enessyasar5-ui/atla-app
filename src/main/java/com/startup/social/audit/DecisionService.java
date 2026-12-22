@@ -1,10 +1,6 @@
 package com.startup.social.audit;
 
-import com.startup.social.entity.User;
-import com.startup.social.exception.UnauthorizedException;
-import com.startup.social.repository.UserRepository;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.startup.social.account.Accounts;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,18 +12,18 @@ import java.util.List;
 class DecisionService implements Decisions {
 
     private final DecisionRepository decisions;
-    private final UserRepository users;
+    private final Accounts accounts;
 
-    DecisionService(DecisionRepository decisions, UserRepository users) {
+    DecisionService(DecisionRepository decisions, Accounts accounts) {
         this.decisions = decisions;
-        this.users = users;
+        this.accounts = accounts;
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(Action action, Long targetId, String outcome) {
         Decision decision = new Decision();
-        decision.setAdmin(currentAdmin());
+        decision.setAdmin(accounts.current());
         decision.setAction(action);
         decision.setTargetId(targetId);
         decision.setOutcome(outcome == null || outcome.length() <= 200 ? outcome : outcome.substring(0, 200));
@@ -42,14 +38,5 @@ class DecisionService implements Decisions {
                 .map(decision -> new DecisionView(decision.getId(), decision.getAdmin().getFullName(), decision.getAction().name(),
                         decision.getTargetId(), decision.getOutcome(), decision.getCreatedAt()))
                 .toList();
-    }
-
-    private User currentAdmin() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication == null ? noAdmin() : users.findByEmail(authentication.getName()).orElseGet(DecisionService::noAdmin);
-    }
-
-    private static User noAdmin() {
-        throw new UnauthorizedException("Karar veren yönetici bulunamadı");
     }
 }

@@ -1,6 +1,6 @@
 package com.startup.social.transport.objection;
 
-import com.startup.social.service.UserService;
+import com.startup.social.account.Accounts;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -22,16 +22,16 @@ class StopObjectionController {
     }
 
     private final StopObjections objections;
-    private final UserService users;
+    private final Accounts accounts;
 
-    StopObjectionController(StopObjections objections, UserService users) {
+    StopObjectionController(StopObjections objections, Accounts accounts) {
         this.objections = objections;
-        this.users = users;
+        this.accounts = accounts;
     }
 
     @PostMapping("/api/stop-objections")
     ResponseEntity<StopObjections.ObjectionView> object(@RequestBody ObjectionRequest request) {
-        return ResponseEntity.ok(objections.object(users.getCurrentUser(), request.latitude(), request.longitude(),
+        return ResponseEntity.ok(objections.object(accounts.current(), request.latitude(), request.longitude(),
                 request.reason(), request.note()));
     }
 

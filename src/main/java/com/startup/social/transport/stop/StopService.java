@@ -47,6 +47,7 @@ class StopService implements Stops {
         Optional<CompanyMembership> membership = people.membership(user);
         return stops.findAll().stream()
                 .filter(VirtualStop::isActive)
+                .filter(stop -> !stop.isTemporaryStop() || ownedBy(stop, user))
                 .filter(stop -> visible(stop, context, membership))
                 .map(this::describe)
                 .collect(Collectors.toList());
@@ -111,10 +112,23 @@ class StopService implements Stops {
                 .orElseThrow(() -> new NotFoundException(Inputs.capitalize(label) + " stop not found"));
     }
 
+    /** Geçici durak çoğu zaman birinin evidir: listede görünmez, kimliği tahmin edilerek de alınamaz. */
+    private VirtualStop findFor(User user, StopChoice choice) {
+        VirtualStop stop = find(choice.stopId(), choice.label());
+        if (stop.isTemporaryStop() && !ownedBy(stop, user)) {
+            throw new NotFoundException(Inputs.capitalize(choice.label()) + " stop not found");
+        }
+        return stop;
+    }
+
+    private static boolean ownedBy(VirtualStop stop, User user) {
+        return stop.getCreatedBy() != null && stop.getCreatedBy().getId().equals(user.getId());
+    }
+
     @Override
     public VirtualStop saveForRoute(User user, ContextType context, Optional<CompanyMembership> membership, StopChoice choice) {
         if (choice.stopId() != null) {
-            return find(choice.stopId(), choice.label());
+            return findFor(user, choice);
         }
         Inputs.checkCoordinate(choice.latitude(), choice.longitude(), choice.label());
         VirtualStop stop = stops.findFirstByCreatedBy_IdAndTemporaryStopTrueAndLatitudeBetweenAndLongitudeBetween(
@@ -130,7 +144,7 @@ class StopService implements Stops {
     @Override
     public VirtualStop draftForRoute(User user, ContextType context, Optional<CompanyMembership> membership, StopChoice choice) {
         if (choice.stopId() != null) {
-            return find(choice.stopId(), choice.label());
+            return findFor(user, choice);
         }
         Inputs.checkCoordinate(choice.latitude(), choice.longitude(), choice.label());
         return fill(new VirtualStop(), user, context, membership, choice);
@@ -163,6 +177,7 @@ class StopService implements Stops {
                                                   VirtualStop destinationStop) {
         return stops.findAll().stream()
                 .filter(VirtualStop::isActive)
+                .filter(stop -> !stop.isTemporaryStop())
                 .filter(stop -> visible(stop, context, membership))
                 .filter(stop -> !Stops.same(stop, originStop))
                 .filter(stop -> !Stops.same(stop, destinationStop))

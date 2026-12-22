@@ -7,7 +7,7 @@ import com.startup.social.dto.PassengerIntentRequestDTO;
 import com.startup.social.dto.PassengerIntentResponseDTO;
 import com.startup.social.dto.RideRequestResponseDTO;
 import com.startup.social.transport.request.RideRequests;
-import com.startup.social.service.UserService;
+import com.startup.social.account.Accounts;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,13 +16,13 @@ import org.springframework.web.bind.annotation.*;
 class WaitingController {
 
     private final WaitingPassengers waiting;
-    private final UserService userService;
+    private final Accounts accounts;
     private final RideRequests rideRequests;
 
-    WaitingController(WaitingPassengers waiting, UserService userService,
+    WaitingController(WaitingPassengers waiting, Accounts accounts,
                                      RideRequests rideRequests) {
         this.waiting = waiting;
-        this.userService = userService;
+        this.accounts = accounts;
         this.rideRequests = rideRequests;
     }
 
@@ -31,13 +31,13 @@ class WaitingController {
     public ResponseEntity<PassengerIntentResponseDTO> createIntent(
             @RequestBody @Valid PassengerIntentRequestDTO request) {
         return ResponseEntity.ok(
-                waiting.ask(userService.getCurrentUser(), request));
+                waiting.ask(accounts.current(), request));
     }
 
     /** Yolcunun mevcut açık niyetini döner. */
     @GetMapping("/me")
     public ResponseEntity<PassengerIntentResponseDTO> getMyIntent() {
-        return waiting.mine(userService.getCurrentUser())
+        return waiting.mine(accounts.current())
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.noContent().build());
     }
@@ -45,7 +45,7 @@ class WaitingController {
     /** Niyeti iptal eder. */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelIntent(@PathVariable Long id) {
-        waiting.cancel(userService.getCurrentUser(), id);
+        waiting.cancel(accounts.current(), id);
         return ResponseEntity.noContent().build();
     }
 
@@ -55,6 +55,6 @@ class WaitingController {
      */
     @PostMapping("/{id}/accept")
     public ResponseEntity<RideRequestResponseDTO> acceptIntent(@PathVariable Long id) {
-        return ResponseEntity.ok(rideRequests.acceptWaiting(userService.getCurrentUser(), id));
+        return ResponseEntity.ok(rideRequests.acceptWaiting(accounts.current(), id));
     }
 }

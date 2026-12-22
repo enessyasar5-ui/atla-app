@@ -23,6 +23,8 @@ public interface Companies {
     /** Çalışan kodu yazar ve şirketin üyesi olur. */
     CompanyView join(User user, String code);
 
+    boolean isMember(Long userId);
+
     // --- yönetici
 
     List<CompanyView> list();
@@ -40,7 +42,4 @@ public interface Companies {
 
     /** Şirketten ayrılan kişi: şirket yolculukları ve etkinlikleri hemen kapanır. */
     void remove(Long companyId, Long userId);
-
-    /** Hesabı silinen kişi varsa şirketinden çıkarılır. */
-    void forget(Long userId);
 }

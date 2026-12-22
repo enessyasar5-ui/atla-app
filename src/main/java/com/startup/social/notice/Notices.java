@@ -39,7 +39,4 @@ public interface Notices {
     List<NoticeView> latest(User user);
 
     void markAllRead(User user);
-
-    /** Hesabı silinen kişinin haberleri silinir. */
-    void forget(Long userId);
 }

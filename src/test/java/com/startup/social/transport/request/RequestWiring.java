@@ -1,11 +1,11 @@
 package com.startup.social.transport.request;
 
+import com.startup.social.account.Accounts;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.feature.push.PushService;
 import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.subscription.Subscriptions;
-import com.startup.social.repository.UserRepository;
 import com.startup.social.driver.DriverPoints;
 import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.match.Matches;
@@ -28,8 +28,8 @@ public final class RequestWiring {
     public static RideRequests requests(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                                         RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
                                         DriverPoints points, ReferralService referrals, PushService pushes, FeatureFlags features,
-                                        WaitingPassengers intents, UserRepository users) {
+                                        WaitingPassengers intents, Accounts accounts) {
         return new RideRequestService(rideRequests, subscriptions, routes, bookings, trips, matches, stops, people,
-                points, referrals, pushes, features, intents, users);
+                points, referrals, pushes, features, intents, accounts);
     }
 }

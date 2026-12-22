@@ -16,4 +16,6 @@ public interface TripRatingRepository extends JpaRepository<TripRating, Long> {
     long countByRatee_Id(Long userId);
 
     List<TripRating> findTop20ByRatee_IdOrderByCreatedAtDesc(Long userId);
+
+    List<TripRating> findAllByRater_Id(Long userId);
 }

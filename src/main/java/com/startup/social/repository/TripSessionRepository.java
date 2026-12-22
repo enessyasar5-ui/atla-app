@@ -50,4 +50,6 @@ public interface TripSessionRepository extends JpaRepository<TripSession, Long> 
 
     @Transactional
     void deleteAllByRouteOffer_IdIn(Collection<Long> routeOfferIds);
+
+    List<TripSession> findAllByDriver_Id(Long driverId);
 }

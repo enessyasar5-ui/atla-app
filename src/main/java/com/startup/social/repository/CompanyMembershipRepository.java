@@ -19,6 +19,9 @@ public interface CompanyMembershipRepository extends JpaRepository<CompanyMember
     Optional<CompanyMembership> findFirstByUserIdAndActiveTrue(Long userId);
     boolean existsByUserIdAndActiveTrue(Long userId);
 
+    @EntityGraph(attributePaths = "company")
+    List<CompanyMembership> findAllByUser_Id(Long userId);
+
     @EntityGraph(attributePaths = "user")
     List<CompanyMembership> findAllByCompanyIdAndActiveTrue(Long companyId);
 

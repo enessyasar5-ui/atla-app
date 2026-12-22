@@ -11,4 +11,6 @@ public interface StopHazardReportRepository extends JpaRepository<StopHazardRepo
     List<StopHazardReport> findAllByStatusOrderByCreatedAtAsc(StopHazardReport.Status status);
 
     List<StopHazardReport> findAllByLatitudeBetweenAndLongitudeBetween(double minLat, double maxLat, double minLng, double maxLng);
+
+    java.util.List<StopHazardReport> findAllByReporter_Id(Long userId);
 }

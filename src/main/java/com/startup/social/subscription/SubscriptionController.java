@@ -5,7 +5,7 @@ import jakarta.validation.Valid;
 import com.startup.social.dto.SubscriptionPlanResponseDTO;
 import com.startup.social.dto.SubscriptionCheckoutRequestDTO;
 import com.startup.social.dto.SubscriptionCheckoutResponseDTO;
-import com.startup.social.service.UserService;
+import com.startup.social.account.Accounts;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,11 +16,11 @@ import java.util.List;
 class SubscriptionController {
 
     private final Subscriptions subscriptions;
-    private final UserService userService;
+    private final Accounts accounts;
 
-    SubscriptionController(Subscriptions subscriptions, UserService userService) {
+    SubscriptionController(Subscriptions subscriptions, Accounts accounts) {
         this.subscriptions = subscriptions;
-        this.userService = userService;
+        this.accounts = accounts;
     }
 
     @GetMapping("/plans")
@@ -30,6 +30,6 @@ class SubscriptionController {
 
     @PostMapping("/checkout/init")
     public ResponseEntity<SubscriptionCheckoutResponseDTO> initCheckout(@RequestBody @Valid SubscriptionCheckoutRequestDTO request) {
-        return ResponseEntity.ok(subscriptions.startCheckout(userService.getCurrentUser(), request.getPlanId()));
+        return ResponseEntity.ok(subscriptions.startCheckout(accounts.current(), request.getPlanId()));
     }
 }

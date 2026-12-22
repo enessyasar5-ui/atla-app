@@ -17,6 +17,7 @@ import java.util.Optional;
  */
 public interface Stops {
 
+    /** Ortak duraklar ve kişinin kendi noktaları. Başkasının seçtiği nokta (çoğu zaman evi) asla görünmez. */
     List<VirtualStopResponseDTO> list(ContextType context, User user);
 
     /** Yolcunun önerdiği nokta: öneri kaydı açılır ve hemen kullanılabilir geçici durak oluşur. */
