@@ -42,7 +42,7 @@ jobs:
           curl -sSfL -o osv-scanner https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64
           chmod +x osv-scanner
       - name: pom.xml + package-lock.json dosyalarını tara
-        run: ./osv-scanner scan source --lockfile=pom.xml --lockfile=frontend/package-lock.json --lockfile=e2e/package-lock.json
+        run: ./osv-scanner scan source --maven-registry=https://maven-central.storage-download.googleapis.com/maven2 --lockfile=pom.xml --lockfile=frontend/package-lock.json --lockfile=e2e/package-lock.json
 
   code:
     name: Kod güvenlik analizi (Semgrep)
