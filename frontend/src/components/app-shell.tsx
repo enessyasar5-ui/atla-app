@@ -100,19 +100,16 @@ export function AppShell() {
   return (
     <div className={`min-h-screen transition-colors duration-200 ${shellTheme}`}>
       <div className="mx-auto min-h-screen max-w-[480px] px-4 pb-[76px] pt-3">
-        <header className="mb-4 flex items-center justify-between text-xs text-[var(--baslik)]">
-          <span>9:41</span>
-          {mode === 'corporate' ? (
+        {mode === 'corporate' && (
+          <header className="mb-4 flex justify-end text-xs text-[var(--baslik)]">
             <div className="flex items-center gap-2 rounded-full border border-[var(--kenar)] px-3 py-1">
               <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ana)] text-[10px] font-semibold text-[var(--ana-yazi)]">
                 {resolvedProfile?.companyName?.slice(0, 1) ?? 'K'}
               </span>
               <span className="text-[11px]">{t('{sirket} kilitli', { sirket: resolvedProfile?.companyName ?? t('Sirket') })}</span>
             </div>
-          ) : (
-            <span>100%</span>
-          )}
-        </header>
+          </header>
+        )}
 
         <div key={location.pathname} className="motion-page">
           {/* Güncel koşullar kabul edilmemişse bir kez onay (özellik: privacy) */}
