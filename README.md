@@ -17,6 +17,7 @@ Backend-first Spring Boot project for a social, events, and shared transport pro
 - `src/main/resources`: Spring Boot config
 - `frontend`: React investor-demo frontend
 - `AGENTS.md`: short AI map for repo-specific guidance
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): design, code quality, tests and known weak points
 - `docs/api-surface.md`: endpoint and flow summary
 - `docs/architecture.md`: system shape and domain map
 - `docs/ai-handoff.md`: rules and context for another AI
