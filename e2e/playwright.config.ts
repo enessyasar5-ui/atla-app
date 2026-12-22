@@ -29,6 +29,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node start-backend.mjs',
+      stdout: 'pipe', // backend açılmazsa nedeni test çıktısında görünsün
       url: `http://localhost:${BACKEND_PORT}/api/features`,
       timeout: 180_000,
       reuseExistingServer: !process.env.CI,
