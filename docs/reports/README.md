@@ -8,4 +8,4 @@ One short page for each piece of work: what the problem was, what changed, the p
 
 "Draft" means that I haven't read and approved the text yet.
 
-I work on this project with an AI assistant (Claude Code). It wrote most of this code and the first version of these reports. The numbers come from CI runs, and each report links to them.
+I work on this project with an AI assistant (Claude Code). It wrote the code changes in these reports and the first version of the texts. The numbers come from CI runs, and each report links to them.
