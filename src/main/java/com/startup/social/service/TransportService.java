@@ -128,8 +128,7 @@ public class TransportService {
     /** Sürücü durağa geldi, beklemeye başladı (sunucu saatini kaydeder; yolcuya bildirim). */
     @Transactional
     public RideRequestResponseDTO startWaiting(User driver, Long rideRequestId) {
-        RideRequest rideRequest = rideRequestRepository.findById(rideRequestId)
-                .orElseThrow(() -> new NotFoundException("Ride request not found with id: " + rideRequestId));
+        RideRequest rideRequest = lockRideRequest(rideRequestId);
         if (!rideRequest.getRouteOffer().getDriver().getId().equals(driver.getId())) {
             throw new ForbiddenException("Only the route driver can start waiting");
         }
@@ -145,8 +144,7 @@ public class TransportService {
 
     @Transactional
     public RideRequestResponseDTO markNoShow(User driver, Long rideRequestId) {
-        RideRequest rideRequest = rideRequestRepository.findById(rideRequestId)
-                .orElseThrow(() -> new NotFoundException("Ride request not found with id: " + rideRequestId));
+        RideRequest rideRequest = lockRideRequest(rideRequestId);
         if (!rideRequest.getRouteOffer().getDriver().getId().equals(driver.getId())) {
             throw new ForbiddenException("Only the route driver can mark a no-show");
         }
@@ -544,7 +542,7 @@ public class TransportService {
     public TripSessionResponseDTO startTrip(User user, Long routeOfferId) {
         requireApprovedDriver(user);
 
-        RouteOffer routeOffer = routeOfferRepository.findById(routeOfferId)
+        RouteOffer routeOffer = routeOfferRepository.findByIdForUpdate(routeOfferId)
                 .orElseThrow(() -> new NotFoundException("Route offer not found with id: " + routeOfferId));
 
         if (!routeOffer.getDriver().getId().equals(user.getId())) {
@@ -587,7 +585,7 @@ public class TransportService {
             throw new BadRequestException("Available seats must be between 1 and 6");
         }
 
-        RouteOffer routeOffer = routeOfferRepository.findById(routeOfferId)
+        RouteOffer routeOffer = routeOfferRepository.findByIdForUpdate(routeOfferId)
                 .orElseThrow(() -> new NotFoundException("Route offer not found with id: " + routeOfferId));
 
         if (!routeOffer.getDriver().getId().equals(user.getId())) {
@@ -613,7 +611,7 @@ public class TransportService {
 
     @Transactional
     public TripSessionResponseDTO endTrip(User user, Long routeOfferId) {
-        RouteOffer routeOffer = routeOfferRepository.findById(routeOfferId)
+        RouteOffer routeOffer = routeOfferRepository.findByIdForUpdate(routeOfferId)
                 .orElseThrow(() -> new NotFoundException("Route offer not found with id: " + routeOfferId));
 
         if (!routeOffer.getDriver().getId().equals(user.getId())) {
@@ -935,8 +933,7 @@ public class TransportService {
      */
     @Transactional(noRollbackFor = com.startup.social.exception.ApiException.class)
     public RideRequestResponseDTO confirmBoardingWithPin(User driver, Long rideRequestId, String pin) {
-        RideRequest rideRequest = rideRequestRepository.findById(rideRequestId)
-                .orElseThrow(() -> new NotFoundException("Ride request not found with id: " + rideRequestId));
+        RideRequest rideRequest = lockRideRequest(rideRequestId);
         if (!rideRequest.getRouteOffer().getDriver().getId().equals(driver.getId())) {
             throw new ForbiddenException("Only the route driver can enter the boarding PIN");
         }
@@ -971,8 +968,7 @@ public class TransportService {
      */
     @Transactional
     public RideRequestResponseDTO confirmBoarding(User user, Long rideRequestId) {
-        RideRequest rideRequest = rideRequestRepository.findById(rideRequestId)
-                .orElseThrow(() -> new NotFoundException("Ride request not found with id: " + rideRequestId));
+        RideRequest rideRequest = lockRideRequest(rideRequestId);
 
         if (!rideRequest.getPassenger().getId().equals(user.getId())) {
             throw new ForbiddenException("Only the passenger can confirm boarding");
@@ -994,8 +990,7 @@ public class TransportService {
 
     @Transactional
     public RideRequestResponseDTO updateRideRequestStatus(User user, Long rideRequestId, RideRequestStatus nextStatus) {
-        RideRequest rideRequest = rideRequestRepository.findById(rideRequestId)
-                .orElseThrow(() -> new NotFoundException("Ride request not found with id: " + rideRequestId));
+        RideRequest rideRequest = lockRideRequest(rideRequestId);
 
         RideRequestStatus previousStatus = rideRequest.getStatus();
         boolean isDriver = rideRequest.getRouteOffer().getDriver().getId().equals(user.getId());
@@ -1662,6 +1657,16 @@ public class TransportService {
                     && routeOffer.getCompany().getId().equals(membership.get().getCompany().getId());
         }
         return !routeOffer.isCompanyOnly();
+    }
+
+    /**
+     * Bir rotanın bütün değişiklikleri (talep, onay, PIN, biniş, tamamlama, sefer bitişi) tek sıradan geçer:
+     * önce rota satırı kilitlenir, talep ondan sonra okunur. Aynı anda gelen ikinci istek güncel durumu görür.
+     */
+    private RideRequest lockRideRequest(Long rideRequestId) {
+        rideRequestRepository.findRouteOfferIdById(rideRequestId).ifPresent(routeOfferRepository::findByIdForUpdate);
+        return rideRequestRepository.findById(rideRequestId)
+                .orElseThrow(() -> new NotFoundException("Ride request not found with id: " + rideRequestId));
     }
 
     private int reservedSeatCount(RouteOffer routeOffer) {

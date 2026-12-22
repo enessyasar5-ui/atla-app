@@ -12,6 +12,7 @@ import com.startup.social.entity.Subscription;
 import com.startup.social.entity.TripSession;
 import com.startup.social.entity.TripSessionStatus;
 import com.startup.social.entity.User;
+import com.startup.social.entity.Venue;
 import com.startup.social.entity.VirtualStop;
 import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.repository.EventRepository;
@@ -21,6 +22,7 @@ import com.startup.social.repository.SubscriptionPlanRepository;
 import com.startup.social.repository.SubscriptionRepository;
 import com.startup.social.repository.TripSessionRepository;
 import com.startup.social.repository.UserRepository;
+import com.startup.social.repository.VenueRepository;
 import com.startup.social.repository.VirtualStopRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,6 +66,8 @@ class ConcurrencyIT extends ApiIT {
     private SubscriptionRepository subscriptions;
     @Autowired
     private EventRepository events;
+    @Autowired
+    private VenueRepository venues;
 
     @Test
     void lastSeatsOfARideAreNotSoldTwice() {
@@ -132,6 +136,41 @@ class ConcurrencyIT extends ApiIT {
         assertEquals(1, count(answers, 200), describe(answers));
         DriverProfile profile = driverProfiles.findByUserId(driver.userId()).orElseThrow();
         assertEquals(profile.getRewardPointsPerPassenger(), profile.getRewardPointBalance(), "puan bir kez yazılmalı");
+    }
+
+    @Test
+    void finishingManyRidesAtOnceLosesNoPoints() {
+        Driver driver = driverWithActiveTrip(4);
+        List<Long> rides = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            long rideId = approvedRide(driver, subscribedPassenger());
+            String pin = rideRequests.findById(rideId).orElseThrow().getBoardingPin();
+            send("POST", "/api/routes/requests/" + rideId + "/boarding-pin", driver.token(), Map.of("pin", pin), Map.of());
+            rides.add(rideId);
+        }
+
+        // Dört yolcu tek tek tamamlanırken sürücü seferi de bitiriyor
+        List<Response> answers = atTheSameTime(5, i -> i < 4
+                ? send("PATCH", "/api/routes/requests/" + rides.get(i) + "/status?status=COMPLETED", driver.token(), null, Map.of())
+                : send("PATCH", "/api/routes/" + driver.routeId() + "/end", driver.token(), null, Map.of()));
+
+        assertEquals(0, answers.stream().filter(answer -> answer.status() >= 500).count(), describe(answers));
+        assertEquals(40, driverProfiles.findByUserId(driver.userId()).orElseThrow().getRewardPointBalance());
+    }
+
+    @Test
+    void theSamePointsCannotBeSpentTwice() {
+        Driver driver = driverWithActiveTrip(1);
+        DriverProfile profile = driverProfiles.findByUserId(driver.userId()).orElseThrow();
+        profile.setRewardPointBalance(100);
+        driverProfiles.save(profile);
+        long venueId = venues.findAll().stream().filter(Venue::isAcceptsDriverPoints).findFirst().orElseThrow().getId();
+
+        List<Response> answers = atTheSameTime(6, i -> send("POST", "/api/drivers/me/point-redemptions", driver.token(),
+                Map.of("venueId", venueId, "points", 100), Map.of()));
+
+        assertEquals(1, count(answers, 200), describe(answers));
+        assertEquals(0, driverProfiles.findByUserId(driver.userId()).orElseThrow().getRewardPointBalance());
     }
 
     // --- yardımcılar

@@ -38,6 +38,9 @@ class DriverPointServiceTest {
     @Mock
     private VenueRepository venueRepository;
 
+    @Mock
+    private jakarta.persistence.EntityManager entityManager;
+
     @InjectMocks
     private DriverPointService driverPointService;
 

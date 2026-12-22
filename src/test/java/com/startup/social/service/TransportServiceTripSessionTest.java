@@ -100,7 +100,7 @@ class TransportServiceTripSessionTest {
         RouteOffer routeOffer = buildRoute(41L, driver);
 
         when(driverProfileRepository.findByUserId(driver.getId())).thenReturn(Optional.of(profile));
-        when(routeOfferRepository.findById(routeOffer.getId())).thenReturn(Optional.of(routeOffer));
+        when(routeOfferRepository.findByIdForUpdate(routeOffer.getId())).thenReturn(Optional.of(routeOffer));
         when(tripSessionRepository.findFirstByRouteOffer_IdAndStatusOrderByStartedAtDesc(routeOffer.getId(), TripSessionStatus.STARTED))
                 .thenReturn(Optional.empty());
         when(tripSessionRepository.findFirstByDriver_IdAndStatusOrderByStartedAtDesc(driver.getId(), TripSessionStatus.STARTED))

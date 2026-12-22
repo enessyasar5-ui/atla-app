@@ -17,6 +17,8 @@ import com.startup.social.entity.User;
 import com.startup.social.repository.DriverPointTransactionRepository;
 import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.repository.VenueRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,13 +31,16 @@ public class DriverPointService {
     private final DriverProfileRepository driverProfileRepository;
     private final DriverPointTransactionRepository driverPointTransactionRepository;
     private final VenueRepository venueRepository;
+    private final EntityManager entityManager;
 
     public DriverPointService(DriverProfileRepository driverProfileRepository,
                               DriverPointTransactionRepository driverPointTransactionRepository,
-                              VenueRepository venueRepository) {
+                              VenueRepository venueRepository,
+                              EntityManager entityManager) {
         this.driverProfileRepository = driverProfileRepository;
         this.driverPointTransactionRepository = driverPointTransactionRepository;
         this.venueRepository = venueRepository;
+        this.entityManager = entityManager;
     }
 
     public void configureRewardProgram(DriverProfile driverProfile, Integer requestedPointsPerPassenger) {
@@ -64,6 +69,7 @@ public class DriverPointService {
             return 0;
         }
 
+        lockBalance(driverProfile);
         if (driverPointTransactionRepository.existsByRideRequestIdAndType(
                 rideRequest.getId(),
                 DriverPointTransactionType.RIDE_REWARD
@@ -103,6 +109,7 @@ public class DriverPointService {
             throw new BadRequestException("Redeemed points must be greater than zero");
         }
 
+        lockBalance(driverProfile);
         if (driverProfile.getRewardPointBalance() < request.getPoints()) {
             throw new ConflictException("NOT_ENOUGH_POINTS", "Not enough driver points to redeem");
         }
@@ -128,6 +135,11 @@ public class DriverPointService {
                 : "Venue redemption at " + venue.getName());
         driverPointTransactionRepository.save(transaction);
         return driverProfile;
+    }
+
+    /** Bakiye okunup yazılana kadar satır kilitli ve güncel: aynı puan iki kez harcanamaz ya da kaybolmaz. */
+    private void lockBalance(DriverProfile driverProfile) {
+        entityManager.refresh(driverProfile, LockModeType.PESSIMISTIC_WRITE);
     }
 
     private int normalizePointsPerPassenger(Integer requestedPointsPerPassenger) {
