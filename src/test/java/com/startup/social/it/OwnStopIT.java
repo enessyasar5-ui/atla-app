@@ -2,6 +2,7 @@ package com.startup.social.it;
 
 import com.startup.social.entity.RouteOffer;
 import com.startup.social.entity.User;
+import com.startup.social.entity.VirtualStop;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -27,20 +28,23 @@ class OwnStopIT extends TransportScenario {
 
     private Driver driver;
     private String passenger;
-    private RouteOffer route;
+    private VirtualStop origin;
+    private VirtualStop destination;
 
     @BeforeEach
     void routeWithEveryKindOfRoad() {
         driver = driverWithActiveTrip(3);
         passenger = subscribedPassenger();
-        route = routes.findById(driver.routeId()).orElseThrow();
+        origin = stops.findFirstByName("Menemen Gar").orElseThrow();
+        destination = stops.findFirstByName("Turkcell Merkez").orElseThrow();
+        RouteOffer route = routes.findById(driver.routeId()).orElseThrow();
         route.setRouteStepsJson(JSON.writeValueAsString(List.of(
                 step(0, 3_000, "DEPART", "Yalı Blv. yönünden Güney yönünde ilerleyin"),
                 step(3_000, 7_000, "MERGE", "İzmir Çevre Yolu/O-30/E87 girin"),
                 step(7_000, 11_000, "STRAIGHT", "Yeşildere Cd./D300/D550 boyunca ilerleyin"),
                 step(11_000, 16_000, "STRAIGHT", "Anadolu Cd./D550 boyunca ilerleyin"), // Google'ın diliyle Altınyol
                 step(16_000, 22_000, "STRAIGHT", "Ankara Cd. Yanyolu girin"))));
-        route = routes.save(route);
+        routes.save(route);
     }
 
     @Test
@@ -140,11 +144,11 @@ class OwnStopIT extends TransportScenario {
     }
 
     private double latitude(double part) {
-        return route.getOriginStop().getLatitude() + part * (route.getDestinationStop().getLatitude() - route.getOriginStop().getLatitude());
+        return origin.getLatitude() + part * (destination.getLatitude() - origin.getLatitude());
     }
 
     private double longitude(double part) {
-        return route.getOriginStop().getLongitude() + part * (route.getDestinationStop().getLongitude() - route.getOriginStop().getLongitude());
+        return origin.getLongitude() + part * (destination.getLongitude() - origin.getLongitude());
     }
 
     private JsonNode check(double part, double sideways) {
