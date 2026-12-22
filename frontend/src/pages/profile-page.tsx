@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMyRating } from '../features/trip-rating/trip-rating';
 import { EmergencyContactForm } from '../features/trip-safety/trip-safety';
 import { disablePush, enablePush } from '../features/push/push';
+import { CompanyJoinCard } from '../features/company-invite/company-invite';
 import { ReferralCard } from '../features/referral/referral';
 import { PrivacySettings } from '../features/privacy/privacy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -243,6 +244,8 @@ export function ProfilePage() {
           }
         />
       </section>
+
+      <CompanyJoinCard companyName={profile.companyName} />
 
       <ReferralCard />
 

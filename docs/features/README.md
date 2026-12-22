@@ -106,6 +106,18 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Uç:** `GET /api/events/{id}/rides`
 - **Dosyalar:** `controller/EventRideController.java`, `RouteOffers.toEvent`, `frontend/src/features/event-rides/*`, `transport-page.tsx` (`?to=` okuyan effect).
 
+## company-invite — Davet koduyla şirkete katıl
+- **Neden:** Şirket yolculuğu abonelik istemez. Bu yüzden üyelik kendiliğinden verilmez, yalnızca kodla kazanılır.
+- **Ne yapar:**
+  - Yönetici şirket açar ve kod üretir. Her kodun son günü ve kullanım sayısı var (varsayılan 14 gün, 20 kişi).
+  - Çalışan kodu profilinde "Şirketine katıl" alanına yazar.
+  - Kod iptal edilince yeni kimse giremez. Ayrılan kişi çıkarılınca şirket yolculukları hemen kapanır.
+  - 10 yanlış denemeden sonra o kişi 15 dakika bekler. Geçersiz, dolmuş ve iptal edilmiş kod aynı yanıtı verir.
+- **Uç:** `POST /api/company/join`. Yönetici: `POST /api/admin/companies`, `POST|GET /api/admin/companies/{id}/invites`, `DELETE /api/admin/company-invites/{id}`, `GET /api/admin/companies/{id}/members`, `DELETE /api/admin/companies/{id}/members/{userId}`
+- **Tablo:** `company_invites` (V3)
+- **Dosyalar:** `company/*`, `frontend/src/features/company-invite/*`
+- **Eksik:** Yönetici ekranı yok, şimdilik yalnızca API. Test aşamasından sonra kurumsal e-posta ile doğrulama düşünülüyor.
+
 ## referral — Davet et, kazan
 - **Ne yapar:**
   - Her kullanıcının 8 karakterlik davet kodu var. `/auth?davet=KOD` linki kayıt formunu kod dolu açar.

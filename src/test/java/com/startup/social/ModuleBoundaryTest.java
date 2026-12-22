@@ -49,7 +49,7 @@ class ModuleBoundaryTest {
     @Test
     void theInsideOfAModuleIsNotVisibleOutside() {
         classes().that().resideInAnyPackage(TRANSPORT + "request", TRANSPORT + "match", TRANSPORT + "trip",
-                        TRANSPORT + "offer", TRANSPORT + "stop")
+                        TRANSPORT + "offer", TRANSPORT + "stop", "com.startup.social.company")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
                 .check(APP);

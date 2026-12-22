@@ -1,5 +1,6 @@
 package com.startup.social.feature.privacy;
 
+import com.startup.social.company.Companies;
 import com.startup.social.entity.User;
 import com.startup.social.feature.safety.TripShareLinkRepository;
 import com.startup.social.repository.ReservationRepository;
@@ -40,17 +41,20 @@ public class PrivacyService {
     private final ReservationRepository reservationRepository;
     private final TripShareLinkRepository shareLinkRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Companies companies;
 
     public PrivacyService(UserRepository userRepository,
                          RideRequestRepository rideRequestRepository,
                          ReservationRepository reservationRepository,
                          TripShareLinkRepository shareLinkRepository,
-                         PasswordEncoder passwordEncoder) {
+                         PasswordEncoder passwordEncoder,
+                         Companies companies) {
         this.userRepository = userRepository;
         this.rideRequestRepository = rideRequestRepository;
         this.reservationRepository = reservationRepository;
         this.shareLinkRepository = shareLinkRepository;
         this.passwordEncoder = passwordEncoder;
+        this.companies = companies;
     }
 
     /** Kayıt anında rızaları yazar. */
@@ -178,5 +182,6 @@ public class PrivacyService {
         user.setDeletionRequestedAt(null);
         user.setAnonymizedAt(LocalDateTime.now());
         userRepository.save(user);
+        companies.forget(user.getId());
     }
 }
