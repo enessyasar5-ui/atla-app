@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static com.startup.social.transport.road.RoadClass.BUS_STOP_ONLY;
+import static com.startup.social.transport.road.RoadClass.DOUBTFUL;
 import static com.startup.social.transport.road.RoadClass.MAIN_STREET;
 import static com.startup.social.transport.road.RoadClass.NO_STOP;
 import static com.startup.social.transport.road.RoadClass.SIDE_STREET;
@@ -30,14 +31,15 @@ class RoadRulesIzmirTest {
     @Test
     void expresswaysAndIntercityStateRoads_allowOnlyBusStops() {
         // Altınyol: Google "Anadolu Cd./D550" diyor ama 5.3 km kavşaksız tek adım
-        assertEquals(BUS_STOP_ONLY, classify("TURN_LEFT",
+        assertEquals(DOUBTFUL, classify("TURN_LEFT",
                 "Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin\nD550 boyunca ilerleyin", 5_301));
         assertEquals(BUS_STOP_ONLY, classify("TURN_LEFT", "İzmir-Çanakkale Yolu/D550 üzerinde kalmak için soldan ilerleyin", 3_773));
         assertEquals(BUS_STOP_ONLY, classify("TURN_LEFT", "Yeşildere Cd./D300/D550 üzerinde kalmak için soldan ilerleyin", 790));
         assertEquals(BUS_STOP_ONLY, classify("TURN_LEFT",
                 "Isparta - İzmir Yolu/Mürselpaşa Blv/Sivrihisar - Afyon - İzmir Yolu/D300/D550 üzerinde devam etmek için", 1_896));
         // Altınyol'a Bostanlı/Karşıyaka'dan şerit birleşmesiyle giriş
-        assertEquals(BUS_STOP_ONLY, classify("MERGE", "Anadolu Cd./D550 girin", 1_461));
+        assertEquals(DOUBTFUL, classify("TURN_RIGHT", "Altınyol Cd. yönünde sağa dönün", 900));
+        assertEquals(DOUBTFUL, classify("MERGE", "Anadolu Cd./D550 girin", 1_461));
         // Ankara Caddesi ana şeritleri (yan yol serbest)
         assertEquals(BUS_STOP_ONLY, classify("TURN_SLIGHT_LEFT",
                 "Ankara Cd./Sivrihisar - Afyon - İzmir Yolu/D300/E96 yönünde hafif sola yönelin", 18));
@@ -65,11 +67,11 @@ class RoadRulesIzmirTest {
 
     /** Şüphede "durma": 25 İzmir rotasında 57 adım böyleydi ve eskiden ara sokak sayılıyordu. */
     @Test
-    void roadsWithoutAKnownType_allowOnlyBusStops() {
-        assertEquals(BUS_STOP_ONLY, classify("TURN_RIGHT", "Sağa dönün", 489));
-        assertEquals(BUS_STOP_ONLY, classify("DEPART", "Güney yönünde ilerleyin", 200));
-        assertEquals(BUS_STOP_ONLY, classify("TURN_RIGHT", null, 100));
-        assertEquals(BUS_STOP_ONLY, classify("MERGE", "Mavisehir-Bostanli-Karsiyaka Çıkışı-KN girin", 438));
+    void roadsWithoutAKnownType_areDoubtful() {
+        assertEquals(DOUBTFUL, classify("TURN_RIGHT", "Sağa dönün", 489));
+        assertEquals(DOUBTFUL, classify("DEPART", "Güney yönünde ilerleyin", 200));
+        assertEquals(DOUBTFUL, classify("TURN_RIGHT", null, 100));
+        assertEquals(DOUBTFUL, classify("MERGE", "Mavisehir-Bostanli-Karsiyaka Çıkışı-KN girin", 438));
     }
 
     @Test
@@ -96,7 +98,8 @@ class RoadRulesIzmirTest {
 
         assertEquals(NoStopRange.Kind.SIDE_STREET, kindAt(ranges, 150));
         assertEquals(null, kindAt(ranges, 1_000)); // Karşıyaka içi Anadolu Cd.: ana cadde
-        assertEquals(NoStopRange.Kind.BUS_STOP_ONLY, kindAt(ranges, 4_000)); // Altınyol
+        assertEquals(NoStopRange.Kind.DOUBTFUL, kindAt(ranges, 4_000)); // Altınyol
+        assertTrue(blocked(ranges, 4_000), "uygulama kendisi Altınyol'da durak seçmez");
         assertEquals(NoStopRange.Kind.NO_STOP, kindAt(ranges, 7_400)); // rampa
         assertTrue(blocked(ranges, 300), "dönüş noktası (kavşak) yasak");
     }
@@ -105,7 +108,7 @@ class RoadRulesIzmirTest {
         return ranges.stream().anyMatch(range -> range.blocksGeneralStops() && range.contains(offset));
     }
 
-    /** O noktadaki en kısıtlayıcı tür (NO_STOP > BUS_STOP_ONLY > SIDE_STREET), yoksa null. */
+    /** O noktadaki en kısıtlayıcı tür (NO_STOP > BUS_STOP_ONLY > DOUBTFUL > SIDE_STREET), yoksa null. */
     private static NoStopRange.Kind kindAt(List<NoStopRange> ranges, double offset) {
         return ranges.stream().filter(range -> range.contains(offset)).map(NoStopRange::kind)
                 .min(Enum::compareTo).orElse(null);

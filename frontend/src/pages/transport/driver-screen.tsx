@@ -11,6 +11,7 @@ import { useT, type TFunction } from '../../lib/i18n';
 import type { ReactNode } from 'react';
 import { BottomSheet, type SheetState } from '../../components/bottom-sheet';
 import { DriverBoardingPinEntry } from '../../features/boarding-pin/boarding-pin';
+import { OwnStopNote } from '../../features/own-stop/own-stop';
 import { SafetyActions } from '../../features/trip-safety/trip-safety';
 import { ReportStopHazardButton } from '../../features/stop-hazards/stop-hazards';
 import { api } from '../../lib/api';
@@ -469,6 +470,7 @@ export function DriverActiveTripScreen({
                       <p className="text-[var(--altmetin)]">{t('{meters} yürüme', { meters: metersLabel(effectivePending.destinationWalkMeters) })}</p>
                     </div>
                   </div>
+                  <OwnStopNote ownPickup={effectivePending.ownPickup} />
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" disabled={statusLoading} onClick={() => onAccept(effectivePending.id)} className="rounded-[14px] bg-[var(--ana)] py-3 text-sm font-semibold text-[var(--ana-yazi)] disabled:opacity-45">{t('Kabul et')}</button>
                     <button type="button" disabled={statusLoading} onClick={() => onReject(effectivePending.id)} className="rounded-[14px] border border-[var(--kenar)] bg-[var(--zemin)] py-3 text-sm font-semibold text-[var(--altmetin)] disabled:opacity-45">{t('Reddet')}</button>

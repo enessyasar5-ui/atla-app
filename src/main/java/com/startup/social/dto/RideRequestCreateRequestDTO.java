@@ -32,4 +32,8 @@ public class RideRequestCreateRequestDTO {
     @Min(0)
     @Max(5000)
     private Integer maxDestinationWalkMeters;
+    /** Yolcu, uygulamanın bulduğu yerde değil tam işaretlediği noktada binmek istiyor (özellik: own-stop). */
+    private boolean ownPickup;
+    /** Yolun türü belli değilken gösterilen uyarıyı onayladı. */
+    private boolean ownPickupConfirmed;
 }

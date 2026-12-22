@@ -39,7 +39,8 @@ class RideBookings implements RouteBookings {
     @Override
     public List<ApprovedPickup> approvedPickups(Long routeOfferId) {
         return approved(routeOfferId).stream()
-                .map(request -> new ApprovedPickup(request.getOriginStop(), request.getPickupRouteOffsetMeters()))
+                .map(request -> new ApprovedPickup(request.getOriginStop(), request.getPickupRouteOffsetMeters(),
+                        request.getOwnPickup() != null))
                 .toList();
     }
 
@@ -56,7 +57,7 @@ class RideBookings implements RouteBookings {
                         path,
                         request.getOriginStop().getLatitude(),
                         request.getOriginStop().getLongitude(),
-                        noStopRanges
+                        request.getOwnPickup() == null ? noStopRanges : List.of()
                 );
                 request.setPickupRouteOffsetMeters(pickupMatch.offsetMeters());
                 request.setPickupWalkMeters((int) Math.round(RoutePolylineMatcher.distanceMeters(

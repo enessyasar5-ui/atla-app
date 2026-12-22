@@ -1,5 +1,10 @@
 package com.startup.social.transport.match;
 
+import com.startup.social.transport.road.OwnStop;
+import com.startup.social.transport.objection.StopObjections;
+import com.startup.social.exception.ConflictException;
+import com.startup.social.exception.NotFoundException;
+import com.startup.social.config.FeatureFlags;
 import com.startup.social.dto.PassengerIntentNotificationDTO;
 import com.startup.social.dto.RideRequestCreateRequestDTO;
 import com.startup.social.dto.RouteGeometryPointDTO;
@@ -64,10 +69,13 @@ class MatchService implements Matches {
     private final WalkingDistanceService walking;
     private final StopHazardService hazards;
     private final SimpMessagingTemplate messages;
+    private final StopObjections objections;
+    private final FeatureFlags features;
 
     MatchService(RouteOffers routes, RouteBookings bookings, Trips trips, Stops stops, People people,
                  RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
-                 StopHazardService hazards, SimpMessagingTemplate messages) {
+                 StopHazardService hazards, SimpMessagingTemplate messages,
+                 StopObjections objections, FeatureFlags features) {
         this.routes = routes;
         this.bookings = bookings;
         this.trips = trips;
@@ -78,6 +86,8 @@ class MatchService implements Matches {
         this.walking = walking;
         this.hazards = hazards;
         this.messages = messages;
+        this.objections = objections;
+        this.features = features;
     }
 
     @Transactional
@@ -126,7 +136,8 @@ class MatchService implements Matches {
                         destinationSnap,
                         requestedSeats,
                         maxPickupWalkMeters,
-                        maxDestinationWalkMeters
+                        maxDestinationWalkMeters,
+                        null
                 ))
                 .filter(Objects::nonNull)
                 .sorted(Comparator
@@ -164,7 +175,8 @@ class MatchService implements Matches {
                 request.getDestinationLongitude()
         );
 
-        return buildRouteMatchResponse(
+        OwnStop own = request.isOwnPickup() ? requireOwnStop(routeOffer, request) : null;
+        RouteMatchResponseDTO match = buildRouteMatchResponse(
                 routeOffer,
                 activeTrip,
                 matchRequest,
@@ -172,8 +184,52 @@ class MatchService implements Matches {
                 destinationSnap,
                 requestedSeats,
                 maxPickupWalkMeters,
-                maxDestinationWalkMeters
+                maxDestinationWalkMeters,
+                own == null ? null : new StopPointSelector.StopPoint(own.latitude(), own.longitude(), own.offsetMeters(),
+                        own.walkMeters(), StopPointSelector.PointType.OWN, null)
         );
+        match.setOwnPickup(own == null ? null : own.verdict().name());
+        return match;
+    }
+
+    @Override
+    @Transactional
+    public OwnStop checkOwnStop(User user, Long routeOfferId, Double latitude, Double longitude) {
+        features.require("own-stop");
+        Inputs.checkCoordinate(latitude, longitude, "stop");
+        RouteOffer route = routes.find(routeOfferId);
+        if (trips.active(routeOfferId).isEmpty() || !routes.visibleTo(route, route.getContext(), people.membership(user))) {
+            throw new NotFoundException("Route offer not found with id: " + routeOfferId);
+        }
+        return ownStop(route, latitude, longitude);
+    }
+
+    private OwnStop requireOwnStop(RouteOffer route, RideRequestCreateRequestDTO request) {
+        features.require("own-stop");
+        OwnStop own = ownStop(route, request.getPickupLatitude(), request.getPickupLongitude());
+        if (own.verdict() == OwnStop.Verdict.FORBIDDEN) {
+            throw new ConflictException("OWN_STOP_FORBIDDEN", "Bu noktada yolcu alınamaz: " + own.reason());
+        }
+        if (own.verdict() == OwnStop.Verdict.DOUBTFUL && !request.isOwnPickupConfirmed()) {
+            throw new ConflictException("OWN_STOP_NEEDS_CONFIRMATION", "Yolun türü belli değil; uyarıyı onaylaman gerekiyor");
+        }
+        return own;
+    }
+
+    private OwnStop ownStop(RouteOffer route, double latitude, double longitude) {
+        List<RouteGeometryPointDTO> path = routes.pathForMatching(route);
+        if (path.size() < 2) {
+            throw new ConflictException("ROUTE_GEOMETRY_MISSING", "Rotanın yolu henüz hesaplanmadı");
+        }
+        OwnStop spot = OwnStop.check(path, allNoStopRanges(route, path), latitude, longitude);
+        return spot.disputable() && objections.approvedNear(latitude, longitude) ? spot.approved() : spot;
+    }
+
+    /** Yol kuralları ve sürücülerin "burada durulmaz" bildirimleri birlikte. */
+    private List<NoStopRange> allNoStopRanges(RouteOffer route, List<RouteGeometryPointDTO> path) {
+        List<NoStopRange> ranges = new ArrayList<>(routes.noStopRanges(route));
+        ranges.addAll(hazards.rangesFor(path));
+        return ranges;
     }
 
     @Override
@@ -209,7 +265,8 @@ class MatchService implements Matches {
                                                           RoadSnapResult destinationSnap,
                                                           int requestedSeats,
                                                           int maxPickupWalkMeters,
-                                                          int maxDestinationWalkMeters) {
+                                                          int maxDestinationWalkMeters,
+                                                          StopPointSelector.StopPoint ownPickup) {
         List<RouteGeometryPointDTO> routePath = routes.pathForMatching(routeOffer);
         RouteMatchResponseDTO dto = baseRouteMatchResponse(routeOffer, activeTrip, request, pickupSnap, destinationSnap, requestedSeats, routePath);
         if (routePath.size() < 2) {
@@ -221,9 +278,8 @@ class MatchService implements Matches {
 
         // Biniş/iniş noktası: önce rotadaki ESHOT durağı, sonra ana cadde, son çare ara sokak.
         // Otoyol/rampa/kavşak/köprü/tünel kesin yasak; hızlı yollarda yalnızca durak cebi (bkz. StopPointSelector).
-        List<NoStopRange> noStopRanges = new ArrayList<>(routes.noStopRanges(routeOffer));
-        noStopRanges.addAll(hazards.rangesFor(routePath)); // sürücülerin "burada durulmaz" bildirimleri
-        Optional<StopPointSelector.StopPoint> pickupPoint = StopPointSelector.select(
+        List<NoStopRange> noStopRanges = allNoStopRanges(routeOffer, routePath);
+        Optional<StopPointSelector.StopPoint> pickupPoint = ownPickup != null ? Optional.of(ownPickup) : StopPointSelector.select(
                 routePath, noStopRanges,
                 busStops.within(request.getPickupLatitude(), request.getPickupLongitude(), maxPickupWalkMeters),
                 request.getPickupLatitude(), request.getPickupLongitude(), maxPickupWalkMeters);

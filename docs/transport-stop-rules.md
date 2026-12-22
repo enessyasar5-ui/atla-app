@@ -9,7 +9,8 @@ Otoyola, rampaya, kavşağın ortasına ya da hızlı yolun şeridine nokta dü�
    | Sınıf | Örnek | Sonuç |
    |---|---|---|
    | `NO_STOP` (kesin yasak) | O-xx otoyol, "Otoyolu", "Çevre Yolu", RAMP_* manevrası, rampa/çıkış, köprü, tünel, viyadük, alt/üst geçit, döner kavşak çevresi (±80 m), her dönüş noktası (±30 m) | ESHOT durağı olsa bile durulmaz |
-   | `BUS_STOP_ONLY` | Şehirlerarası D-yolu ("İzmir-Çanakkale Yolu/D550"), cadde adı taşısa da >2.5 km kavşaksız D-yolu adımı (Altınyol = "Anadolu Cd./D550"), ayardaki hızlı yollar, **türü bilinmeyen yol** ("Sağa dönün") | Yalnızca ESHOT durak cebinde |
+   | `BUS_STOP_ONLY` | Şehirlerarası D-yolu ("İzmir-Çanakkale Yolu/D550"), ayardaki hızlı yollar | Yalnızca ESHOT durak cebinde |
+   | `DOUBTFUL` (belirsiz) | Altınyol (= "Anadolu Cd./D550", >2.5 km ya da şerit birleşmesiyle giriş), türü bilinmeyen yol ("Sağa dönün") | Uygulama yalnızca ESHOT durağını seçer; yolcu isterse uyarıyı onaylayıp kendi noktasını seçer |
    | `SIDE_STREET` | "Sk.", "Sokağı" | Son çare |
    | `MAIN_STREET` | Cd., Blv., Meydan, **Yanyolu** | Serbest |
 2. **Nokta seçimi** — `StopPointSelector`, öncelik:
@@ -26,7 +27,7 @@ Otoyola, rampaya, kavşağın ortasına ya da hızlı yolun şeridine nokta dü�
 
 - ESHOT durakları: `src/main/resources/data/eshot-duraklar.csv` (≈12 bin durak). Kaynak: İzmir Büyükşehir Belediyesi
   Açık Veri Portalı, `eshot-otobus-duraklari` veri seti, İBB Açık Veri Lisansı. Yenilemek için `python scripts/update-eshot-stops.py`.
-- Hızlı yol listesi: `app.transport.bus-stop-only-roads` (boşsa varsayılan: Altınyol, Yeşildere, Mürselpaşa).
+- Hızlı yol listesi: `app.transport.bus-stop-only-roads` (boşsa varsayılan: Yeşildere, Mürselpaşa).
 - Rota adımları `route_offers.route_steps_json` içinde saklanır; kural değişince rotalar Google'a yeniden
   sorulmadan yeniden sınıflandırılır. Adımları kurtarılamayan eski rotalarda yalnızca ESHOT duraklarında durulur.
 

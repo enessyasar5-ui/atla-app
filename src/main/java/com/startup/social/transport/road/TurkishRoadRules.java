@@ -19,7 +19,7 @@ class TurkishRoadRules implements RoadRules {
 
     private static final Locale TR = Locale.forLanguageTag("tr");
 
-    /** Cadde adı taşıyan bir devlet yolu bu kadar uzun süre kesilmiyorsa hızlı yoldur (Altınyol 5,3 km). */
+    /** Cadde adı taşıyan bir devlet yolu bu kadar uzun süre kesilmiyorsa hızlı yol olabilir (Altınyol 5,3 km). */
     private static final double FAST_ROAD_STEP_METERS = 2_500;
     /** Rampadan sonra caddeye çıkan uzun adımda yalnızca bu kadarı rampadır. */
     private static final double RAMP_METERS = 600;
@@ -42,7 +42,7 @@ class TurkishRoadRules implements RoadRules {
     private final List<String> fastRoads;
 
     TurkishRoadRules(@Value("${app.transport.bus-stop-only-roads:}") String fastRoads) {
-        String names = fastRoads == null || fastRoads.isBlank() ? "Altınyol,Yeşildere,Mürselpaşa,Mürsel Paşa" : fastRoads;
+        String names = fastRoads == null || fastRoads.isBlank() ? "Yeşildere,Mürselpaşa,Mürsel Paşa" : fastRoads;
         this.fastRoads = Arrays.stream(names.split(","))
                 .map(name -> name.trim().toLowerCase(TR))
                 .filter(name -> !name.isEmpty())
@@ -61,8 +61,19 @@ class TurkishRoadRules implements RoadRules {
         if (isRamp(maneuver, name) && !(step.lengthMeters() > RAMP_METERS && has(CITY_STREET, name))) {
             return RoadClass.NO_STOP;
         }
-        if (fastRoads.stream().anyMatch(name::contains) || isFastStateRoad(maneuver, road, name, step.lengthMeters())) {
+        if (fastRoads.stream().anyMatch(name::contains)) {
             return RoadClass.BUS_STOP_ONLY;
+        }
+        if (has(STATE_ROAD, name) && !has(SERVICE_ROAD, name)) {
+            if (!has(CITY_STREET, name) || has(INTERCITY_ROAD, road)) {
+                return RoadClass.BUS_STOP_ONLY; // "İzmir-Çanakkale Yolu/D550"
+            }
+            if (step.lengthMeters() > FAST_ROAD_STEP_METERS || maneuver.equals("MERGE")) {
+                return RoadClass.DOUBTFUL; // Google, Altınyol'a da "Anadolu Cd./D550" der: bir kısmı hızlı, bir kısmı cadde
+            }
+        }
+        if (name.contains("altınyol")) {
+            return RoadClass.DOUBTFUL;
         }
         if (has(SERVICE_ROAD, name) || has(CITY_STREET, name)) {
             return RoadClass.MAIN_STREET;
@@ -70,18 +81,7 @@ class TurkishRoadRules implements RoadRules {
         if (has(SIDE_STREET, name)) {
             return RoadClass.SIDE_STREET;
         }
-        return RoadClass.BUS_STOP_ONLY; // "Sağa dönün": hangi yol olduğunu bilmiyoruz
-    }
-
-    /** Devlet yolu, şehir içinde sıradan bir cadde olarak da geçer; hızlı kısmını dört belirtiden tanırız. */
-    private static boolean isFastStateRoad(String maneuver, String road, String name, double meters) {
-        if (!has(STATE_ROAD, name) || has(SERVICE_ROAD, name)) {
-            return false;
-        }
-        return !has(CITY_STREET, name)
-                || meters > FAST_ROAD_STEP_METERS
-                || maneuver.equals("MERGE")
-                || has(INTERCITY_ROAD, road);
+        return RoadClass.DOUBTFUL; // "Sağa dönün": hangi yol olduğunu bilmiyoruz
     }
 
     @Override
@@ -97,6 +97,7 @@ class TurkishRoadRules implements RoadRules {
             switch (roadClass) {
                 case NO_STOP -> add(found, start - SAFETY_MARGIN_METERS, end + SAFETY_MARGIN_METERS, NoStopRange.Kind.NO_STOP);
                 case BUS_STOP_ONLY -> add(found, start - SAFETY_MARGIN_METERS, end + SAFETY_MARGIN_METERS, NoStopRange.Kind.BUS_STOP_ONLY);
+                case DOUBTFUL -> add(found, start - SAFETY_MARGIN_METERS, end + SAFETY_MARGIN_METERS, NoStopRange.Kind.DOUBTFUL);
                 case SIDE_STREET -> add(found, start, end, NoStopRange.Kind.SIDE_STREET);
                 case MAIN_STREET -> { }
             }

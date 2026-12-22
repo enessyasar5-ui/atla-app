@@ -90,6 +90,10 @@ public class RideRequest {
     @Column
     private LocalDateTime passengerBoardedAt;
 
+    /** Biniş yerini yolcu seçtiyse ALLOWED ya da DOUBTFUL; uygulama seçtiyse boş (özellik: own-stop). */
+    @Column(length = 10)
+    private String ownPickup;
+
     /** Biniş PIN'i (4 hane): talep onaylanınca üretilir, yalnızca yolcu görür, sürücü girer. Özellik: boarding-pin */
     @Column(length = 4)
     private String boardingPin;

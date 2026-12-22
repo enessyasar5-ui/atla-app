@@ -17,7 +17,11 @@ import java.util.Optional;
  */
 public final class StopPointSelector {
 
-    public enum PointType { BUS_STOP, MAIN_STREET, SIDE_STREET }
+    public enum PointType {
+        BUS_STOP, MAIN_STREET, SIDE_STREET,
+        /** Yolcunun kendi seçtiği nokta (bkz. OwnStop); bu sınıf onu üretmez. */
+        OWN
+    }
 
     public record StopPoint(double latitude,
                      double longitude,

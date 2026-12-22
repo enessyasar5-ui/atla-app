@@ -46,6 +46,8 @@ public class RouteMatchResponseDTO {
     private String pickupWalkPolyline;
     private String dropoffWalkPolyline;
     // Biniş/iniş noktasının türü: BUS_STOP (ESHOT durağı) / MAIN_STREET / SIDE_STREET; durak ise adı
+    /** Biniş yerini yolcu seçti: ALLOWED ya da DOUBTFUL (yalnızca talep oluştururken). */
+    private String ownPickup;
     private String pickupPointType;
     private String pickupPointName;
     private String dropoffPointType;

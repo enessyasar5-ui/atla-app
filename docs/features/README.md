@@ -82,6 +82,19 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Sonuç:** Talep iptal olur ve yolcunun `no_show_count` değeri artar.
 - **Alanlar:** `ride_requests.no_show`, `driver_wait_started_at`, `users.no_show_count`
 
+## own-stop — Yolcu kendi durağını seçer
+- **Ne yapar:** Yolcu eşleşme kartında "Tam işaretlediğim yerde bineyim" der, sunucu o noktayı denetler.
+  - **Uygun:** talep o noktayla gider.
+  - **Belirsiz** (türü bilinmeyen yol, Altınyol): uyarı gösterilir, yolcu onaylarsa gider.
+  - **Yasak** (otoyol, rampa, köprü, tünel, kavşak, diğer hızlı yollar): gitmez, nedeni yazılır.
+- **Sürücü** talepte "Durağı yolcu kendisi seçti" yazısını görür ve reddedebilir.
+- **"Hata olduğunu düşünüyor musunuz?"** itirazı bize gönderir. Yer kendiliğinden açılmaz; yönetici onaylarsa 30 m çevresi, yalnızca kendi durağını seçenlere açılır. Kişi başı günde 5 itiraz.
+- **Uygulamanın kendi seçimi değişmez:** belirsiz yolda yalnızca ESHOT durağını seçer.
+- **Uç:** `POST /api/routes/{id}/own-stop`, `POST /api/stop-objections`. Yönetici: `GET /api/admin/stop-objections`, `PATCH /api/admin/stop-objections/{id}` (`APPROVED`, `REJECTED`)
+- **Alan ve tablo:** `ride_requests.own_pickup`, `stop_objections` (V4)
+- **Dosyalar:** `transport/road/OwnStop.java`, `transport/objection/*`, `MatchService.checkOwnStop`, `frontend/src/features/own-stop/*`
+- **Eksik:** Yönetici ekranı yok, yalnızca API. İniş noktası için bu seçenek yok.
+
 ## stop-hazards — "Burada araç durulmaz" bildirimi
 - **Ne yapar:**
   - Onaylı sürücü bulunduğu konumu bildirir.

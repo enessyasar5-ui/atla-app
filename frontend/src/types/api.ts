@@ -422,6 +422,9 @@ export interface RideRequestCreatePayload {
   destinationName?: string;
   maxPickupWalkMeters?: number;
   maxDestinationWalkMeters?: number;
+  /** Tam işaretlenen noktada binme isteği (özellik: own-stop) */
+  ownPickup?: boolean;
+  ownPickupConfirmed?: boolean;
 }
 
 export type RideRequestScope = 'driver' | 'passenger';
@@ -429,6 +432,8 @@ export type RideRequestScope = 'driver' | 'passenger';
 export interface RideRequestResponse {
   id: number;
   routeOfferId: number;
+  /** Biniş yerini yolcu seçtiyse ALLOWED ya da DOUBTFUL (özellik: own-stop) */
+  ownPickup?: 'ALLOWED' | 'DOUBTFUL' | null;
   /** Yolcu biniş onayı verdi mi (sunucu belirler). */
   passengerBoarded?: boolean;
   /** Yalnızca yolcuya gelir (özellik: boarding-pin) */

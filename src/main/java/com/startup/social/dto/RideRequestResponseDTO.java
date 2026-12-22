@@ -22,6 +22,8 @@ public class RideRequestResponseDTO {
     private String driverVehicleType;
     private String driverVehicleBrandModel;
     private String driverVehicleColor;
+    /** Biniş yerini yolcu seçti: ALLOWED ya da DOUBTFUL (özellik: own-stop). Uygulama seçtiyse null. */
+    private String ownPickup;
     private Long originStopId;
     private String originStopName;
     private Double originLatitude;

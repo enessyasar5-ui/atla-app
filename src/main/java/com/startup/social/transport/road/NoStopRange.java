@@ -13,8 +13,10 @@ public record NoStopRange(double startMeters, double endMeters, Kind kind) {
     public enum Kind {
         /** Kesin yasak: otoyol, rampa, kavşak içi, köprü/tünel. ESHOT durağı olsa bile. */
         NO_STOP,
-        /** Hızlı yol (Altınyol, Yeşildere, şehirlerarası D-yolu): yalnızca ESHOT durak cebinde durulur. */
+        /** Hızlı yol (Yeşildere, şehirlerarası D-yolu): yalnızca ESHOT durak cebinde durulur. */
         BUS_STOP_ONLY,
+        /** Türü belli olmayan yol ya da Altınyol: uygulama burada durmaz, yolcu isterse uyarıyla kendi seçer. */
+        DOUBTFUL,
         /** Ara sokak: durulabilir ama yakında ESHOT durağı ya da ana cadde varsa o tercih edilir. */
         SIDE_STREET
     }
@@ -40,6 +42,6 @@ public record NoStopRange(double startMeters, double endMeters, Kind kind) {
     /** Araç burada genel olarak duramaz (ESHOT durağı dışında). */
     @JsonIgnore
     public boolean blocksGeneralStops() {
-        return kind == Kind.NO_STOP || kind == Kind.BUS_STOP_ONLY;
+        return kind != Kind.SIDE_STREET;
     }
 }

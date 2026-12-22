@@ -13,7 +13,7 @@ import java.util.List;
 public interface RouteBookings {
 
     /** Onaylı bir yolcunun biniş durağı ve rotanın başından uzaklığı. */
-    record ApprovedPickup(VirtualStop stop, Integer offsetMeters) {
+    record ApprovedPickup(VirtualStop stop, Integer offsetMeters, boolean chosenByPassenger) {
     }
 
     /** Bekleyen ve onaylı taleplerin tuttuğu koltuk. */

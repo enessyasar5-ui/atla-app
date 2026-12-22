@@ -18,6 +18,7 @@ import com.startup.social.dto.TripSessionResponseDTO;
 import com.startup.social.entity.ContextType;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.transport.match.Matches;
+import com.startup.social.transport.road.OwnStop;
 import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.transport.request.RideRequests;
 import com.startup.social.transport.trip.Trips;
@@ -96,6 +97,15 @@ public class RouteController {
     @PostMapping("/matches")
     public ResponseEntity<List<RouteMatchResponseDTO>> matchRoutes(@RequestBody @Valid RouteMatchRequestDTO request) {
         return ResponseEntity.ok(matches.find(userService.getCurrentUser(), request));
+    }
+
+    record PlaceRequest(Double latitude, Double longitude) {
+    }
+
+    /** Yolcu tam işaretlediği noktada binebilir mi (özellik: own-stop)? Konum adrese değil gövdeye yazılır. */
+    @PostMapping("/{id}/own-stop")
+    public ResponseEntity<OwnStop> checkOwnStop(@PathVariable Long id, @RequestBody PlaceRequest place) {
+        return ResponseEntity.ok(matches.checkOwnStop(userService.getCurrentUser(), id, place.latitude(), place.longitude()));
     }
 
     @PostMapping("/requests")

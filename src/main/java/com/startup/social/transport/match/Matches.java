@@ -8,6 +8,7 @@ import com.startup.social.dto.VirtualStopResponseDTO;
 import com.startup.social.entity.RouteOffer;
 import com.startup.social.entity.TripSession;
 import com.startup.social.entity.User;
+import com.startup.social.transport.road.OwnStop;
 
 import java.util.List;
 
@@ -22,6 +23,9 @@ public interface Matches {
 
     /** Tek bir sefer için aynı hesap; talep oluştururken arama ile aynı sonucu verir. */
     RouteMatchResponseDTO check(RouteOffer route, TripSession trip, RideRequestCreateRequestDTO request, int requestedSeats);
+
+    /** Yolcu tam bu noktada binebilir mi? Yasaksa nedeni de döner. */
+    OwnStop checkOwnStop(User passenger, Long routeOfferId, Double latitude, Double longitude);
 
     /** Yolcunun önerdiği durağı kaydeder ve yakından geçen sürücülere haber verir. */
     VirtualStopResponseDTO suggestStop(User passenger, StopSuggestionRequestDTO request);

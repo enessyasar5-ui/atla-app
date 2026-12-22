@@ -38,18 +38,20 @@ class ModuleBoundaryTest {
                 .layer("trip").definedBy(TRANSPORT + "trip")
                 .layer("offer").definedBy(TRANSPORT + "offer")
                 .layer("stop").definedBy(TRANSPORT + "stop")
+                .layer("objection").definedBy(TRANSPORT + "objection")
                 .whereLayer("request").mayNotBeAccessedByAnyLayer()
                 .whereLayer("match").mayOnlyBeAccessedByLayers("request")
                 .whereLayer("trip").mayOnlyBeAccessedByLayers("match", "request")
                 .whereLayer("offer").mayOnlyBeAccessedByLayers("trip", "match", "request")
                 .whereLayer("stop").mayOnlyBeAccessedByLayers("offer", "match", "request")
+                .whereLayer("objection").mayOnlyBeAccessedByLayers("match")
                 .check(APP);
     }
 
     @Test
     void theInsideOfAModuleIsNotVisibleOutside() {
         classes().that().resideInAnyPackage(TRANSPORT + "request", TRANSPORT + "match", TRANSPORT + "trip",
-                        TRANSPORT + "offer", TRANSPORT + "stop", "com.startup.social.company")
+                        TRANSPORT + "offer", TRANSPORT + "stop", TRANSPORT + "objection", "com.startup.social.company")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
                 .check(APP);

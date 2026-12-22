@@ -17,6 +17,7 @@ import com.startup.social.service.DriverPointService;
 import com.startup.social.service.PassengerIntentService;
 import com.startup.social.transport.match.MatchWiring;
 import com.startup.social.transport.match.Matches;
+import com.startup.social.transport.objection.StopObjections;
 import com.startup.social.transport.offer.OfferWiring;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
@@ -66,7 +67,8 @@ class TransportModules {
         offers = OfferWiring.offers(routes, events, geometry, bookings, routeTrips, stops, people, intents, features, mock(RoadRules.class), json);
         trips = TripWiring.trips(tripSessions, routeTrips, offers, bookings, people, intents);
         matches = MatchWiring.matches(offers, bookings, trips, stops, people, roads, mock(BusStopIndex.class),
-                mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class));
+                mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class),
+                mock(StopObjections.class), features);
         requests = RequestWiring.requests(rideRequests, subscriptions, offers, bookings, trips, matches, stops, people,
                 points, mock(ReferralService.class), mock(PushService.class), features);
     }

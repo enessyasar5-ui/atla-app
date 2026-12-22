@@ -39,7 +39,7 @@ class RoadRulesFieldTest {
         StringBuilder report = new StringBuilder("# İzmir rota raporu — nerede yolcu alınabilir?\n\n")
                 .append("Kaynak: `src/test/resources/izmir-routes.json` (Google Routes, ")
                 .append(routes.size()).append(" rota). `RoadRulesFieldTest` üretir.\n\n")
-                .append("Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak cebinde), ")
+                .append("Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak cebinde), **ŞÜPHELİ** (yolcu isterse kendi seçer), ")
                 .append("**CADDE** (serbest), **SOKAK** (son çare). Yanlış gördüğün satırı işaretle.\n");
 
         int stepCount = 0;
@@ -78,6 +78,7 @@ class RoadRulesFieldTest {
         return switch (roadClass) {
             case NO_STOP -> "**YASAK**";
             case BUS_STOP_ONLY -> "DURAK";
+            case DOUBTFUL -> "ŞÜPHELİ";
             case MAIN_STREET -> "CADDE";
             case SIDE_STREET -> "SOKAK";
         };

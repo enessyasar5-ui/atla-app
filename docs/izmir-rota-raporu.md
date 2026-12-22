@@ -2,7 +2,7 @@
 
 Kaynak: `src/test/resources/izmir-routes.json` (Google Routes, 25 rota). `RoadRulesFieldTest` üretir.
 
-Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak cebinde), **CADDE** (serbest), **SOKAK** (son çare). Yanlış gördüğün satırı işaretle.
+Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak cebinde), **ŞÜPHELİ** (yolcu isterse kendi seçer), **CADDE** (serbest), **SOKAK** (son çare). Yanlış gördüğün satırı işaretle.
 
 ## Menemen → Bayraklı
 
@@ -18,13 +18,13 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 4970 | 502 | RAMP_RIGHT | Seyrek/Çeşme yönündeki rampaya girin | **YASAK** |
 | 5472 | 15230 | MERGE | İzmir Çevre Yolu/O-30/E87 girin | **YASAK** |
 | 20702 | 616 | RAMP_RIGHT | Karşıyaka (Batı) çıkışına girin | **YASAK** |
-| 21318 | 2586 | MERGE | Anadolu Cd./D550 girin | DURAK |
+| 21318 | 2586 | MERGE | Anadolu Cd./D550 girin | ŞÜPHELİ |
 | 23904 | 281 | STRAIGHT | Anadolu Cd./D550 boyunca ilerlemek için düz devam edin | CADDE |
 | 24185 | 1677 | STRAIGHT | Anadolu Cd./D550 boyunca ilerlemek için düz devam edin | CADDE |
-| 25862 | 5455 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | DURAK |
-| 31317 | 80 | TURN_RIGHT | Sağa dönün | DURAK |
-| 31397 | 215 | TURN_RIGHT | Sağa dönün | DURAK |
-| 31612 | 880 | TURN_RIGHT | Sağa dönün | DURAK |
+| 25862 | 5455 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | ŞÜPHELİ |
+| 31317 | 80 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 31397 | 215 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 31612 | 880 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 
 ## Çiğli → Bornova Metro
 
@@ -56,15 +56,15 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 0 | 66 | DEPART | Aziz Nesin Blv. yönünde Güney ilerleyin | CADDE |
 | 66 | 486 | TURN_LEFT | Aziz Nesin Blv. yönünde sola dönün | CADDE |
 | 552 | 793 | TURN_RIGHT | Nevzat Çobanoğlu Blv yönünde sağa dönün | CADDE |
-| 1345 | 89 | ROUNDABOUT_RIGHT | Döner kavşaktan 3. çıkışa girin | DURAK |
+| 1345 | 89 | ROUNDABOUT_RIGHT | Döner kavşaktan 3. çıkışa girin | ŞÜPHELİ |
 | 1434 | 794 | NAME_CHANGE | 6436/1 Sk yönünde devam edin | SOKAK |
 | 2228 | 108 | ROUNDABOUT_RIGHT | Döner kavşaktan Caher Dudayev Blv yönündeki 2. çıkışa girin | CADDE |
 | 2336 | 853 | TURN_LEFT | Caher Dudayev Blv üzerinde kalmak için soldan ilerleyin | CADDE |
 | 3189 | 672 | TURN_RIGHT | Gün Sazak Bulvari/Ordu Blv yönünde sağa dönün | CADDE |
 | 3861 | 81 | TURN_LEFT | Girne Blv yönünde sola dönün | CADDE |
 | 3942 | 338 | RAMP_RIGHT | Konak/Aydin/İstanbul/Ankara yönündeki rampaya girin | **YASAK** |
-| 4280 | 1461 | MERGE | Anadolu Cd./D550 girin | DURAK |
-| 5741 | 5996 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | DURAK |
+| 4280 | 1461 | MERGE | Anadolu Cd./D550 girin | ŞÜPHELİ |
+| 5741 | 5996 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | ŞÜPHELİ |
 | 11737 | 1606 | RAMP_RIGHT | Alsancak çıkışına girin | **YASAK** |
 | 13343 | 438 | MERGE | Liman Cd. girin | CADDE |
 | 13781 | 176 | STRAIGHT | Atatürk Cd. yönünde dümdüz ilerleyin | CADDE |
@@ -85,11 +85,11 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 1464 | 672 | TURN_RIGHT | Gün Sazak Bulvari/Ordu Blv yönünde sağa dönün | CADDE |
 | 2136 | 81 | TURN_LEFT | Girne Blv yönünde sola dönün | CADDE |
 | 2217 | 338 | RAMP_RIGHT | Konak/Aydin/İstanbul/Ankara yönündeki rampaya girin | **YASAK** |
-| 2555 | 1461 | MERGE | Anadolu Cd./D550 girin | DURAK |
-| 4016 | 5455 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | DURAK |
-| 9471 | 80 | TURN_RIGHT | Sağa dönün | DURAK |
-| 9551 | 215 | TURN_RIGHT | Sağa dönün | DURAK |
-| 9766 | 880 | TURN_RIGHT | Sağa dönün | DURAK |
+| 2555 | 1461 | MERGE | Anadolu Cd./D550 girin | ŞÜPHELİ |
+| 4016 | 5455 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | ŞÜPHELİ |
+| 9471 | 80 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 9551 | 215 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 9766 | 880 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 
 ## Karşıyaka Çarşı → Konak
 
@@ -98,8 +98,8 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 0 | 828 | DEPART | Doç. Dr. Bahriye Üçok Blv. yönünden Berin Taşan Sk konumuna doğru Kuzey yönünde ilerleyin | CADDE |
 | 828 | 43 | ROUNDABOUT_RIGHT | Döner kavşaktan Cevdet Bilsay Cd. yönündeki 1. çıkışa girin | CADDE |
 | 871 | 119 | TURN_LEFT | Zübeyde Hanım Cd. yönünde sola dönün | CADDE |
-| 990 | 1195 | MERGE | Anadolu Cd./D550 girin | DURAK |
-| 2185 | 6208 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | DURAK |
+| 990 | 1195 | MERGE | Anadolu Cd./D550 girin | ŞÜPHELİ |
+| 2185 | 6208 | TURN_LEFT | Anadolu Cd./D550 üzerinde kalmak için soldan ilerleyin | ŞÜPHELİ |
 | 8393 | 1896 | TURN_LEFT | Isparta - İzmir Yolu/Mürselpaşa Blv/Sivrihisar - Afyon - İzmir Yolu/D300/D550 üzerinde devam etmek için soldan ilerleyin | DURAK |
 | 10289 | 276 | RAMP_RIGHT | Basmane/Şehir Merkezi çıkışına girin | **YASAK** |
 | 10565 | 661 | STRAIGHT | Isparta - İzmir Yolu/Mürsel Paşa Blv/Sivrihisar - Afyon - İzmir Yolu yönünde dümdüz ilerleyin | DURAK |
@@ -111,7 +111,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 12552 | 130 | TURN_RIGHT | 920. Sk. boyunca ilerlemek için sağa dönün | SOKAK |
 | 12682 | 279 | TURN_LEFT | Anafartalar Cd. yönünde sola dönün | CADDE |
 | 12961 | 213 | TURN_LEFT | Anafartalar Cd. boyunca ilerlemek için sola dönün | CADDE |
-| 13174 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | DURAK |
+| 13174 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | ŞÜPHELİ |
 
 ## Çiğli AOSB → Karşıyaka Çarşı
 
@@ -126,7 +126,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 2627 | 321 | RAMP_RIGHT | Karşıyaka/Havalimanı yönündeki rampaya girin | **YASAK** |
 | 2948 | 5619 | MERGE | İzmir Çevre Yolu/O-30/E87 girin | **YASAK** |
 | 8567 | 616 | RAMP_RIGHT | Karşıyaka (Batı) çıkışına girin | **YASAK** |
-| 9183 | 2586 | MERGE | Anadolu Cd./D550 girin | DURAK |
+| 9183 | 2586 | MERGE | Anadolu Cd./D550 girin | ŞÜPHELİ |
 | 11769 | 281 | STRAIGHT | Anadolu Cd./D550 boyunca ilerlemek için düz devam edin | CADDE |
 | 12050 | 382 | STRAIGHT | Anadolu Cd./D550 boyunca ilerlemek için düz devam edin | CADDE |
 | 12432 | 121 | TURN_RIGHT | 1830/2. Sk. yönünde sağa dönün | SOKAK |
@@ -139,7 +139,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 |---|---|---|---|---|
 | 0 | 95 | DEPART | 156. Sk. yönünden Fevzi Çakmak Cd. konumuna doğru Güneydoğu yönünde ilerleyin | SOKAK |
 | 95 | 246 | TURN_RIGHT | Fevzi Çakmak Cd. yönünde sağa dönün | CADDE |
-| 341 | 489 | TURN_RIGHT | Sağa dönün | DURAK |
+| 341 | 489 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 | 830 | 526 | ROUNDABOUT_RIGHT | Döner kavşaktan Ankara Cd. Yanyolu yönündeki 2. çıkışa girin | CADDE |
 | 1356 | 81 | RAMP_LEFT | Liman/Alsancak/Konak yönünde soldaki rampaya girin | **YASAK** |
 | 1437 | 3864 | MERGE | Ankara Cd./Isparta - İzmir Yolu/Sivrihisar - Afyon - İzmir Yolu/İstanbul - İzmir Otoyolu/D300 girin | **YASAK** |
@@ -165,9 +165,9 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 271 | DEPART | Ege Ünv. yönünden Güney yönünde ilerleyin | DURAK |
-| 271 | 1062 | TURN_RIGHT | Ege Ünv. boyunca ilerlemek için sağa dönün | DURAK |
-| 1333 | 852 | ROUNDABOUT_RIGHT | Döner kavşaktan Ege Ünv. Ögrenci Köyü İç Yol yönündeki 1. çıkışa girin | DURAK |
+| 0 | 271 | DEPART | Ege Ünv. yönünden Güney yönünde ilerleyin | ŞÜPHELİ |
+| 271 | 1062 | TURN_RIGHT | Ege Ünv. boyunca ilerlemek için sağa dönün | ŞÜPHELİ |
+| 1333 | 852 | ROUNDABOUT_RIGHT | Döner kavşaktan Ege Ünv. Ögrenci Köyü İç Yol yönündeki 1. çıkışa girin | ŞÜPHELİ |
 | 2185 | 19 | MERGE | Üniversite Cd. girin | CADDE |
 | 2204 | 640 | ROUNDABOUT_RIGHT | Döner kavşaktan Ankara Cd. Yanyolu yönündeki 3. çıkışa girin | CADDE |
 | 2844 | 81 | RAMP_LEFT | Liman/Alsancak/Konak yönünde soldaki rampaya girin | **YASAK** |
@@ -175,7 +175,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 6789 | 1896 | TURN_LEFT | Isparta - İzmir Yolu/Mürselpaşa Blv/Sivrihisar - Afyon - İzmir Yolu/D300/D550 üzerinde devam etmek için soldan ilerleyin | DURAK |
 | 8685 | 276 | RAMP_RIGHT | Basmane/Şehir Merkezi çıkışına girin | **YASAK** |
 | 8961 | 309 | TURN_RIGHT | 1397. Sk. yönünde sağa dönün | SOKAK |
-| 9270 | 88 | STRAIGHT | Dümdüz ilerleyin | DURAK |
+| 9270 | 88 | STRAIGHT | Dümdüz ilerleyin | ŞÜPHELİ |
 
 ## Buca Koop → Konak
 
@@ -194,7 +194,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 2700 | 1099 | ROUNDABOUT_RIGHT | Döner kavşaktan 806. Sk./Homeros Blv yönündeki 3. çıkışa girin | CADDE |
 | 3799 | 2180 | ROUNDABOUT_RIGHT | Döner kavşaktan Konak Tüneli yönündeki 2. çıkışa girin | **YASAK** |
 | 5979 | 109 | RAMP_RIGHT | Halil Rıfat Paşa Cd. çıkışına girin | **YASAK** |
-| 6088 | 181 | TURN_LEFT | Soldan devam edin | DURAK |
+| 6088 | 181 | TURN_LEFT | Soldan devam edin | ŞÜPHELİ |
 | 6269 | 106 | RAMP_LEFT | Halil Rıfat Paşa Cd. yönündeki rampaya doğru sola yönelin | **YASAK** |
 | 6375 | 112 | TURN_SLIGHT_RIGHT | Halil Rıfat Paşa Cd. yönünde hafif sağa dönün | CADDE |
 | 6487 | 137 | STRAIGHT | Birleşmiş Milletler Cd. yönünde dümdüz ilerleyin | CADDE |
@@ -204,7 +204,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 6897 | 62 | TURN_LEFT | 452. Sk. boyunca ilerlemek için sola dönün | SOKAK |
 | 6959 | 294 | TURN_RIGHT | 846. Sk. yönünde sağa dönün | SOKAK |
 | 7253 | 117 | TURN_LEFT | Anafartalar Cd. yönünde sola dönün | CADDE |
-| 7370 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | DURAK |
+| 7370 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | ŞÜPHELİ |
 
 ## Buca Koop → Bayraklı
 
@@ -231,9 +231,9 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 12577 | 275 | TURN_LEFT | Nursultan Nazarbayev Cd üzerinde kalmak için soldan ilerleyin | CADDE |
 | 12852 | 306 | STRAIGHT | Liman/Konak/Havalimanıt/Aydın yönündeki rampaya girin | **YASAK** |
 | 13158 | 1788 | MERGE | Mürselpaşa Blv/D550 girin | DURAK |
-| 14946 | 80 | TURN_RIGHT | Sağa dönün | DURAK |
-| 15026 | 215 | TURN_RIGHT | Sağa dönün | DURAK |
-| 15241 | 880 | TURN_RIGHT | Sağa dönün | DURAK |
+| 14946 | 80 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 15026 | 215 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 15241 | 880 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 
 ## Karabağlar → Alsancak Gar
 
@@ -257,7 +257,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 8217 | 184 | STRAIGHT | Liman/Alsancak/Çınarlı çıkışına girin | **YASAK** |
 | 8401 | 301 | ROUNDABOUT_RIGHT | Döner kavşaktan Liman/Alsancak yönündeki Halkapınar Kavşağı rampasına doğru 2. çıkışa girin | **YASAK** |
 | 8702 | 349 | STRAIGHT | Liman/Alsancak yönündeki rampaya girin | **YASAK** |
-| 9051 | 650 | TURN_SLIGHT_LEFT | Halkapınar Kavşağı yönünde hafif sola dönün | DURAK |
+| 9051 | 650 | TURN_SLIGHT_LEFT | Halkapınar Kavşağı yönünde hafif sola dönün | ŞÜPHELİ |
 | 9701 | 850 | NAME_CHANGE | Liman Cd. yönünde devam edin | CADDE |
 | 10551 | 176 | STRAIGHT | Atatürk Cd. yönünde dümdüz ilerleyin | CADDE |
 | 10727 | 59 | TURN_RIGHT | 1462. Sk. yönünde sağa dönün | SOKAK |
@@ -273,12 +273,12 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 1890 | 58 | TURN_RIGHT | Halide Edip Adıvar Cd. yönünde sağa dönün | CADDE |
 | 1948 | 1504 | MERGE | Halide Edip Adıvar Cd. girin | CADDE |
 | 3452 | 448 | STRAIGHT | Buca/Otogar/Bornova/Karşıyaka yönündeki rampaya girin | **YASAK** |
-| 3900 | 87 | MERGE | Yeşillik Cd./D300/D550 girin | DURAK |
+| 3900 | 87 | MERGE | Yeşillik Cd./D300/D550 girin | ŞÜPHELİ |
 | 3987 | 912 | STRAIGHT | Yeşillik Cd./D300/D550 boyunca ilerlemek için düz devam edin | CADDE |
 | 4899 | 5986 | TURN_LEFT | Yeşildere Cd./D300/D550 üzerinde devam etmek için soldan ilerleyin | DURAK |
 | 10885 | 3222 | TURN_SLIGHT_LEFT | Ankara Asfatli/Isparta - İzmir Yolu/Sivrihisar - Afyon - İzmir Yolu/İstanbul - İzmir Otoyolu/D300 yönünde hafif sola dönün | **YASAK** |
 | 14107 | 160 | RAMP_RIGHT | E. Ü. Hastanesi/O-30/Adnan Menderes Havalimanı çıkışına girin | **YASAK** |
-| 14267 | 367 | TURN_RIGHT | Sağdan devam edin | DURAK |
+| 14267 | 367 | TURN_RIGHT | Sağdan devam edin | ŞÜPHELİ |
 | 14634 | 185 | MERGE | Üniversite Cd. girin | CADDE |
 | 14819 | 87 | TURN_RIGHT | Üniversite Cd. üzerinde kalmak için sağdan ilerleyin | CADDE |
 | 14906 | 44 | TURN_LEFT | Üniversite Cd. boyunca ilerlemek için sola dönün | CADDE |
@@ -292,11 +292,11 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 10 | DEPART | Güney yönünde ilerleyin | DURAK |
-| 10 | 44 | TURN_LEFT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sola dönün | DURAK |
-| 54 | 20 | TURN_RIGHT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sağa dönün | DURAK |
-| 74 | 35 | TURN_LEFT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sola dönün | DURAK |
-| 109 | 68 | TURN_RIGHT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sağa dönün | DURAK |
+| 0 | 10 | DEPART | Güney yönünde ilerleyin | ŞÜPHELİ |
+| 10 | 44 | TURN_LEFT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sola dönün | ŞÜPHELİ |
+| 54 | 20 | TURN_RIGHT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sağa dönün | ŞÜPHELİ |
+| 74 | 35 | TURN_LEFT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sola dönün | ŞÜPHELİ |
+| 109 | 68 | TURN_RIGHT | Emekli Sandığı Genel Md. Eğitim ve Dinlenme Tesisi yönünde sağa dönün | ŞÜPHELİ |
 | 177 | 96 | TURN_SHARP_LEFT | Seda Sk. yönünde tam sola dönün | SOKAK |
 | 273 | 348 | TURN_LEFT | Ahmet Taner Kışlalı Cd. yönünde sola dönün | CADDE |
 | 621 | 334 | TURN_RIGHT | Mithatpaşa Cd. yönünde sağa dönün | CADDE |
@@ -315,7 +315,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 13982 | 62 | TURN_LEFT | 452. Sk. boyunca ilerlemek için sola dönün | SOKAK |
 | 14044 | 294 | TURN_RIGHT | 846. Sk. yönünde sağa dönün | SOKAK |
 | 14338 | 117 | TURN_LEFT | Anafartalar Cd. yönünde sola dönün | CADDE |
-| 14455 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | DURAK |
+| 14455 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | ŞÜPHELİ |
 
 ## Güzelbahçe → Bayraklı
 
@@ -323,7 +323,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 |---|---|---|---|---|
 | 0 | 1356 | DEPART | Ali İhsan Gedik Cd. yönünden Müzeyyen Senar Cd. konumuna doğru Batı yönünde ilerleyin | CADDE |
 | 1356 | 671 | TURN_RIGHT | İzmir-Seferihisar Yolu/D300 yönünde sağa dönün | DURAK |
-| 2027 | 1279 | UTURN_LEFT | U dönüşü yapın | DURAK |
+| 2027 | 1279 | UTURN_LEFT | U dönüşü yapın | ŞÜPHELİ |
 | 3306 | 270 | ROUNDABOUT_RIGHT | Döner kavşaktan İzmir/Çeşme yönündeki O-32/E881 rampasına doğru 1. çıkışa girin | **YASAK** |
 | 3576 | 414 | STRAIGHT | Narlıdere/İzmir yönündeki rampaya girin | **YASAK** |
 | 3990 | 17132 | MERGE | O-32/E881 girin | **YASAK** |
@@ -343,26 +343,26 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 36626 | 275 | TURN_LEFT | Nursultan Nazarbayev Cd üzerinde kalmak için soldan ilerleyin | CADDE |
 | 36901 | 306 | STRAIGHT | Liman/Konak/Havalimanıt/Aydın yönündeki rampaya girin | **YASAK** |
 | 37207 | 1788 | MERGE | Mürselpaşa Blv/D550 girin | DURAK |
-| 38995 | 80 | TURN_RIGHT | Sağa dönün | DURAK |
-| 39075 | 215 | TURN_RIGHT | Sağa dönün | DURAK |
-| 39290 | 880 | TURN_RIGHT | Sağa dönün | DURAK |
+| 38995 | 80 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 39075 | 215 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 39290 | 880 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 
 ## Gaziemir → Konak
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 275 | DEPART | Güney yönünde ilerleyin | DURAK |
-| 275 | 301 | TURN_RIGHT | Sağa dönün | DURAK |
+| 0 | 275 | DEPART | Güney yönünde ilerleyin | ŞÜPHELİ |
+| 275 | 301 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 | 576 | 163 | TURN_LEFT | Hava Eğitim Yolu Sk. yönünde sola dönün | SOKAK |
 | 739 | 778 | TURN_RIGHT | Hava Eğitim Yolu Sk. yönünde sağa dönün | SOKAK |
 | 1517 | 295 | TURN_RIGHT | Akçay Cd./D550 yönünde sağa dönün | CADDE |
 | 1812 | 1247 | STRAIGHT | Akçay Cd./D550 boyunca ilerlemek için düz devam edin | CADDE |
-| 3059 | 6923 | STRAIGHT | Akçay Cd./D550 boyunca ilerlemek için düz devam edin | DURAK |
+| 3059 | 6923 | STRAIGHT | Akçay Cd./D550 boyunca ilerlemek için düz devam edin | ŞÜPHELİ |
 | 9982 | 912 | STRAIGHT | Yeşillik Cd./D300/D550 yönünde dümdüz ilerleyin | CADDE |
 | 10894 | 214 | RAMP_RIGHT | Buca çıkışına girin | **YASAK** |
 | 11108 | 2280 | ROUNDABOUT_RIGHT | Döner kavşaktan Konak Tüneli yönündeki 3. çıkışa girin | **YASAK** |
 | 13388 | 109 | RAMP_RIGHT | Halil Rıfat Paşa Cd. çıkışına girin | **YASAK** |
-| 13497 | 181 | TURN_LEFT | Soldan devam edin | DURAK |
+| 13497 | 181 | TURN_LEFT | Soldan devam edin | ŞÜPHELİ |
 | 13678 | 106 | RAMP_LEFT | Halil Rıfat Paşa Cd. yönündeki rampaya doğru sola yönelin | **YASAK** |
 | 13784 | 112 | TURN_SLIGHT_RIGHT | Halil Rıfat Paşa Cd. yönünde hafif sağa dönün | CADDE |
 | 13896 | 137 | STRAIGHT | Birleşmiş Milletler Cd. yönünde dümdüz ilerleyin | CADDE |
@@ -372,23 +372,23 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 14306 | 62 | TURN_LEFT | 452. Sk. boyunca ilerlemek için sola dönün | SOKAK |
 | 14368 | 294 | TURN_RIGHT | 846. Sk. yönünde sağa dönün | SOKAK |
 | 14662 | 117 | TURN_LEFT | Anafartalar Cd. yönünde sola dönün | CADDE |
-| 14779 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | DURAK |
+| 14779 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | ŞÜPHELİ |
 
 ## Havalimanı → Alsancak Gar
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 223 | DEPART | Güney yönünde ilerleyin | DURAK |
-| 223 | 232 | TURN_RIGHT | Sağa dönün | DURAK |
-| 455 | 171 | TURN_RIGHT | Sağa dönün | DURAK |
-| 626 | 1023 | STRAIGHT | Dümdüz ilerleyin | DURAK |
-| 1649 | 1611 | TURN_LEFT | Sola dönün | DURAK |
-| 3260 | 594 | TURN_LEFT | Sola dönün | DURAK |
-| 3854 | 17 | TURN_RIGHT | Kısık Köyü yönünde sağa dönün | DURAK |
+| 0 | 223 | DEPART | Güney yönünde ilerleyin | ŞÜPHELİ |
+| 223 | 232 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 455 | 171 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
+| 626 | 1023 | STRAIGHT | Dümdüz ilerleyin | ŞÜPHELİ |
+| 1649 | 1611 | TURN_LEFT | Sola dönün | ŞÜPHELİ |
+| 3260 | 594 | TURN_LEFT | Sola dönün | ŞÜPHELİ |
+| 3854 | 17 | TURN_RIGHT | Kısık Köyü yönünde sağa dönün | ŞÜPHELİ |
 | 3871 | 8022 | TURN_RIGHT | Menderes-İzmir-Aydın Yolu/D550 yönünde sağa dönün | DURAK |
 | 11893 | 1447 | TURN_LEFT | Akçay Cd./D550 üzerinde devam etmek için soldan ilerleyin | CADDE |
 | 13340 | 1247 | STRAIGHT | Akçay Cd./D550 boyunca ilerlemek için düz devam edin | CADDE |
-| 14587 | 6923 | STRAIGHT | Akçay Cd./D550 boyunca ilerlemek için düz devam edin | DURAK |
+| 14587 | 6923 | STRAIGHT | Akçay Cd./D550 boyunca ilerlemek için düz devam edin | ŞÜPHELİ |
 | 21510 | 912 | STRAIGHT | Yeşillik Cd./D300/D550 yönünde dümdüz ilerleyin | CADDE |
 | 22422 | 4767 | TURN_LEFT | Yeşildere Cd./D300/D550 üzerinde devam etmek için soldan ilerleyin | DURAK |
 | 27189 | 380 | RAMP_RIGHT | Liman/Alsancak/Stadyum çıkışına girin | **YASAK** |
@@ -396,7 +396,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 27634 | 184 | STRAIGHT | Liman/Alsancak/Çınarlı çıkışına girin | **YASAK** |
 | 27818 | 301 | ROUNDABOUT_RIGHT | Döner kavşaktan Liman/Alsancak yönündeki Halkapınar Kavşağı rampasına doğru 2. çıkışa girin | **YASAK** |
 | 28119 | 349 | STRAIGHT | Liman/Alsancak yönündeki rampaya girin | **YASAK** |
-| 28468 | 650 | TURN_SLIGHT_LEFT | Halkapınar Kavşağı yönünde hafif sola dönün | DURAK |
+| 28468 | 650 | TURN_SLIGHT_LEFT | Halkapınar Kavşağı yönünde hafif sola dönün | ŞÜPHELİ |
 | 29118 | 850 | NAME_CHANGE | Liman Cd. yönünde devam edin | CADDE |
 | 29968 | 176 | STRAIGHT | Atatürk Cd. yönünde dümdüz ilerleyin | CADDE |
 | 30144 | 59 | TURN_RIGHT | 1462. Sk. yönünde sağa dönün | SOKAK |
@@ -435,14 +435,14 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 781 | DEPART | Doğu yönünde ilerleyin | DURAK |
+| 0 | 781 | DEPART | Doğu yönünde ilerleyin | ŞÜPHELİ |
 | 781 | 254 | NAME_CHANGE | Kemalpaşa Asfaltı 4. Çıkmaz Sk. yönünde devam edin | SOKAK |
 | 1035 | 342 | NAME_CHANGE | Kemalpaşa Asfaltı 4. Çıkmaz Sk. hafif sağa döner ve Kemalpaşa Çk. Sk. başlar | SOKAK |
 | 1377 | 334 | TURN_LEFT | Mopak Meslek Lisesi Cd. yönünde sola dönün | CADDE |
 | 1711 | 2011 | NAME_CHANGE | Ulucak Kemal Paşa Cd. yönünde devam edin | CADDE |
 | 3722 | 10076 | MERGE | Afyon - İzmir Yolu/Ankara Asfaltı Cd./Sivrihisar - Afyon - İzmir Yolu/D300/E96 girin | DURAK |
 | 13798 | 529 | RAMP_RIGHT | Bornova/Manisa/İstanbul/E. Ü. Hastanesi çıkışına girin | **YASAK** |
-| 14327 | 1089 | ROUNDABOUT_RIGHT | Döner kavşaktan 3. çıkışa girin | DURAK |
+| 14327 | 1089 | ROUNDABOUT_RIGHT | Döner kavşaktan 3. çıkışa girin | ŞÜPHELİ |
 | 15416 | 164 | TURN_RIGHT | Fevzi Çakmak Cd. yönünde sağa dönün | CADDE |
 | 15580 | 34 | TURN_LEFT | 162. Sk. yönünde sola dönün | SOKAK |
 | 15614 | 263 | TURN_SLIGHT_RIGHT | 159. Sk. yönünde hafif sağa dönün | SOKAK |
@@ -453,7 +453,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 83 | DEPART | Ege Endüstri İç Yolu yönünden Kemalpaşa Cd. konumuna doğru Kuzey yönünde ilerleyin | DURAK |
+| 0 | 83 | DEPART | Ege Endüstri İç Yolu yönünden Kemalpaşa Cd. konumuna doğru Kuzey yönünde ilerleyin | ŞÜPHELİ |
 | 83 | 660 | TURN_RIGHT | Kemalpaşa Cd. yönünde sağa dönün | CADDE |
 | 743 | 616 | ROUNDABOUT_RIGHT | Döner kavşaktan Pınar Cd. yönündeki 3. çıkışa girin | CADDE |
 | 1359 | 223 | NAME_CHANGE | Okul Sk. yönünde devam edin | SOKAK |
@@ -475,7 +475,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 16825 | 130 | TURN_RIGHT | 920. Sk. boyunca ilerlemek için sağa dönün | SOKAK |
 | 16955 | 279 | TURN_LEFT | Anafartalar Cd. yönünde sola dönün | CADDE |
 | 17234 | 213 | TURN_LEFT | Anafartalar Cd. boyunca ilerlemek için sola dönün | CADDE |
-| 17447 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | DURAK |
+| 17447 | 24 | NAME_CHANGE | İzmir Valiliği İç yolu yönünde devam edin | ŞÜPHELİ |
 
 ## Balçova → Bostanlı
 
@@ -531,8 +531,8 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 275 | DEPART | Güney yönünde ilerleyin | DURAK |
-| 275 | 301 | TURN_RIGHT | Sağa dönün | DURAK |
+| 0 | 275 | DEPART | Güney yönünde ilerleyin | ŞÜPHELİ |
+| 275 | 301 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 | 576 | 163 | TURN_LEFT | Hava Eğitim Yolu Sk. yönünde sola dönün | SOKAK |
 | 739 | 778 | TURN_RIGHT | Hava Eğitim Yolu Sk. yönünde sağa dönün | SOKAK |
 | 1517 | 295 | TURN_RIGHT | Akçay Cd./D550 yönünde sağa dönün | CADDE |
@@ -547,36 +547,36 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 11671 | 218 | TURN_RIGHT | 83. Sk. yönünde sağa dönün | SOKAK |
 | 11889 | 221 | TURN_RIGHT | 74. Sk. yönünde sağa dönün | SOKAK |
 | 12110 | 151 | TURN_LEFT | 79. Sk. yönünde sola dönün | SOKAK |
-| 12261 | 7 | TURN_RIGHT | Sağa dönün | DURAK |
+| 12261 | 7 | TURN_RIGHT | Sağa dönün | ŞÜPHELİ |
 
 ## Bayraklı → Mavişehir
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 880 | DEPART | Batı yönünde ilerleyin | DURAK |
-| 880 | 215 | TURN_LEFT | Sola dönün | DURAK |
+| 0 | 880 | DEPART | Batı yönünde ilerleyin | ŞÜPHELİ |
+| 880 | 215 | TURN_LEFT | Sola dönün | ŞÜPHELİ |
 | 1095 | 29 | TURN_RIGHT | Mürselpaşa Blv/D550 yönünde sağa dönün | DURAK |
 | 1124 | 659 | MERGE | Mürselpaşa Blv/D550 girin | DURAK |
 | 1783 | 383 | RAMP_RIGHT | Stadyum/1. Sanayi çıkışına girin | **YASAK** |
 | 2166 | 163 | STRAIGHT | Halkapınar Kavşağı yönündeki rampaya girin | **YASAK** |
-| 2329 | 704 | TURN_SLIGHT_LEFT | Hafif sola yönelin | DURAK |
+| 2329 | 704 | TURN_SLIGHT_LEFT | Hafif sola yönelin | ŞÜPHELİ |
 | 3033 | 342 | MERGE | Isparta - İzmir Yolu/Mürselpaşa Blv/Sivrihisar - Afyon - İzmir Yolu/D300/D550 girin | DURAK |
 | 3375 | 10854 | TURN_RIGHT | Mürselpaşa Blv/D550 üzerinde devam etmek için sağdan ilerleyin, Karşıyaka/Çanakkale/Bayraklı/Smyrna tabelalarını takip edin | DURAK |
 | 14229 | 1420 | RAMP_RIGHT | Mavişehir/Atatürk Org. San./Sasalı yönünde İzmir Çevre Yolu/O-30/E87 girmek için hafif sağa yönelin | **YASAK** |
 | 15649 | 203 | RAMP_RIGHT | Mavişehir/Bostanlı/K.Çiğli yönündeki 18-Mavişehir çıkışına girin | **YASAK** |
-| 15852 | 438 | MERGE | Mavisehir-Bostanli-Karsiyaka Çıkışı-K17 girin | DURAK |
+| 15852 | 438 | MERGE | Mavisehir-Bostanli-Karsiyaka Çıkışı-K17 girin | ŞÜPHELİ |
 | 16290 | 220 | RAMP_RIGHT | Mavişehir/Bostanlı yönündeki rampaya girin | **YASAK** |
 | 16510 | 696 | MERGE | Caher Dudayev Blv girin | CADDE |
 | 17206 | 232 | NAME_CHANGE | Nevzat Çobanoğlu Blv yönünde devam edin | CADDE |
 | 17438 | 206 | TURN_SLIGHT_RIGHT | 2041/3. Sk. yönünde hafif sağa dönün | SOKAK |
 | 17644 | 1061 | ROUNDABOUT_RIGHT | Döner kavşaktan Aziz Nesin Blv. yönündeki 3. çıkışa girin | CADDE |
-| 18705 | 66 | TURN_LEFT | Sola dönün | DURAK |
+| 18705 | 66 | TURN_LEFT | Sola dönün | ŞÜPHELİ |
 
 ## Konak → Karşıyaka Çarşı
 
 | m | uzunluk | manevra | talimat | sınıf |
 |---|---|---|---|---|
-| 0 | 24 | DEPART | İzmir Valiliği İç yolu yönünden Cumhuriyet Blv konumuna doğru Doğu yönünde ilerleyin | DURAK |
+| 0 | 24 | DEPART | İzmir Valiliği İç yolu yönünden Cumhuriyet Blv konumuna doğru Doğu yönünde ilerleyin | ŞÜPHELİ |
 | 24 | 213 | NAME_CHANGE | Anafartalar Cd. yönünde devam edin | CADDE |
 | 237 | 169 | TURN_LEFT | 853. Sk. yönünde sola dönün | SOKAK |
 | 406 | 233 | TURN_LEFT | Mücibur Rahman Sokağı yönünde sola dönün | SOKAK |
@@ -590,7 +590,7 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 13135 | 215 | RAMP_RIGHT | Karşıyaka/Feribot çıkışına girin | **YASAK** |
 | 13350 | 109 | MERGE | 6065. Sk./Girne Blv girin | CADDE |
 | 13459 | 207 | RAMP_RIGHT | Konak yönündeki rampaya doğru sağa yönelin | **YASAK** |
-| 13666 | 94 | MERGE | Anadolu Cd./D550 girin | DURAK |
+| 13666 | 94 | MERGE | Anadolu Cd./D550 girin | ŞÜPHELİ |
 | 13760 | 382 | STRAIGHT | Anadolu Cd./D550 boyunca ilerlemek için düz devam edin | CADDE |
 | 14142 | 121 | TURN_RIGHT | 1830/2. Sk. yönünde sağa dönün | SOKAK |
 | 14263 | 898 | ROUNDABOUT_RIGHT | Döner kavşaktan Doç. Dr. Bahriye Üçok Blv. yönündeki 2. çıkışa girin | CADDE |
@@ -607,5 +607,5 @@ Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak c
 | 3106 | 5134 | TURN_SLIGHT_LEFT | Ankara Asfatli/Isparta - İzmir Yolu/Sivrihisar - Afyon - İzmir Yolu/İstanbul - İzmir Otoyolu/D300 yönünde hafif sola dönün | **YASAK** |
 | 8240 | 57 | TURN_RIGHT | Ankara Cd./Sivrihisar - Afyon - İzmir Yolu/İstanbul - İzmir Otoyolu/D300/E96 üzerinde devam etmek için sağdan ilerleyin | **YASAK** |
 | 8297 | 346 | RAMP_RIGHT | Bornova çıkışına girin | **YASAK** |
-| 8643 | 320 | ROUNDABOUT_RIGHT | Döner kavşaktan Ege Ünv. yönündeki 1. çıkışa girin | DURAK |
-| 8963 | 322 | STRAIGHT | Ege Ünv. boyunca ilerlemek için düz devam edin | DURAK |
+| 8643 | 320 | ROUNDABOUT_RIGHT | Döner kavşaktan Ege Ünv. yönündeki 1. çıkışa girin | ŞÜPHELİ |
+| 8963 | 322 | STRAIGHT | Ege Ünv. boyunca ilerlemek için düz devam edin | ŞÜPHELİ |

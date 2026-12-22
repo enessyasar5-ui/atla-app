@@ -23,6 +23,7 @@ import {
   updateRouteSeats,
 } from '../lib/api';
 import { getStompClient } from '../lib/websocket';
+import { OwnStopPicker, type OwnStopChoice } from '../features/own-stop/own-stop';
 import { PassengerBoardingPin } from '../features/boarding-pin/boarding-pin';
 import { RatingPrompt } from '../features/trip-rating/trip-rating';
 import { SafetyActions } from '../features/trip-safety/trip-safety';
@@ -2488,6 +2489,8 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
   const [pickerTarget, setPickerTarget] = useState<DriverCommuteTarget | null>(null);
   const [walkRadius, setWalkRadius] = useState<number>(600);
   const [confirmMatch, setConfirmMatch] = useState<RouteMatchResponse | null>(null);
+  // Yolcunun kendi biniş noktası (özellik: own-stop); undefined = seçim tamamlanmadı, talep gönderilemez
+  const [ownStop, setOwnStop] = useState<OwnStopChoice | undefined>(null);
   // Talep gönderildikten sonra confirmMatch temizlenir; ama haritanın rotayı çizmeye
   // devam etmesi için eşleşmenin geometrisini (routePath + snapped biniş/iniş) burada saklarız.
   // Aksi halde talep onaylanıp sürüş başlayınca yolcu ekranında rota kaybolur.
@@ -2727,6 +2730,7 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
       destinationName: 'Hedefe yakin inis',
       maxPickupWalkMeters: walkRadius,
       maxDestinationWalkMeters: walkRadius,
+      ...(ownStop ?? {}),
     });
     setRequestedMatch(match); // geometriyi sakla → talep sonrası/sürüş sırasında harita rotayı korur
   }
@@ -2982,10 +2986,17 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
                     <p className="text-sm font-bold text-[var(--baslik)]">{minutesLabel(confirmMatch.routeDurationSeconds)}</p>
                   </div>
                 </div>
+                <OwnStopPicker
+                  key={`${confirmMatch.routeOfferId}:${pickup.latitude}:${pickup.longitude}`}
+                  routeOfferId={confirmMatch.routeOfferId}
+                  latitude={pickup.latitude}
+                  longitude={pickup.longitude}
+                  onChange={setOwnStop}
+                />
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    disabled={createRequestMutation.isPending}
+                    disabled={createRequestMutation.isPending || ownStop === undefined}
                     onClick={() => handleCreateRequest(confirmMatch)}
                     className="rounded-[14px] bg-[var(--ana)] py-3 text-sm font-semibold text-[var(--ana-yazi)] disabled:opacity-50"
                   >

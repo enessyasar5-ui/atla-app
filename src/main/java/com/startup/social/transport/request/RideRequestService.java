@@ -472,6 +472,7 @@ class RideRequestService implements RideRequests {
         rideRequest.setPickupRouteOffsetMeters(routeMatch.getPickupRouteOffsetMeters());
         rideRequest.setDropoffRouteOffsetMeters(routeMatch.getDropoffRouteOffsetMeters());
         rideRequest.setMatchQuality(routeMatch.getMatchQuality());
+        rideRequest.setOwnPickup(routeMatch.getOwnPickup());
         rideRequest.setMatchProvider(routeMatch.getPickupSnapProvider()
                 + "+"
                 + routeMatch.getDestinationSnapProvider()
@@ -519,6 +520,7 @@ class RideRequestService implements RideRequests {
                     dto.setDriverVehicleBrandModel(vehicle.getBrandModel());
                     dto.setDriverVehicleColor(vehicle.getColor());
                 });
+        dto.setOwnPickup(rideRequest.getOwnPickup());
         dto.setOriginStopId(rideRequest.getOriginStop().getId());
         dto.setOriginStopName(rideRequest.getOriginStop().getName());
         dto.setOriginLatitude(rideRequest.getOriginStop().getLatitude());

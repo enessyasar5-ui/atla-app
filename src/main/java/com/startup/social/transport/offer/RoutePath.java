@@ -181,6 +181,9 @@ class RoutePath {
                     if (pickup.stop() == null) {
                         return false;
                     }
+                    if (pickup.chosenByPassenger()) {
+                        return false; // rota zaten bu noktadan geçiyor; "en yakın izinli yer" ile kıyaslamak her seferinde yeniden çizdirirdi
+                    }
                     RoutePolylineMatch pickupMatch = RoutePolylineMatcher.findNearestAllowedPoint(
                             routePath,
                             pickup.stop().getLatitude(),
