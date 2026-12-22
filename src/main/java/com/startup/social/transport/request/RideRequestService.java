@@ -24,8 +24,8 @@ import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.subscription.Subscriptions;
 import com.startup.social.repository.UserRepository;
-import com.startup.social.service.DriverPointService;
-import com.startup.social.service.PassengerIntentService;
+import com.startup.social.driver.DriverPoints;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.match.Matches;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
@@ -62,17 +62,17 @@ class RideRequestService implements RideRequests {
     private final Matches matches;
     private final Stops stops;
     private final People people;
-    private final DriverPointService points;
+    private final DriverPoints points;
     private final ReferralService referrals;
     private final PushService pushes;
     private final FeatureFlags features;
-    private final PassengerIntentService intents;
+    private final WaitingPassengers waiting;
     private final UserRepository users;
 
     RideRequestService(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                        RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
-                       DriverPointService points, ReferralService referrals, PushService pushes, FeatureFlags features,
-                       PassengerIntentService intents, UserRepository users) {
+                       DriverPoints points, ReferralService referrals, PushService pushes, FeatureFlags features,
+                       WaitingPassengers waiting, UserRepository users) {
         this.rideRequests = rideRequests;
         this.subscriptions = subscriptions;
         this.routes = routes;
@@ -85,7 +85,7 @@ class RideRequestService implements RideRequests {
         this.referrals = referrals;
         this.pushes = pushes;
         this.features = features;
-        this.intents = intents;
+        this.waiting = waiting;
         this.users = users;
     }
 
@@ -278,7 +278,7 @@ class RideRequestService implements RideRequests {
 
         int awardedPoints = 0;
         if (nextStatus == RideRequestStatus.COMPLETED) {
-            awardedPoints = points.awardPointsForCompletedRide(savedRideRequest);
+            awardedPoints = points.award(savedRideRequest);
             referrals.onRideCompleted(savedRideRequest);
         }
 
@@ -397,7 +397,7 @@ class RideRequestService implements RideRequests {
     @Override
     @Transactional
     public RideRequestResponseDTO acceptWaiting(User driver, Long intentId) {
-        PassengerIntentService.AcceptancePlan plan = intents.claim(driver, intentId);
+        WaitingPassengers.Claim plan = waiting.claim(driver, intentId);
         RideRequestCreateRequestDTO request = new RideRequestCreateRequestDTO();
         request.setRouteOfferId(plan.routeOfferId());
         request.setRequestedSeats(1);

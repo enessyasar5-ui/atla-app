@@ -3,7 +3,7 @@ package com.startup.social.transport.offer;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.event.Events;
 import com.startup.social.repository.RouteOfferRepository;
-import com.startup.social.service.PassengerIntentService;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.road.RoadRules;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.shared.People;
@@ -18,7 +18,7 @@ public final class OfferWiring {
 
     public static RouteOffers offers(RouteOfferRepository routes, Events events, RouteGeometryService geometry,
                                      RouteBookings bookings, RouteTrips trips, Stops stops, People people,
-                                     PassengerIntentService intents, FeatureFlags features, RoadRules roadRules, ObjectMapper json) {
+                                     WaitingPassengers intents, FeatureFlags features, RoadRules roadRules, ObjectMapper json) {
         RouteCandidates candidates = new RouteCandidates(geometry, stops);
         RoutePath path = new RoutePath(routes, geometry, candidates, bookings, people, roadRules, json);
         return new RouteOfferService(routes, events, path, candidates, geometry, bookings, trips, stops, people, intents, features);

@@ -6,8 +6,8 @@ import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.subscription.Subscriptions;
 import com.startup.social.repository.UserRepository;
-import com.startup.social.service.DriverPointService;
-import com.startup.social.service.PassengerIntentService;
+import com.startup.social.driver.DriverPoints;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.match.Matches;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
@@ -21,14 +21,14 @@ public final class RequestWiring {
     private RequestWiring() {
     }
 
-    public static RouteBookings bookings(RideRequestRepository rideRequests, DriverPointService points, ReferralService referrals) {
+    public static RouteBookings bookings(RideRequestRepository rideRequests, DriverPoints points, ReferralService referrals) {
         return new RideBookings(rideRequests, points, referrals);
     }
 
     public static RideRequests requests(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                                         RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
-                                        DriverPointService points, ReferralService referrals, PushService pushes, FeatureFlags features,
-                                        PassengerIntentService intents, UserRepository users) {
+                                        DriverPoints points, ReferralService referrals, PushService pushes, FeatureFlags features,
+                                        WaitingPassengers intents, UserRepository users) {
         return new RideRequestService(rideRequests, subscriptions, routes, bookings, trips, matches, stops, people,
                 points, referrals, pushes, features, intents, users);
     }

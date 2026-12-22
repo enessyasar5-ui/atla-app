@@ -21,7 +21,7 @@ import com.startup.social.entity.VirtualStop;
 import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.feature.hazard.StopHazardService;
-import com.startup.social.service.IntentNotificationScope;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.transport.road.BusStopIndex;
@@ -70,12 +70,13 @@ class MatchService implements Matches {
     private final StopHazardService hazards;
     private final SimpMessagingTemplate messages;
     private final StopObjections objections;
+    private final WaitingPassengers waiting;
     private final FeatureFlags features;
 
     MatchService(RouteOffers routes, RouteBookings bookings, Trips trips, Stops stops, People people,
                  RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
                  StopHazardService hazards, SimpMessagingTemplate messages,
-                 StopObjections objections, FeatureFlags features) {
+                 StopObjections objections, WaitingPassengers waiting, FeatureFlags features) {
         this.routes = routes;
         this.bookings = bookings;
         this.trips = trips;
@@ -87,6 +88,7 @@ class MatchService implements Matches {
         this.hazards = hazards;
         this.messages = messages;
         this.objections = objections;
+        this.waiting = waiting;
         this.features = features;
     }
 
@@ -508,7 +510,7 @@ class MatchService implements Matches {
 
             PassengerIntentNotificationDTO notification = new PassengerIntentNotificationDTO();
             notification.setPassengerId(passenger.getId());
-            notification.setPassengerName(passenger.getFullName());
+            notification.setPassengerName(passenger.getFullName() == null ? "Yolcu" : passenger.getFullName().trim().split("\\s+")[0]); // kabul edilene kadar yalnızca ilk ad
             notification.setVirtualStopId(stop.getId());
             notification.setStopName(stop.getName());
             notification.setStopLatitude(lat);
@@ -518,32 +520,13 @@ class MatchService implements Matches {
             notification.setRouteDestinationName(route.getDestinationStop() != null ? route.getDestinationStop().getName() : "");
             notification.setDistanceMeters(distanceMeters);
 
-            people.driverProfile(route.getDriver().getId())
-                    .ifPresent(profile -> messages.convertAndSend(
-                            IntentNotificationScope.driverIntentTopic(profile.getId()),
-                            notification
-                    ));
+            waiting.driverTopic(route).ifPresent(topic -> messages.convertAndSend(topic, notification));
         }
     }
 
+    /** Yolun çizgisine uzaklık (köşe noktalarına değil). */
     private int nearestDistanceToRoute(double lat, double lng, RouteOffer route) {
-        int best = meters(lat, lng, route.getOriginStop().getLatitude(), route.getOriginStop().getLongitude());
-        best = Math.min(best, meters(lat, lng, route.getDestinationStop().getLatitude(), route.getDestinationStop().getLongitude()));
-
-        for (RouteGeometryPointDTO point : routes.path(route)) {
-            best = Math.min(best, meters(lat, lng, point.getLatitude(), point.getLongitude()));
-        }
-        return best;
-    }
-
-    // Haversine: derece -> metre
-    private static int meters(double lat1, double lng1, double lat2, double lng2) {
-        final double R = 6_371_000;
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLng = Math.toRadians(lng2 - lng1);
-        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        return (int) (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        List<RouteGeometryPointDTO> path = routes.pathForMatching(route);
+        return path.size() < 2 ? Integer.MAX_VALUE : RoutePolylineMatcher.findNearestPoint(path, lat, lng).distanceMeters();
     }
 }

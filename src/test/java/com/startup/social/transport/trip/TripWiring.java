@@ -1,7 +1,7 @@
 package com.startup.social.transport.trip;
 
 import com.startup.social.repository.TripSessionRepository;
-import com.startup.social.service.PassengerIntentService;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.transport.offer.RouteTrips;
@@ -18,7 +18,7 @@ public final class TripWiring {
     }
 
     public static Trips trips(TripSessionRepository trips, RouteTrips routeTrips, RouteOffers routes, RouteBookings bookings,
-                              People people, PassengerIntentService intents) {
+                              People people, WaitingPassengers intents) {
         return new TripService(trips, routeTrips, routes, bookings, people, intents);
     }
 }

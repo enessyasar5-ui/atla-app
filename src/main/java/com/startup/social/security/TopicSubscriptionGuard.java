@@ -1,9 +1,9 @@
 package com.startup.social.security;
 
+import com.startup.social.driver.Drivers;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.entity.TripSession;
 import com.startup.social.entity.TripSessionStatus;
-import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.TripSessionRepository;
 import org.springframework.stereotype.Component;
@@ -30,14 +30,14 @@ public class TopicSubscriptionGuard {
 
     private final TripSessionRepository tripSessionRepository;
     private final RideRequestRepository rideRequestRepository;
-    private final DriverProfileRepository driverProfileRepository;
+    private final Drivers drivers;
 
     public TopicSubscriptionGuard(TripSessionRepository tripSessionRepository,
                                   RideRequestRepository rideRequestRepository,
-                                  DriverProfileRepository driverProfileRepository) {
+                                  Drivers drivers) {
         this.tripSessionRepository = tripSessionRepository;
         this.rideRequestRepository = rideRequestRepository;
-        this.driverProfileRepository = driverProfileRepository;
+        this.drivers = drivers;
     }
 
     @Transactional(readOnly = true)
@@ -54,7 +54,7 @@ public class TopicSubscriptionGuard {
         Matcher intents = DRIVER_INTENTS.matcher(destination);
         if (intents.matches()) {
             // Yalnizca kanalin sahibi olan sürücü kendi yolcu bildirimlerini dinleyebilir
-            return driverProfileRepository.existsByIdAndUser_EmailIgnoreCase(Long.parseLong(intents.group(1)), email);
+            return drivers.belongsTo(Long.parseLong(intents.group(1)), email);
         }
 
         return false;

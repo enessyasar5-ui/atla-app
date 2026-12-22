@@ -22,7 +22,7 @@ import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
 import com.startup.social.event.Events;
 import com.startup.social.repository.RouteOfferRepository;
-import com.startup.social.service.PassengerIntentService;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.road.NoStopRange;
 import com.startup.social.transport.road.RouteGeometryResult;
 import com.startup.social.transport.road.RouteGeometryService;
@@ -54,12 +54,12 @@ class RouteOfferService implements RouteOffers {
     private final RouteTrips trips;
     private final Stops stops;
     private final People people;
-    private final PassengerIntentService intents;
+    private final WaitingPassengers waiting;
     private final FeatureFlags features;
 
     RouteOfferService(RouteOfferRepository routes, Events events, RoutePath path, RouteCandidates options,
                       RouteGeometryService geometry, RouteBookings bookings, RouteTrips trips, Stops stops,
-                      People people, PassengerIntentService intents, FeatureFlags features) {
+                      People people, WaitingPassengers waiting, FeatureFlags features) {
         this.routes = routes;
         this.events = events;
         this.path = path;
@@ -69,7 +69,7 @@ class RouteOfferService implements RouteOffers {
         this.trips = trips;
         this.stops = stops;
         this.people = people;
-        this.intents = intents;
+        this.waiting = waiting;
         this.features = features;
     }
 
@@ -190,11 +190,7 @@ class RouteOfferService implements RouteOffers {
                     RouteCandidateResponseDTO dto = toRouteCandidateResponse(candidate);
                     List<RouteGeometryPointDTO> line = (candidate.geometry() != null && candidate.geometry().routePath() != null)
                             ? candidate.geometry().routePath() : List.of();
-                    dto.setNearbyIntentCount(intents.countNearbyIntents(
-                            context,
-                            line,
-                            originStop.getLatitude(), originStop.getLongitude(),
-                            destinationStop.getLatitude(), destinationStop.getLongitude()));
+                    dto.setNearbyIntentCount(waiting.countAlong(context, line));
                     return dto;
                 })
                 .toList();

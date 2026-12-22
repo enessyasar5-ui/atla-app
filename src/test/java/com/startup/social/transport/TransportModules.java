@@ -15,8 +15,9 @@ import com.startup.social.repository.SubscriptionRepository;
 import com.startup.social.repository.TripSessionRepository;
 import com.startup.social.repository.UserRepository;
 import com.startup.social.repository.VirtualStopRepository;
-import com.startup.social.service.DriverPointService;
-import com.startup.social.service.PassengerIntentService;
+import com.startup.social.driver.DriverPoints;
+import com.startup.social.driver.DriverWiring;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.subscription.SubscriptionWiring;
 import com.startup.social.transport.match.MatchWiring;
 import com.startup.social.transport.match.Matches;
@@ -59,11 +60,11 @@ class TransportModules {
     TransportModules(VirtualStopRepository virtualStops, StopSuggestionRepository suggestions, RouteOfferRepository routes,
                      RideRequestRepository rideRequests, DriverProfileRepository driverProfiles, CompanyMembershipRepository memberships,
                      EventRepository events, SubscriptionRepository subscriptions, TripSessionRepository tripSessions,
-                     DriverPointService points, RouteGeometryService geometry, RoadSnapService roads, ObjectMapper json,
-                     PassengerIntentService intents) {
+                     DriverPoints points, RouteGeometryService geometry, RoadSnapService roads, ObjectMapper json,
+                     WaitingPassengers intents) {
         FeatureFlags features = mock(FeatureFlags.class);
         lenient().when(features.isEnabled(anyString())).thenReturn(true);
-        People people = new People(memberships, driverProfiles);
+        People people = new People(memberships, DriverWiring.drivers(driverProfiles));
         RouteBookings bookings = RequestWiring.bookings(rideRequests, points, mock(ReferralService.class));
         RouteTrips routeTrips = TripWiring.routeTrips(tripSessions);
         stops = StopWiring.stops(virtualStops, suggestions, people);
@@ -71,7 +72,7 @@ class TransportModules {
         trips = TripWiring.trips(tripSessions, routeTrips, offers, bookings, people, intents);
         matches = MatchWiring.matches(offers, bookings, trips, stops, people, roads, mock(BusStopIndex.class),
                 mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class),
-                mock(StopObjections.class), features);
+                mock(StopObjections.class), intents, features);
         requests = RequestWiring.requests(rideRequests, SubscriptionWiring.subscriptions(subscriptions), offers, bookings, trips, matches, stops, people,
                 points, mock(ReferralService.class), mock(PushService.class), features, intents, mock(UserRepository.class));
     }

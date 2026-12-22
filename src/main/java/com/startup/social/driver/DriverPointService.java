@@ -1,5 +1,6 @@
-package com.startup.social.service;
+package com.startup.social.driver;
 
+import com.startup.social.dto.DriverProfileResponseDTO;
 import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.ConflictException;
@@ -22,17 +23,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class DriverPointService {
+class DriverPointService implements DriverPoints {
 
-    public static final int DEFAULT_POINTS_PER_PASSENGER = 10;
-    public static final int MAX_POINTS_PER_PASSENGER = 100;
 
     private final DriverProfileRepository driverProfileRepository;
     private final DriverPointTransactionRepository driverPointTransactionRepository;
     private final Venues venues;
     private final EntityManager entityManager;
 
-    public DriverPointService(DriverProfileRepository driverProfileRepository,
+    DriverPointService(DriverProfileRepository driverProfileRepository,
                               DriverPointTransactionRepository driverPointTransactionRepository,
                               Venues venues,
                               EntityManager entityManager) {
@@ -42,16 +41,9 @@ public class DriverPointService {
         this.entityManager = entityManager;
     }
 
-    public void configureRewardProgram(DriverProfile driverProfile, Integer requestedPointsPerPassenger) {
-        boolean rewardProgramEnabled = !driverProfile.isCompanyOnly() && !driverProfile.isManagedByCompany();
-        driverProfile.setRewardProgramEnabled(rewardProgramEnabled);
-        driverProfile.setRewardPointsPerPassenger(rewardProgramEnabled
-                ? normalizePointsPerPassenger(requestedPointsPerPassenger)
-                : 0);
-    }
-
     @Transactional
-    public int awardPointsForCompletedRide(RideRequest rideRequest) {
+    @Override
+    public int award(RideRequest rideRequest) {
         if (rideRequest.getStatus() != RideRequestStatus.COMPLETED) {
             throw new ConflictException("Driver points can only be awarded after ride completion");
         }
@@ -96,7 +88,8 @@ public class DriverPointService {
     }
 
     @Transactional
-    public DriverProfile redeemPoints(User user, DriverPointRedemptionRequestDTO request) {
+    @Override
+    public DriverProfileResponseDTO redeem(User user, DriverPointRedemptionRequestDTO request) {
         DriverProfile driverProfile = driverProfileRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new ForbiddenException("DRIVER_PROFILE_REQUIRED", "Driver profile not found"));
 
@@ -132,18 +125,11 @@ public class DriverPointService {
                 ? request.getNote()
                 : "Venue redemption at " + venue.getName());
         driverPointTransactionRepository.save(transaction);
-        return driverProfile;
+        return DriverService.toResponse(driverProfile);
     }
 
     /** Bakiye okunup yazılana kadar satır kilitli ve güncel: aynı puan iki kez harcanamaz ya da kaybolmaz. */
     private void lockBalance(DriverProfile driverProfile) {
         entityManager.refresh(driverProfile, LockModeType.PESSIMISTIC_WRITE);
-    }
-
-    private int normalizePointsPerPassenger(Integer requestedPointsPerPassenger) {
-        if (requestedPointsPerPassenger == null || requestedPointsPerPassenger <= 0) {
-            return DEFAULT_POINTS_PER_PASSENGER;
-        }
-        return Math.min(requestedPointsPerPassenger, MAX_POINTS_PER_PASSENGER);
     }
 }

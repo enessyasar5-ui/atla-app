@@ -1,15 +1,14 @@
 package com.startup.social.feature.hazard;
 
+import com.startup.social.driver.Drivers;
 import com.startup.social.audit.Decisions;
 import com.startup.social.notice.Notices;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.dto.RouteGeometryPointDTO;
-import com.startup.social.entity.DriverApplicationStatus;
 import com.startup.social.entity.User;
 import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
-import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.transport.road.NoStopRange;
 import com.startup.social.transport.road.RoutePolylineMatch;
 import com.startup.social.transport.road.RoutePolylineMatcher;
@@ -39,18 +38,18 @@ public class StopHazardService {
     }
 
     private final StopHazardReportRepository repository;
-    private final DriverProfileRepository driverProfileRepository;
+    private final Drivers drivers;
     private final FeatureFlags featureFlags;
     private final Decisions decisions;
     private final Notices notices;
 
     public StopHazardService(StopHazardReportRepository repository,
-                             DriverProfileRepository driverProfileRepository,
+                             Drivers drivers,
                              FeatureFlags featureFlags,
                              Decisions decisions,
                              Notices notices) {
         this.repository = repository;
-        this.driverProfileRepository = driverProfileRepository;
+        this.drivers = drivers;
         this.featureFlags = featureFlags;
         this.decisions = decisions;
         this.notices = notices;
@@ -59,8 +58,7 @@ public class StopHazardService {
     @Transactional
     public HazardView report(User user, Double latitude, Double longitude, String note) {
         featureFlags.require(FEATURE);
-        boolean approvedDriver = driverProfileRepository.findByUserId(user.getId())
-                .map(profile -> profile.getStatus() == DriverApplicationStatus.APPROVED).orElse(false);
+        boolean approvedDriver = drivers.approved(user.getId());
         if (!approvedDriver) {
             throw new ForbiddenException("Yalnızca onaylı sürücüler bildirebilir");
         }

@@ -1,6 +1,6 @@
 package com.startup.social.transport;
 
-import com.startup.social.service.DriverPointService;
+import com.startup.social.driver.DriverPoints;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.road.RouteGeometryResult;
 import com.startup.social.transport.road.RoadSnapService;
@@ -73,7 +73,7 @@ class RideRequestTest {
     private TripSessionRepository tripSessionRepository;
 
     @Mock
-    private DriverPointService driverPointService;
+    private DriverPoints driverPointService;
 
     @Mock
     private RouteGeometryService routeGeometryService;
@@ -236,7 +236,7 @@ class RideRequestTest {
         assertEquals(42, response.getDriverRewardPointBalance());
         assertEquals(0, response.getDriverRewardPointsAwarded());
 
-        verify(driverPointService, never()).awardPointsForCompletedRide(any(RideRequest.class));
+        verify(driverPointService, never()).award(any(RideRequest.class));
     }
 
     private User buildUser(Long id, String fullName) {

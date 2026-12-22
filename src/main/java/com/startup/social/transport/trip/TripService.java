@@ -8,7 +8,7 @@ import com.startup.social.entity.User;
 import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.repository.TripSessionRepository;
-import com.startup.social.service.PassengerIntentService;
+import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.transport.offer.RouteTrips;
@@ -28,16 +28,16 @@ class TripService implements Trips {
     private final RouteOffers routes;
     private final RouteBookings bookings;
     private final People people;
-    private final PassengerIntentService intents;
+    private final WaitingPassengers waiting;
 
     TripService(TripSessionRepository trips, RouteTrips routeTrips, RouteOffers routes, RouteBookings bookings,
-                People people, PassengerIntentService intents) {
+                People people, WaitingPassengers waiting) {
         this.trips = trips;
         this.routeTrips = routeTrips;
         this.routes = routes;
         this.bookings = bookings;
         this.people = people;
-        this.intents = intents;
+        this.waiting = waiting;
     }
 
     @Transactional
@@ -73,7 +73,7 @@ class TripService implements Trips {
         TripSession saved = trips.save(tripSession);
 
         // Havuzdaki yolcu niyetlerini bu rota ile eşleştir ve snap uygula
-        intents.matchIntentsOnTripStart(saved);
+        waiting.tripStarted(saved);
 
         return toTripSessionResponse(saved);
     }

@@ -1,9 +1,9 @@
 package com.startup.social.feature.rating;
 
+import com.startup.social.driver.Drivers;
 import com.startup.social.audit.Decisions;
 import com.startup.social.notice.Notices;
 import com.startup.social.config.FeatureFlags;
-import com.startup.social.entity.DriverApplicationStatus;
 import com.startup.social.entity.RideRequest;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.entity.User;
@@ -11,7 +11,6 @@ import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
-import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.repository.RideRequestRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,7 +66,7 @@ public class RatingService {
     private final TripRatingRepository ratingRepository;
     private final UserReportRepository reportRepository;
     private final RideRequestRepository rideRequestRepository;
-    private final DriverProfileRepository driverProfileRepository;
+    private final Drivers drivers;
     private final FeatureFlags featureFlags;
     private final Decisions decisions;
     private final Notices notices;
@@ -75,14 +74,14 @@ public class RatingService {
     public RatingService(TripRatingRepository ratingRepository,
                          UserReportRepository reportRepository,
                          RideRequestRepository rideRequestRepository,
-                         DriverProfileRepository driverProfileRepository,
+                         Drivers drivers,
                          FeatureFlags featureFlags,
                          Decisions decisions,
                          Notices notices) {
         this.ratingRepository = ratingRepository;
         this.reportRepository = reportRepository;
         this.rideRequestRepository = rideRequestRepository;
-        this.driverProfileRepository = driverProfileRepository;
+        this.drivers = drivers;
         this.featureFlags = featureFlags;
         this.decisions = decisions;
         this.notices = notices;
@@ -236,23 +235,18 @@ public class RatingService {
 
     /** Sürücünün ortalaması düştüyse ya da çok açık şikâyeti varsa incelemeye al (eşleşmeden çıkar). */
     private void reviewDriverIfNeeded(Long userId) {
-        driverProfileRepository.findByUserId(userId)
-                .filter(profile -> profile.getStatus() == DriverApplicationStatus.APPROVED)
-                .ifPresent(profile -> {
-                    Double average = ratingRepository.averageScore(userId);
-                    long count = ratingRepository.countByRatee_Id(userId);
-                    long openReports = reportRepository.countByReported_IdAndStatusNot(userId, UserReport.Status.CLOSED);
-                    boolean lowRating = count >= REVIEW_MIN_RATINGS && average != null && average < REVIEW_THRESHOLD;
-                    if (lowRating || openReports >= REVIEW_OPEN_REPORTS) {
-                        profile.setStatus(DriverApplicationStatus.PENDING_REVIEW);
-                        profile.setReviewReason(String.format(java.util.Locale.ROOT, "Puan ortalaması %s (%d oy), %d açık şikâyet",
-                                average == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", average), count, openReports));
-                        profile.setUpdatedAt(LocalDateTime.now());
-                        driverProfileRepository.save(profile);
-                        LOGGER.warn("Driver {} moved to PENDING_REVIEW (average={}, ratings={}, openReports={})",
-                                userId, average, count, openReports);
-                    }
-                });
+        if (!drivers.approved(userId)) {
+            return;
+        }
+        Double average = ratingRepository.averageScore(userId);
+        long count = ratingRepository.countByRatee_Id(userId);
+        long openReports = reportRepository.countByReported_IdAndStatusNot(userId, UserReport.Status.CLOSED);
+        boolean lowRating = count >= REVIEW_MIN_RATINGS && average != null && average < REVIEW_THRESHOLD;
+        if (lowRating || openReports >= REVIEW_OPEN_REPORTS) {
+            drivers.sendToReview(userId, String.format(java.util.Locale.ROOT, "Puan ortalaması %s (%d oy), %d açık şikâyet",
+                    average == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", average), count, openReports));
+            LOGGER.warn("Driver {} moved to PENDING_REVIEW (average={}, ratings={}, openReports={})", userId, average, count, openReports);
+        }
     }
 
     private ReportView toView(UserReport report) {

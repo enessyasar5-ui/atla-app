@@ -4,7 +4,7 @@ import com.startup.social.entity.RouteOffer;
 import com.startup.social.entity.TripSession;
 import com.startup.social.entity.TripSessionStatus;
 import com.startup.social.entity.User;
-import com.startup.social.repository.DriverProfileRepository;
+import com.startup.social.driver.Drivers;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.TripSessionRepository;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ class TopicSubscriptionGuardTest {
     @Mock
     private RideRequestRepository rideRequestRepository;
     @Mock
-    private DriverProfileRepository driverProfileRepository;
+    private Drivers drivers;
     @InjectMocks
     private TopicSubscriptionGuard guard;
 
@@ -70,8 +70,8 @@ class TopicSubscriptionGuardTest {
 
     @Test
     void onlyOwnerCanListenToDriverIntentChannel() {
-        when(driverProfileRepository.existsByIdAndUser_EmailIgnoreCase(1L, "driver@x.com")).thenReturn(true);
-        when(driverProfileRepository.existsByIdAndUser_EmailIgnoreCase(1L, "eve@x.com")).thenReturn(false);
+        when(drivers.belongsTo(1L, "driver@x.com")).thenReturn(true);
+        when(drivers.belongsTo(1L, "eve@x.com")).thenReturn(false);
         assertTrue(guard.canSubscribe("driver@x.com", "/topic/driver/1/passenger-intents"));
         assertFalse(guard.canSubscribe("eve@x.com", "/topic/driver/1/passenger-intents"));
     }

@@ -1,5 +1,6 @@
 package com.startup.social.feature.safety;
 
+import com.startup.social.driver.Drivers;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.DriverProfile;
 import com.startup.social.entity.RideRequest;
@@ -11,7 +12,6 @@ import com.startup.social.entity.VehicleProfile;
 import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
-import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.TripSessionRepository;
 import com.startup.social.repository.UserRepository;
@@ -64,7 +64,7 @@ public class SafetyService {
     private final TripShareLinkRepository linkRepository;
     private final RideRequestRepository rideRequestRepository;
     private final TripSessionRepository tripSessionRepository;
-    private final DriverProfileRepository driverProfileRepository;
+    private final Drivers drivers;
     private final UserRepository userRepository;
     private final LiveLocationStore liveLocationStore;
     private final SmsSender smsSender;
@@ -74,7 +74,7 @@ public class SafetyService {
     public SafetyService(TripShareLinkRepository linkRepository,
                          RideRequestRepository rideRequestRepository,
                          TripSessionRepository tripSessionRepository,
-                         DriverProfileRepository driverProfileRepository,
+                         Drivers drivers,
                          UserRepository userRepository,
                          LiveLocationStore liveLocationStore,
                          SmsSender smsSender,
@@ -83,7 +83,7 @@ public class SafetyService {
         this.linkRepository = linkRepository;
         this.rideRequestRepository = rideRequestRepository;
         this.tripSessionRepository = tripSessionRepository;
-        this.driverProfileRepository = driverProfileRepository;
+        this.drivers = drivers;
         this.userRepository = userRepository;
         this.liveLocationStore = liveLocationStore;
         this.smsSender = smsSender;
@@ -108,7 +108,7 @@ public class SafetyService {
             throw new NotFoundException("LINK_EXPIRED", "Yolculuk tamamlandı; izleme kapandı");
         }
         User driver = rideRequest.getRouteOffer().getDriver();
-        VehicleProfile vehicle = driverProfileRepository.findByUserId(driver.getId())
+        VehicleProfile vehicle = drivers.profile(driver.getId())
                 .map(DriverProfile::getVehicleProfile).orElse(null);
         Optional<LiveLocationStore.LiveLocation> location = activeTrip(rideRequest)
                 .flatMap(trip -> liveLocationStore.latest(trip.getId()));
@@ -140,7 +140,7 @@ public class SafetyService {
         if (rideRequestId != null) {
             RideRequest rideRequest = loadParticipating(user, rideRequestId);
             url = toView(newLink(user, rideRequest, true)).url();
-            plate = driverProfileRepository.findByUserId(rideRequest.getRouteOffer().getDriver().getId())
+            plate = drivers.profile(rideRequest.getRouteOffer().getDriver().getId())
                     .map(DriverProfile::getVehicleProfile).map(VehicleProfile::getPlateNumber).orElse(null);
         }
         boolean smsSent = false;

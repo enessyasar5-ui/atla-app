@@ -1,11 +1,11 @@
-package com.startup.social.controller;
+package com.startup.social.transport.request;
 
+import com.startup.social.transport.waiting.WaitingPassengers;
 import jakarta.validation.Valid;
 
 import com.startup.social.dto.PassengerIntentRequestDTO;
 import com.startup.social.dto.PassengerIntentResponseDTO;
 import com.startup.social.dto.RideRequestResponseDTO;
-import com.startup.social.service.PassengerIntentService;
 import com.startup.social.transport.request.RideRequests;
 import com.startup.social.service.UserService;
 import org.springframework.http.ResponseEntity;
@@ -13,15 +13,15 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/intents")
-public class PassengerIntentController {
+class WaitingController {
 
-    private final PassengerIntentService intentService;
+    private final WaitingPassengers waiting;
     private final UserService userService;
     private final RideRequests rideRequests;
 
-    public PassengerIntentController(PassengerIntentService intentService, UserService userService,
+    WaitingController(WaitingPassengers waiting, UserService userService,
                                      RideRequests rideRequests) {
-        this.intentService = intentService;
+        this.waiting = waiting;
         this.userService = userService;
         this.rideRequests = rideRequests;
     }
@@ -31,13 +31,13 @@ public class PassengerIntentController {
     public ResponseEntity<PassengerIntentResponseDTO> createIntent(
             @RequestBody @Valid PassengerIntentRequestDTO request) {
         return ResponseEntity.ok(
-                intentService.createIntent(userService.getCurrentUser(), request));
+                waiting.ask(userService.getCurrentUser(), request));
     }
 
     /** Yolcunun mevcut açık niyetini döner. */
     @GetMapping("/me")
     public ResponseEntity<PassengerIntentResponseDTO> getMyIntent() {
-        return intentService.getMyOpenIntent(userService.getCurrentUser())
+        return waiting.mine(userService.getCurrentUser())
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.noContent().build());
     }
@@ -45,7 +45,7 @@ public class PassengerIntentController {
     /** Niyeti iptal eder. */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelIntent(@PathVariable Long id) {
-        intentService.cancelIntent(userService.getCurrentUser(), id);
+        waiting.cancel(userService.getCurrentUser(), id);
         return ResponseEntity.noContent().build();
     }
 

@@ -5,7 +5,7 @@ import com.startup.social.entity.RideRequest;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.feature.referral.ReferralService;
-import com.startup.social.service.DriverPointService;
+import com.startup.social.driver.DriverPoints;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.road.NoStopRange;
 import com.startup.social.transport.road.RoutePolylineMatch;
@@ -22,10 +22,10 @@ import java.util.List;
 class RideBookings implements RouteBookings {
 
     private final RideRequestRepository rideRequests;
-    private final DriverPointService points;
+    private final DriverPoints points;
     private final ReferralService referrals;
 
-    RideBookings(RideRequestRepository rideRequests, DriverPointService points, ReferralService referrals) {
+    RideBookings(RideRequestRepository rideRequests, DriverPoints points, ReferralService referrals) {
         this.rideRequests = rideRequests;
         this.points = points;
         this.referrals = referrals;
@@ -106,7 +106,7 @@ class RideBookings implements RouteBookings {
         for (RideRequest r : openRequests) {
             if (r.getStatus() == RideRequestStatus.APPROVED) {
                 r.setStatus(RideRequestStatus.COMPLETED);
-                points.awardPointsForCompletedRide(r);
+                points.award(r);
                 referrals.onRideCompleted(r);
             } else {
                 r.setStatus(RideRequestStatus.CANCELLED);

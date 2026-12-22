@@ -1,6 +1,6 @@
 # transport
 
-A driver goes to work anyway, a passenger comes along. This package has eight parts:
+A driver goes to work anyway, a passenger comes along. This package has nine parts:
 
 ```
 request -> match -> trip -> offer -> stop
@@ -19,6 +19,7 @@ An arrow means "may use". The other direction is not allowed, and `ModuleBoundar
 | [stop](stop/README.md) | Which stops can this person use? | `Stops` | `virtual_stops`, `stop_suggestions` |
 | [road](road/README.md) | Can a car stop here? | `RoadRules`, `RouteGeometryService`, `RoadSnapService` | none |
 | [objection](objection/README.md) | Is a "no" for this place a mistake? | `StopObjections` | `stop_objections` |
+| [waiting](waiting/README.md) | Who stands on the way and wants a ride? | `WaitingPassengers` | `passenger_intents` |
 | shared | Is this an approved driver, in which company? | `People`, `Inputs` | none |
 
 `TransportIT` tests all of it from the outside, with HTTP only.

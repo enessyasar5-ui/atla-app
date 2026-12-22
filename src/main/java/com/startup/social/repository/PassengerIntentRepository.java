@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,5 @@ public interface PassengerIntentRepository extends JpaRepository<PassengerIntent
     @Query("select i from PassengerIntent i where i.id = :id")
     Optional<PassengerIntent> findByIdForUpdate(@Param("id") Long id);
 
-    Optional<PassengerIntent> findFirstByPassenger_IdAndStatusOrderByCreatedAtDesc(
-            Long passengerId, PassengerIntentStatus status);
+    List<PassengerIntent> findAllByPassenger_IdAndStatusIn(Long passengerId, Collection<PassengerIntentStatus> statuses);
 }

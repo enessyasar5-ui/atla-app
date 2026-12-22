@@ -1,6 +1,9 @@
 package com.startup.social;
 
+import com.startup.social.repository.DriverPointTransactionRepository;
+import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.repository.EventRepository;
+import com.startup.social.repository.PassengerIntentRepository;
 import com.startup.social.repository.PaymentTransactionRepository;
 import com.startup.social.repository.ReservationRepository;
 import com.startup.social.repository.RideRequestRepository;
@@ -10,6 +13,7 @@ import com.startup.social.repository.SubscriptionPlanRepository;
 import com.startup.social.repository.SubscriptionRepository;
 import com.startup.social.repository.SubscriptionTransactionRepository;
 import com.startup.social.repository.TripSessionRepository;
+import com.startup.social.repository.VehicleProfileRepository;
 import com.startup.social.repository.VenueRepository;
 import com.startup.social.repository.VirtualStopRepository;
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -46,12 +50,14 @@ class ModuleBoundaryTest {
                 .layer("offer").definedBy(TRANSPORT + "offer")
                 .layer("stop").definedBy(TRANSPORT + "stop")
                 .layer("objection").definedBy(TRANSPORT + "objection")
+                .layer("waiting").definedBy(TRANSPORT + "waiting")
                 .whereLayer("request").mayNotBeAccessedByAnyLayer()
                 .whereLayer("match").mayOnlyBeAccessedByLayers("request")
                 .whereLayer("trip").mayOnlyBeAccessedByLayers("match", "request")
                 .whereLayer("offer").mayOnlyBeAccessedByLayers("trip", "match", "request")
                 .whereLayer("stop").mayOnlyBeAccessedByLayers("offer", "match", "request")
                 .whereLayer("objection").mayOnlyBeAccessedByLayers("match")
+                .whereLayer("waiting").mayOnlyBeAccessedByLayers("offer", "trip", "match", "request")
                 .check(APP);
     }
 
@@ -60,7 +66,8 @@ class ModuleBoundaryTest {
         classes().that().resideInAnyPackage(TRANSPORT + "request", TRANSPORT + "match", TRANSPORT + "trip",
                         TRANSPORT + "offer", TRANSPORT + "stop", TRANSPORT + "objection", "com.startup.social.company",
                         "com.startup.social.event", "com.startup.social.payment", "com.startup.social.subscription",
-                        "com.startup.social.notice", "com.startup.social.audit")
+                        "com.startup.social.notice", "com.startup.social.audit", "com.startup.social.driver",
+                        TRANSPORT + "waiting")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
                 .check(APP);
@@ -80,7 +87,7 @@ class ModuleBoundaryTest {
         owner(RideRequestRepository.class, "request", Set.of("PrivacyService", "ApproachNotifier", "RatingService",
                 "SafetyService", "TopicSubscriptionGuard"));
         owner(TripSessionRepository.class, "trip", Set.of("TripLocationController", "ApproachNotifier", "SafetyService",
-                "TopicSubscriptionGuard", "PassengerIntentService"));
+                "TopicSubscriptionGuard", "WaitingService"));
         owner(VirtualStopRepository.class, "stop", Set.of());
         owner(StopSuggestionRepository.class, "stop", Set.of());
     }
@@ -94,6 +101,14 @@ class ModuleBoundaryTest {
         ownerIn("com.startup.social.subscription", SubscriptionRepository.class, Set.of());
         ownerIn("com.startup.social.subscription", SubscriptionPlanRepository.class, Set.of());
         ownerIn("com.startup.social.subscription", SubscriptionTransactionRepository.class, Set.of());
+    }
+
+    @Test
+    void eachDriverTableHasOneOwner() {
+        ownerIn("com.startup.social.driver", DriverProfileRepository.class, Set.of());
+        ownerIn("com.startup.social.driver", VehicleProfileRepository.class, Set.of());
+        ownerIn("com.startup.social.driver", DriverPointTransactionRepository.class, Set.of());
+        owner(PassengerIntentRepository.class, "waiting", Set.of());
     }
 
     /** Ödeme, neyin parasını taşıdığını bilmez: yeni ücretli özellik eklemek ödeme koduna dokunmaz. */

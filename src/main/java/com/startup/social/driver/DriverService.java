@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.driver;
 
 import com.startup.social.audit.Decisions;
 import com.startup.social.notice.Notices;
@@ -11,7 +11,6 @@ import com.startup.social.exception.ConflictException;
 
 import com.startup.social.dto.DriverApplicationRequestDTO;
 import com.startup.social.dto.DriverCommuteLocationRequestDTO;
-import com.startup.social.dto.DriverPointRedemptionRequestDTO;
 import com.startup.social.dto.DriverProfileResponseDTO;
 import com.startup.social.entity.DriverApplicationStatus;
 import com.startup.social.entity.DriverProfile;
@@ -23,33 +22,35 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
-public class DriverService {
+class DriverService implements Drivers {
 
     private final DriverProfileRepository driverProfileRepository;
     private final VehicleProfileRepository vehicleProfileRepository;
-    private final DriverPointService driverPointService;
     private final RoadSnapService roadSnapService;
     private final Decisions decisions;
     private final Notices notices;
 
-    public DriverService(DriverProfileRepository driverProfileRepository,
+    DriverService(DriverProfileRepository driverProfileRepository,
                          VehicleProfileRepository vehicleProfileRepository,
-                         DriverPointService driverPointService,
                          RoadSnapService roadSnapService,
                          Decisions decisions,
                          Notices notices) {
         this.driverProfileRepository = driverProfileRepository;
         this.vehicleProfileRepository = vehicleProfileRepository;
-        this.driverPointService = driverPointService;
         this.roadSnapService = roadSnapService;
         this.decisions = decisions;
         this.notices = notices;
     }
 
     @Transactional
+    @Override
     public DriverProfileResponseDTO apply(User user, DriverApplicationRequestDTO request) {
         DriverProfile driverProfile = driverProfileRepository.findByUserId(user.getId())
                 .orElseGet(() -> {
@@ -71,7 +72,7 @@ public class DriverService {
         }
         driverProfile.setStatus(DriverApplicationStatus.PENDING_REVIEW);
         driverProfile.setApprovalNotes("Awaiting manual review");
-        driverPointService.configureRewardProgram(driverProfile, request.getRewardPointsPerPassenger());
+        RewardProgram.configure(driverProfile, request.getRewardPointsPerPassenger());
         driverProfile.setUpdatedAt(LocalDateTime.now());
         DriverProfile savedProfile = driverProfileRepository.save(driverProfile);
 
@@ -93,7 +94,8 @@ public class DriverService {
     }
 
     @Transactional(readOnly = true)
-    public DriverProfileResponseDTO getMyProfile(User user) {
+    @Override
+    public DriverProfileResponseDTO mine(User user) {
         DriverProfile profile = driverProfileRepository.findByUserId(user.getId())
                 .orElse(null);
         if (profile == null) {
@@ -105,13 +107,8 @@ public class DriverService {
         return toResponse(profile);
     }
 
-    /** Yöneticinin karar vermesi için gerekenler; ev/iş adresi, telefon ve e-posta bilerek yok. */
-    public record PendingApplication(Long id, String fullName, String licenseNumber, String plateNumber, String brandModel,
-                                     String color, Integer seatCount, String insurancePolicyNumber,
-                                     String reviewReason) {
-    }
-
     @Transactional(readOnly = true)
+    @Override
     public List<PendingApplication> pendingApplications() {
         return driverProfileRepository.findAllByStatusOrderByUpdatedAtAsc(DriverApplicationStatus.PENDING_REVIEW).stream()
                 .map(profile -> {
@@ -125,7 +122,8 @@ public class DriverService {
     }
 
     @Transactional
-    public DriverProfileResponseDTO updateStatus(Long id, DriverApplicationStatus status) {
+    @Override
+    public DriverProfileResponseDTO decide(Long id, DriverApplicationStatus status) {
         DriverProfile profile = driverProfileRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Driver profile not found with id: " + id));
         profile.setStatus(status);
@@ -146,13 +144,51 @@ public class DriverService {
         return toResponse(driverProfileRepository.save(profile));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<DriverProfile> profile(Long userId) {
+        return driverProfileRepository.findByUserId(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean approved(Long userId) {
+        return profile(userId).map(profile -> profile.getStatus() == DriverApplicationStatus.APPROVED).orElse(false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<Long> approvedAmong(Collection<Long> userIds) {
+        if (userIds.isEmpty()) {
+            return Set.of();
+        }
+        return driverProfileRepository.findAllByUser_IdIn(userIds).stream()
+                .filter(profile -> profile.getStatus() == DriverApplicationStatus.APPROVED)
+                .map(profile -> profile.getUser().getId())
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean belongsTo(Long profileId, String email) {
+        return driverProfileRepository.existsByIdAndUser_EmailIgnoreCase(profileId, email);
+    }
+
+    @Override
     @Transactional
-    public DriverProfileResponseDTO redeemPoints(User user, DriverPointRedemptionRequestDTO request) {
-        return toResponse(driverPointService.redeemPoints(user, request));
+    public void sendToReview(Long userId, String reason) {
+        driverProfileRepository.findByUserId(userId)
+                .filter(profile -> profile.getStatus() == DriverApplicationStatus.APPROVED)
+                .ifPresent(profile -> {
+                    profile.setStatus(DriverApplicationStatus.PENDING_REVIEW);
+                    profile.setReviewReason(reason);
+                    profile.setUpdatedAt(LocalDateTime.now());
+                });
     }
 
     @Transactional
-    public DriverProfileResponseDTO updateCommuteLocations(User user, DriverCommuteLocationRequestDTO request) {
+    @Override
+    public DriverProfileResponseDTO saveCommute(User user, DriverCommuteLocationRequestDTO request) {
         DriverProfile profile = driverProfileRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new ForbiddenException("DRIVER_PROFILE_REQUIRED", "Driver profile is required before setting commute locations"));
 
@@ -182,7 +218,7 @@ public class DriverService {
         return toResponse(driverProfileRepository.save(profile));
     }
 
-    public DriverProfileResponseDTO toResponse(DriverProfile profile) {
+    static DriverProfileResponseDTO toResponse(DriverProfile profile) {
         DriverProfileResponseDTO dto = new DriverProfileResponseDTO();
         dto.setId(profile.getId());
         dto.setStatus(profile.getStatus().name());

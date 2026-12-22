@@ -15,7 +15,6 @@ import com.startup.social.entity.ContextType;
 import com.startup.social.entity.DriverProfile;
 import com.startup.social.entity.User;
 import com.startup.social.repository.CompanyMembershipRepository;
-import com.startup.social.repository.DriverProfileRepository;
 import com.startup.social.subscription.Subscriptions;
 import com.startup.social.repository.UserRepository;
 import org.springframework.security.core.Authentication;
@@ -30,18 +29,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final CompanyMembershipRepository companyMembershipRepository;
-    private final DriverProfileRepository driverProfileRepository;
     private final Subscriptions subscriptions;
     private final RoadSnapService roadSnapService;
 
     public UserService(UserRepository userRepository,
                        CompanyMembershipRepository companyMembershipRepository,
-                       DriverProfileRepository driverProfileRepository,
                        Subscriptions subscriptions,
                        RoadSnapService roadSnapService) {
         this.userRepository = userRepository;
         this.companyMembershipRepository = companyMembershipRepository;
-        this.driverProfileRepository = driverProfileRepository;
         this.subscriptions = subscriptions;
         this.roadSnapService = roadSnapService;
     }

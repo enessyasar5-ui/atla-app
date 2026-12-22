@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.driver;
 
 import com.startup.social.entity.ContextType;
 import com.startup.social.entity.DriverApplicationStatus;
@@ -78,7 +78,7 @@ class DriverPointServiceTest {
                 DriverPointTransactionType.RIDE_REWARD
         )).thenReturn(false);
 
-        int awardedPoints = driverPointService.awardPointsForCompletedRide(rideRequest);
+        int awardedPoints = driverPointService.award(rideRequest);
 
         assertEquals(24, awardedPoints);
         assertEquals(54, driverProfile.getRewardPointBalance());
@@ -107,7 +107,7 @@ class DriverPointServiceTest {
         rideRequest.setRequestedSeats(2);
         rideRequest.setStatus(RideRequestStatus.COMPLETED);
 
-        assertEquals(0, driverPointService.awardPointsForCompletedRide(rideRequest));
+        assertEquals(0, driverPointService.award(rideRequest));
         org.mockito.Mockito.verifyNoInteractions(driverPointTransactionRepository);
     }
 }

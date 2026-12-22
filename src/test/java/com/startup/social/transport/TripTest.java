@@ -1,7 +1,7 @@
 package com.startup.social.transport;
 
-import com.startup.social.service.PassengerIntentService;
-import com.startup.social.service.DriverPointService;
+import com.startup.social.transport.waiting.WaitingPassengers;
+import com.startup.social.driver.DriverPoints;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.road.RouteGeometryResult;
 import com.startup.social.transport.road.RoadSnapService;
@@ -78,7 +78,7 @@ class TripTest {
     private TripSessionRepository tripSessionRepository;
 
     @Mock
-    private DriverPointService driverPointService;
+    private DriverPoints driverPointService;
 
     @Mock
     private RouteGeometryService routeGeometryService;
@@ -90,7 +90,7 @@ class TripTest {
     private ObjectMapper objectMapper;
 
     @Mock
-    private PassengerIntentService passengerIntentService;
+    private WaitingPassengers passengerIntentService;
 
     @InjectMocks
     private TransportModules transport;
