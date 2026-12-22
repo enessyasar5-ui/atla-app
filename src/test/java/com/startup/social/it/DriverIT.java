@@ -137,7 +137,7 @@ class DriverIT extends TransportScenario {
 
         long second = waiting(passenger);
         assertEquals(409, accept(driver, first).status(), "yolcu yeni istek açtı, eskisi alınamaz");
-        assertEquals(200, accept(driver, second).status());
+        assertEquals(200, accept(driverWithActiveTrip(2), second).status());
     }
 
     @Test
