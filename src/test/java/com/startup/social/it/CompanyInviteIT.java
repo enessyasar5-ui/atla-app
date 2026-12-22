@@ -42,6 +42,15 @@ class CompanyInviteIT extends ApiIT {
     }
 
     @Test
+    void parallelGuessesDoNotGetAroundTheLimit() {
+        String user = newUser();
+        List<CompletableFuture<Response>> calls = java.util.stream.IntStream.range(0, 40)
+                .mapToObj(i -> CompletableFuture.supplyAsync(() -> join(user, "YANLIS" + i), task -> new Thread(task).start())).toList();
+        long checked = calls.stream().map(CompletableFuture::join).filter(answer -> answer.status() == 400).count();
+        assertTrue(checked <= 10, checked + " kod denendi, sınır 10");
+    }
+
+    @Test
     void theCodeOpensTheCompanyAndNothingElseDoes() {
         String user = newUser();
         assertEquals(403, companyMode(user).status());

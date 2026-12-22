@@ -160,6 +160,24 @@ class AccountIT extends TransportScenario {
         assertEquals(200, register(person.email(), USER_PASSWORD, null).status(), "aynı e-posta yeniden kayıt olabilir");
     }
 
+    @Test
+    void nobodySeesWhereADriverLivesInTheListOfStops() {
+        Person person = personWithDataEverywhere();
+        assertTrue(call("GET", "/api/stops?context=INDIVIDUAL", person.token(), null).raw().contains("Kapim"), "kişi kendi noktasını görür");
+        String stranger = newUser();
+        String stops = call("GET", "/api/stops?context=INDIVIDUAL", stranger, null).raw();
+        assertFalse(stops.contains(String.valueOf(person.latitude())), "başkasının evi durak listesinde");
+        assertTrue(stops.contains("Menemen Gar"), "ortak duraklar görünmeye devam eder");
+
+        // Kimliği tahmin ederek de alınamaz
+        long home = sql.queryForObject("select max(id) from virtual_stops where name like ?", Long.class, "Kapim%");
+        sql.update("insert into driver_profiles (company_only, managed_by_company, point_value_in_try, reward_point_balance, reward_points_per_passenger, "
+                + "reward_program_enabled, total_reward_points_earned, total_reward_points_spent, user_id, license_number, status) "
+                + "values (0, 0, 1, 0, 0, 0, 0, 0, ?, 'X', 'APPROVED')", call("GET", "/api/me", stranger, null).body().path("id").asLong());
+        assertEquals(404, call("POST", "/api/routes", stranger, Map.of("context", "INDIVIDUAL", "availableSeats", 1,
+                "originStopId", home, "destinationLatitude", 38.43, "destinationLongitude", 27.15)).status());
+    }
+
     // --- yardımcılar
 
     /** Verisi uygulamanın her yerinde olan biri: her metin ve konum yalnızca ona ait, veritabanında aranabilir. */
@@ -185,8 +203,16 @@ class AccountIT extends TransportScenario {
                 "dropoffLatitude", 38.45, "dropoffLongitude", 27.20)));
         ok(call("POST", "/api/push/subscriptions", token, Map.of("endpoint", "https://push.example/" + mark, "keys", Map.of("p256dh", "anahtar", "auth", "gizli"))));
         long ride = approvedRide(driver, token);
+        ok(call("POST", "/api/stops/suggestions", token, Map.of("name", "Oneri " + mark, "latitude", latitude, "longitude", 27.11, "reason", "Yakin")));
+
+        // Aynı kişi sürücü olarak da evinden yola çıkıyor
+        sql.update("update driver_profiles set status = 'APPROVED' where user_id = ?", users.findByEmail(passenger).orElseThrow().getId());
+        ok(call("POST", "/api/routes", token, Map.of("context", "INDIVIDUAL", "availableSeats", 2, "notes", "Not " + mark,
+                "originLatitude", latitude, "originLongitude", 27.11, "originName", "Kapim " + mark,
+                "destinationLatitude", 38.43, "destinationLongitude", 27.15, "destinationName", "Is")));
         sql.update("update ride_requests set requested_pickup_latitude = ?, requested_pickup_longitude = 27.11 where id = ?", latitude, ride);
-        return new Person(passenger, token, List.of(passenger, "EHL-" + mark, "35 " + mark, "POL-" + mark, "Ev " + mark, "Is " + mark, "Yakin " + mark), latitude);
+        return new Person(passenger, token, List.of(passenger, "EHL-" + mark, "35 " + mark, "POL-" + mark, "Ev " + mark, "Is " + mark, "Yakin " + mark,
+                "Kapim " + mark, "Oneri " + mark, "Not " + mark), latitude);
     }
 
     /** Kişinin verisini tüm tabloların tüm metin ve konum sütunlarında arar; yeni tablo eklenince kendiliğinden kapsar. */
