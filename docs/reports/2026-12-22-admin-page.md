@@ -20,8 +20,7 @@
 
 **What is still open.**
 
-- Passengers and drivers get no message when an admin decides.
-- There is no list of who decided what and when. With more than one admin this is needed.
+- Messages to people and a list of decisions came [a bit later](2026-12-23-decisions.md).
 - Events and venues can't be created on this page yet.
 
 **Which part of the product does this help?** The pilot. With this page I can let a company in and check drivers without a developer.

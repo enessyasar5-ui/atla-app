@@ -95,6 +95,10 @@ public class DriverProfile {
     @Column
     private LocalDateTime updatedAt;
 
+    /** Neden inceleme bekliyor (düşük puan, yeniden başvuru). Yalnızca yönetici görür, sürücüye dönen yanıtta yoktur. */
+    @Column(length = 200)
+    private String reviewReason;
+
     @OneToOne(mappedBy = "driverProfile", cascade = CascadeType.ALL, orphanRemoval = true)
     private VehicleProfile vehicleProfile;
 

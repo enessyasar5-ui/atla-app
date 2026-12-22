@@ -1,5 +1,7 @@
 package com.startup.social.feature.rating;
 
+import com.startup.social.audit.Decisions;
+import com.startup.social.notice.Notices;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.DriverApplicationStatus;
 import com.startup.social.entity.RideRequest;
@@ -67,17 +69,23 @@ public class RatingService {
     private final RideRequestRepository rideRequestRepository;
     private final DriverProfileRepository driverProfileRepository;
     private final FeatureFlags featureFlags;
+    private final Decisions decisions;
+    private final Notices notices;
 
     public RatingService(TripRatingRepository ratingRepository,
                          UserReportRepository reportRepository,
                          RideRequestRepository rideRequestRepository,
                          DriverProfileRepository driverProfileRepository,
-                         FeatureFlags featureFlags) {
+                         FeatureFlags featureFlags,
+                         Decisions decisions,
+                         Notices notices) {
         this.ratingRepository = ratingRepository;
         this.reportRepository = reportRepository;
         this.rideRequestRepository = rideRequestRepository;
         this.driverProfileRepository = driverProfileRepository;
         this.featureFlags = featureFlags;
+        this.decisions = decisions;
+        this.notices = notices;
     }
 
     @Transactional
@@ -189,6 +197,10 @@ public class RatingService {
             throw new BadRequestException("INVALID_STATUS", "Durum OPEN, REVIEWING ya da CLOSED olmalı");
         }
         report.setAdminNote(trim(adminNote, 1000));
+        decisions.record(Decisions.Action.REPORT, reportId, status);
+        if (report.getStatus() == UserReport.Status.CLOSED) {
+            notices.send(report.getReporter(), Notices.Kind.REPORT_CLOSED); // şikâyet edilene haber verilmez
+        }
         return toView(reportRepository.save(report));
     }
 
@@ -233,6 +245,9 @@ public class RatingService {
                     boolean lowRating = count >= REVIEW_MIN_RATINGS && average != null && average < REVIEW_THRESHOLD;
                     if (lowRating || openReports >= REVIEW_OPEN_REPORTS) {
                         profile.setStatus(DriverApplicationStatus.PENDING_REVIEW);
+                        profile.setReviewReason(String.format(java.util.Locale.ROOT, "Puan ortalaması %s (%d oy), %d açık şikâyet",
+                                average == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", average), count, openReports));
+                        profile.setUpdatedAt(LocalDateTime.now());
                         driverProfileRepository.save(profile);
                         LOGGER.warn("Driver {} moved to PENDING_REVIEW (average={}, ratings={}, openReports={})",
                                 userId, average, count, openReports);

@@ -1,5 +1,7 @@
 package com.startup.social.feature.hazard;
 
+import com.startup.social.audit.Decisions;
+import com.startup.social.notice.Notices;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.dto.RouteGeometryPointDTO;
 import com.startup.social.entity.DriverApplicationStatus;
@@ -39,13 +41,19 @@ public class StopHazardService {
     private final StopHazardReportRepository repository;
     private final DriverProfileRepository driverProfileRepository;
     private final FeatureFlags featureFlags;
+    private final Decisions decisions;
+    private final Notices notices;
 
     public StopHazardService(StopHazardReportRepository repository,
                              DriverProfileRepository driverProfileRepository,
-                             FeatureFlags featureFlags) {
+                             FeatureFlags featureFlags,
+                             Decisions decisions,
+                             Notices notices) {
         this.repository = repository;
         this.driverProfileRepository = driverProfileRepository;
         this.featureFlags = featureFlags;
+        this.decisions = decisions;
+        this.notices = notices;
     }
 
     @Transactional
@@ -80,6 +88,10 @@ public class StopHazardService {
             report.setStatus(StopHazardReport.Status.valueOf(status));
         } catch (IllegalArgumentException | NullPointerException exception) {
             throw new BadRequestException("INVALID_STATUS", "Durum OPEN, CONFIRMED ya da REJECTED olmalı");
+        }
+        decisions.record(Decisions.Action.STOP_HAZARD, id, status);
+        if (report.getStatus() == StopHazardReport.Status.CONFIRMED) {
+            notices.send(report.getReporter(), Notices.Kind.HAZARD_CONFIRMED);
         }
         return toView(repository.save(report));
     }

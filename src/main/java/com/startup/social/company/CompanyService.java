@@ -1,5 +1,7 @@
 package com.startup.social.company;
 
+import com.startup.social.audit.Decisions;
+import com.startup.social.notice.Notices;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.Company;
 import com.startup.social.entity.CompanyMembership;
@@ -44,15 +46,20 @@ class CompanyService implements Companies {
     private final UserRepository users;
     private final LoginRateLimiter limiter;
     private final FeatureFlags features;
+    private final Decisions decisions;
+    private final Notices notices;
 
     CompanyService(CompanyRepository companies, CompanyInviteRepository invites, CompanyMembershipRepository memberships,
-                   UserRepository users, LoginRateLimiter limiter, FeatureFlags features) {
+                   UserRepository users, LoginRateLimiter limiter, FeatureFlags features,
+                   Decisions decisions, Notices notices) {
         this.companies = companies;
         this.invites = invites;
         this.memberships = memberships;
         this.users = users;
         this.limiter = limiter;
         this.features = features;
+        this.decisions = decisions;
+        this.notices = notices;
     }
 
     @Override
@@ -102,7 +109,9 @@ class CompanyService implements Companies {
         Company company = new Company();
         company.setName(name.trim());
         company.setCode(UUID.randomUUID().toString());
-        return view(companies.save(company));
+        Company saved = companies.save(company);
+        decisions.record(Decisions.Action.COMPANY_CREATED, saved.getId(), saved.getName());
+        return view(saved);
     }
 
     @Override
@@ -114,7 +123,9 @@ class CompanyService implements Companies {
         invite.setMaxUses(within(maxUses, DEFAULT_USES, MAX_USES, "Kullanım sayısı"));
         invite.setCreatedAt(LocalDateTime.now());
         invite.setExpiresAt(LocalDateTime.now().plusDays(within(validDays, DEFAULT_DAYS, MAX_DAYS, "Gün sayısı")));
-        return view(invites.save(invite));
+        CompanyInvite saved = invites.save(invite);
+        decisions.record(Decisions.Action.INVITE_CREATED, saved.getId(), saved.getCompany().getName() + ", " + saved.getMaxUses() + " kişi");
+        return view(saved);
     }
 
     @Override
@@ -129,6 +140,7 @@ class CompanyService implements Companies {
         CompanyInvite invite = invites.findByIdForUpdate(inviteId).orElseThrow(() -> new NotFoundException("Invite not found"));
         if (invite.getRevokedAt() == null) {
             invite.setRevokedAt(LocalDateTime.now());
+            decisions.record(Decisions.Action.INVITE_REVOKED, invite.getId(), invite.getCompany().getName());
         }
         return view(invite);
     }
@@ -150,6 +162,8 @@ class CompanyService implements Companies {
                 .orElseThrow(() -> new NotFoundException("Member not found"));
         membership.setActive(false);
         user.setActiveContext(ContextType.INDIVIDUAL);
+        decisions.record(Decisions.Action.MEMBER_REMOVED, userId, membership.getCompany().getName());
+        notices.send(user, Notices.Kind.COMPANY_LEFT);
     }
 
     @Override

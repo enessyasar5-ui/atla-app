@@ -23,7 +23,7 @@ class AuthenticationSecurityIT extends ApiIT {
     @ValueSource(strings = {
             "/api/me", "/api/routes/requests", "/api/reservations", "/api/privacy", "/api/privacy/export",
             "/api/ratings/pending", "/api/safety/emergency-contact", "/api/referrals/me", "/api/push/public-key",
-            "/api/events", "/api/stops", "/api/admin/reports", "/api/admin/stop-hazards", "/api/admin/companies/1/members"})
+            "/api/events", "/api/stops", "/api/admin/reports", "/api/admin/stop-hazards", "/api/admin/companies/1/members", "/api/notices", "/api/admin/decisions"})
     void protectedEndpointsRequireLogin(String path) {
         Response response = get(path, null);
         assertEquals(401, response.status(), path + " → " + response.raw());

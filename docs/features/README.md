@@ -125,6 +125,13 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Uç:** `GET /api/events/{id}/rides`
 - **Dosyalar:** `controller/EventRideController.java`, `RouteOffers.toEvent`, `frontend/src/features/event-rides/*`, `transport-page.tsx` (`?to=` okuyan effect).
 
+## notices — Kişiye haber ve karar kaydı
+- **Haber:** Yönetici karar verince ilgili kişinin profilinde görünür ve (açıksa) telefonuna bildirim gider. Metinler sabittir, serbest yazı gönderilemez. Şikâyet edilene haber verilmez.
+- **Karar kaydı:** Hangi yönetici neye ne zaman karar verdi; yalnızca eklenir. Yönetim ekranının altında "Son kararlar".
+- **Uç:** `GET /api/notices`, `POST /api/notices/read`, `GET /api/admin/decisions`
+- **Tablo:** `user_notices`, `admin_decisions`, `driver_profiles.review_reason` (V5)
+- **Dosyalar:** `notice/*`, `audit/*`, `frontend/src/features/notices/*`
+
 ## admin-page — Yönetim ekranı (`/yonetim`)
 - **Ne yapar:** Bekleyen kararlar tek sayfada: sürücü başvuruları, şikâyetler, durak itirazları, "burada durulmaz" bildirimleri, şirketler ve davet kodları.
 - **Kim görür:** yalnızca `ADMIN`. Asıl koruma sunucuda (`/api/admin/**`); ekran yalnızca gösterir. Kod diğer kullanıcılara indirilmez.

@@ -3,6 +3,7 @@ import { useMyRating } from '../features/trip-rating/trip-rating';
 import { EmergencyContactForm } from '../features/trip-safety/trip-safety';
 import { disablePush, enablePush } from '../features/push/push';
 import { CompanyJoinCard } from '../features/company-invite/company-invite';
+import { NoticesCard } from '../features/notices/notices';
 import { ReferralCard } from '../features/referral/referral';
 import { PrivacySettings } from '../features/privacy/privacy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -143,6 +144,8 @@ export function ProfilePage() {
         <div className="space-y-1">
           <h1 className="text-[24px] font-semibold text-[var(--baslik)]">{t('Profil')}</h1>
         </div>
+
+        <NoticesCard />
 
         <div className="flex items-center gap-3">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--kart)] text-lg font-semibold text-[var(--baslik)]">

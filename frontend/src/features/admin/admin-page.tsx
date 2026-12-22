@@ -14,8 +14,9 @@ type Invite = { id: number; code: string; maxUses: number; usedCount: number; ex
 type Member = { userId: number; fullName: string };
 type DriverApplication = {
   id: number; fullName: string; licenseNumber?: string; plateNumber?: string; brandModel?: string; color?: string;
-  seatCount?: number; insurancePolicyNumber?: string;
+  seatCount?: number; insurancePolicyNumber?: string; reviewReason?: string | null;
 };
+type Decision = { id: number; adminName: string; action: string; targetId?: number | null; outcome?: string | null; createdAt: string };
 type Place = { id: number; latitude: number; longitude: number; note?: string | null };
 type Objection = Place & { reason?: string | null };
 type Hazard = Place & { nearbyReporters: number };
@@ -204,6 +205,7 @@ function DriverApplications() {
             <p className="font-semibold">{application.fullName}</p>
             <p>{[application.plateNumber, application.brandModel, application.color, application.seatCount ? t('{n} koltuk', { n: application.seatCount }) : null].filter(Boolean).join(' · ')}</p>
             <p className="text-[var(--altmetin)]">{t('Ehliyet: {no}', { no: application.licenseNumber ?? '-' })} · {t('Sigorta: {no}', { no: application.insurancePolicyNumber ?? '-' })}</p>
+            {application.reviewReason && <p role="note" className="font-semibold">{t('Dikkat:')} {application.reviewReason}</p>}
             <div className="flex gap-2">
               <button type="button" disabled={action.isPending} className={MAIN} onClick={() => decide(application.id, 'APPROVED')}>{t('Onayla')}</button>
               <button type="button" disabled={action.isPending} className={PLAIN} onClick={() => decide(application.id, 'REJECTED')}>{t('Reddet')}</button>
@@ -300,6 +302,28 @@ function Reports() {
   );
 }
 
+const ACTION: Record<string, string> = {
+  DRIVER_STATUS: 'Sürücü', REPORT: 'Şikâyet', STOP_OBJECTION: 'Durak itirazı', STOP_HAZARD: '"Durulmaz" bildirimi',
+  COMPANY_CREATED: 'Şirket açıldı', INVITE_CREATED: 'Kod üretildi', INVITE_REVOKED: 'Kod kapatıldı', MEMBER_REMOVED: 'Üye çıkarıldı',
+};
+
+function DecisionLog() {
+  const t = useT();
+  const decisions = useList<Decision>('/api/admin/decisions');
+  return (
+    <Section title={t('Son kararlar')} query={decisions} empty={t('Henüz karar yok.')}>
+      <ul className="space-y-1 text-xs text-[var(--baslik)]">
+        {decisions.data?.slice(0, 20).map((decision) => (
+          <li key={decision.id}>
+            <span className="text-[var(--altmetin)]">{new Date(decision.createdAt).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}</span>{' '}
+            {decision.adminName} · {t(ACTION[decision.action] ?? decision.action)}{decision.targetId ? ` #${decision.targetId}` : ''}{decision.outcome ? ` · ${decision.outcome}` : ''}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 export default function AdminPage() {
   const t = useT();
   const { profile } = useOutletContext<{ profile: ProfileResponse }>();
@@ -312,6 +336,7 @@ export default function AdminPage() {
       <Objections />
       <Hazards />
       <Companies />
+      <DecisionLog />
     </div>
   );
 }

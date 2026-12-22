@@ -1,5 +1,7 @@
 package com.startup.social.transport.objection;
 
+import com.startup.social.audit.Decisions;
+import com.startup.social.notice.Notices;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.User;
 import com.startup.social.exception.BadRequestException;
@@ -22,10 +24,14 @@ class StopObjectionService implements StopObjections {
 
     private final StopObjectionRepository objections;
     private final FeatureFlags features;
+    private final Decisions decisions;
+    private final Notices notices;
 
-    StopObjectionService(StopObjectionRepository objections, FeatureFlags features) {
+    StopObjectionService(StopObjectionRepository objections, FeatureFlags features, Decisions decisions, Notices notices) {
         this.objections = objections;
         this.features = features;
+        this.decisions = decisions;
+        this.notices = notices;
     }
 
     @Override
@@ -61,6 +67,12 @@ class StopObjectionService implements StopObjections {
             objection.setStatus(StopObjection.Status.valueOf(status));
         } catch (IllegalArgumentException | NullPointerException exception) {
             throw new BadRequestException("INVALID_STATUS", "Durum OPEN, APPROVED ya da REJECTED olmalı");
+        }
+        decisions.record(Decisions.Action.STOP_OBJECTION, id, status);
+        switch (objection.getStatus()) {
+            case APPROVED -> notices.send(objection.getUser(), Notices.Kind.STOP_OPENED);
+            case REJECTED -> notices.send(objection.getUser(), Notices.Kind.STOP_STAYS_CLOSED);
+            case OPEN -> { }
         }
         return view(objection);
     }

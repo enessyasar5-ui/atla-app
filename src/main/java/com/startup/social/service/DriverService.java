@@ -1,5 +1,7 @@
 package com.startup.social.service;
 
+import com.startup.social.audit.Decisions;
+import com.startup.social.notice.Notices;
 import com.startup.social.transport.road.RoadSnapService;
 import com.startup.social.transport.road.RoadSnapResult;
 import com.startup.social.exception.BadRequestException;
@@ -30,15 +32,21 @@ public class DriverService {
     private final VehicleProfileRepository vehicleProfileRepository;
     private final DriverPointService driverPointService;
     private final RoadSnapService roadSnapService;
+    private final Decisions decisions;
+    private final Notices notices;
 
     public DriverService(DriverProfileRepository driverProfileRepository,
                          VehicleProfileRepository vehicleProfileRepository,
                          DriverPointService driverPointService,
-                         RoadSnapService roadSnapService) {
+                         RoadSnapService roadSnapService,
+                         Decisions decisions,
+                         Notices notices) {
         this.driverProfileRepository = driverProfileRepository;
         this.vehicleProfileRepository = vehicleProfileRepository;
         this.driverPointService = driverPointService;
         this.roadSnapService = roadSnapService;
+        this.decisions = decisions;
+        this.notices = notices;
     }
 
     @Transactional
@@ -57,6 +65,10 @@ public class DriverService {
         driverProfile.setLicenseNumber(request.getLicenseNumber());
         driverProfile.setCompanyOnly(request.isCompanyOnly());
         driverProfile.setManagedByCompany(request.isManagedByCompany());
+        // Reddedilen ya da durdurulan sürücü yeniden başvurunca yönetici bunu bilsin; bekleyen inceleme nedeni de silinmesin.
+        if (driverProfile.getStatus() == DriverApplicationStatus.REJECTED || driverProfile.getStatus() == DriverApplicationStatus.SUSPENDED) {
+            driverProfile.setReviewReason("Yeniden başvurdu; önceki durum: " + driverProfile.getStatus());
+        }
         driverProfile.setStatus(DriverApplicationStatus.PENDING_REVIEW);
         driverProfile.setApprovalNotes("Awaiting manual review");
         driverPointService.configureRewardProgram(driverProfile, request.getRewardPointsPerPassenger());
@@ -95,7 +107,8 @@ public class DriverService {
 
     /** Yöneticinin karar vermesi için gerekenler; ev/iş adresi, telefon ve e-posta bilerek yok. */
     public record PendingApplication(Long id, String fullName, String licenseNumber, String plateNumber, String brandModel,
-                                     String color, Integer seatCount, String insurancePolicyNumber) {
+                                     String color, Integer seatCount, String insurancePolicyNumber,
+                                     String reviewReason) {
     }
 
     @Transactional(readOnly = true)
@@ -106,7 +119,7 @@ public class DriverService {
                     return new PendingApplication(profile.getId(), profile.getUser().getFullName(), profile.getLicenseNumber(),
                             vehicle == null ? null : vehicle.getPlateNumber(), vehicle == null ? null : vehicle.getBrandModel(),
                             vehicle == null ? null : vehicle.getColor(), vehicle == null ? null : vehicle.getSeatCount(),
-                            vehicle == null ? null : vehicle.getInsurancePolicyNumber());
+                            vehicle == null ? null : vehicle.getInsurancePolicyNumber(), profile.getReviewReason());
                 })
                 .toList();
     }
@@ -120,6 +133,16 @@ public class DriverService {
         profile.setApprovalNotes(status == DriverApplicationStatus.APPROVED
                 ? "Driver approved"
                 : "Driver status updated to " + status.name());
+        decisions.record(Decisions.Action.DRIVER_STATUS, id, status.name());
+        switch (status) {
+            case APPROVED -> {
+                profile.setReviewReason(null);
+                notices.send(profile.getUser(), Notices.Kind.DRIVER_APPROVED);
+            }
+            case REJECTED -> notices.send(profile.getUser(), Notices.Kind.DRIVER_REJECTED);
+            case SUSPENDED -> notices.send(profile.getUser(), Notices.Kind.DRIVER_SUSPENDED);
+            default -> { }
+        }
         return toResponse(driverProfileRepository.save(profile));
     }
 
