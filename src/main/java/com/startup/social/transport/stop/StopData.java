@@ -6,9 +6,9 @@ import com.startup.social.repository.StopSuggestionRepository;
 import com.startup.social.repository.VirtualStopRepository;
 import org.springframework.stereotype.Component;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /** Haritadan seçilen nokta çoğu zaman kişinin evidir. Yolculuk kaydı durağa bağlı olduğu için satır kalır, yeri kabalaştırılır. */
 @Component
@@ -29,15 +29,14 @@ class StopData implements PersonalData {
 
     @Override
     public Object export(Long userId) {
-        return stops.findAllByCreatedBy_Id(userId).stream()
-                .map(stop -> {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("name", stop.getName());
-                    row.put("latitude", stop.getLatitude());
-                    row.put("longitude", stop.getLongitude());
-                    return row;
-                })
-                .toList();
+        return Stream.concat(
+                stops.findAllByCreatedBy_Id(userId).stream().map(stop -> point(stop.getName(), stop.getLatitude(), stop.getLongitude())),
+                suggestions.findAllByUser_Id(userId).stream().map(stop -> point(stop.getName(), stop.getLatitude(), stop.getLongitude()))
+        ).distinct().toList();
+    }
+
+    private static Map<String, Object> point(String name, double latitude, double longitude) {
+        return Map.of("name", name, "latitude", latitude, "longitude", longitude);
     }
 
     @Override

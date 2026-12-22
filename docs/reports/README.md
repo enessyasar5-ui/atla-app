@@ -4,6 +4,7 @@ One short page for each piece of work: what the problem was, what changed, the p
 
 | Date | Report | Result | State |
 |---|---|---|---|
+| 2026-12-23 | [Accounts and privacy](2026-12-23-accounts-and-privacy.md) | A deleted account is really deleted, and nobody sees where a driver lives in the stop list | draft |
 | 2026-12-23 | [Driver module](2026-12-23-driver-module.md) | Drivers hear about passengers next to a straight road, and driver data has one owner | draft |
 | 2026-12-23 | [Decisions](2026-12-23-decisions.md) | People hear about a decision, and it is recorded who decided | draft |
 | 2026-12-22 | [Admin page](2026-12-22-admin-page.md) | Everything that waits for a decision is on one page | draft |

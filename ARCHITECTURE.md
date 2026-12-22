@@ -56,8 +56,8 @@ From the CI runs of 23 December 2026:
 
 | Check | Result |
 |---|---|
-| Unit tests | 92 passed |
-| Integration and security tests, with a real MySQL | 111 passed |
+| Unit tests | 96 passed |
+| Integration and security tests, with a real MySQL | 124 passed |
 | Browser tests (Playwright) | 14 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
@@ -69,9 +69,9 @@ The integration tests act like an attacker. For example, they send a token signe
 
 ## What is still weak
 
-- Users and sign-in still use the older layers. Everything else is in modules.
+- A few small parts are not modules yet: ratings, safety, push and referrals are in `feature/`.
 - Nobody can pay in the app yet, so every place at a paid event is free again after 30 minutes.
-- Seven older classes still read the ride and trip tables directly.
+- Six older classes still read the ride and trip tables directly.
 - Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.
 - The login limit and the Google limit are kept in memory, so they only work with one server.
 
