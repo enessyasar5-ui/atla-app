@@ -1,7 +1,7 @@
 package com.startup.social.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.startup.social.dto.PaymentInitResponseDTO;
 import com.startup.social.dto.PaymentWebhookRequestDTO;
 import com.startup.social.payment.PaymentWebhookVerifier;
@@ -63,7 +63,7 @@ public class PaymentController {
         PaymentWebhookRequestDTO request;
         try {
             request = objectMapper.readValue(rawBody, PaymentWebhookRequestDTO.class);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             return ResponseEntity.badRequest().body(Map.of("status", "invalid-body"));
         }
         paymentService.handlePaymentWebhook(request);

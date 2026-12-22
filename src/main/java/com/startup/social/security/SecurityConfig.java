@@ -3,9 +3,8 @@ package com.startup.social.security;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.startup.social.exception.GlobalExceptionHandler;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
@@ -110,9 +109,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    private static final ObjectMapper ERROR_JSON = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    private static final ObjectMapper ERROR_JSON = JsonMapper.builder().build(); // tarihler ISO metni (Jackson 3 varsayılanı)
 
     private static void writeError(HttpServletResponse response, HttpStatus status, String code, String message)
             throws java.io.IOException {

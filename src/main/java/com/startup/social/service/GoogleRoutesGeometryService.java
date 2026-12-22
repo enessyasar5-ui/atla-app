@@ -1,6 +1,6 @@
 package com.startup.social.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.startup.social.dto.RouteGeometryPointDTO;
 import com.startup.social.entity.VirtualStop;
 import org.slf4j.Logger;
@@ -120,7 +120,7 @@ public class GoogleRoutesGeometryService implements RouteGeometryService {
 
         List<RouteGeometryResult> routeResults = new ArrayList<>();
         for (JsonNode route : routes) {
-            String encodedPolyline = route.path("polyline").path("encodedPolyline").asText(null);
+            String encodedPolyline = route.path("polyline").path("encodedPolyline").asString(null);
             if (encodedPolyline == null || encodedPolyline.isBlank()) {
                 continue;
             }
@@ -131,7 +131,7 @@ public class GoogleRoutesGeometryService implements RouteGeometryService {
                     encodedPolyline,
                     routePath,
                     route.path("distanceMeters").isNumber() ? route.path("distanceMeters").asInt() : null,
-                    parseDurationSeconds(route.path("duration").asText(null)),
+                    parseDurationSeconds(route.path("duration").asString(null)),
                     provider,
                     RoadClassifier.ranges(steps, routeLength),
                     steps
@@ -265,11 +265,11 @@ public class GoogleRoutesGeometryService implements RouteGeometryService {
         double stepsLength = 0;
         for (JsonNode leg : route.path("legs")) {
             for (JsonNode step : leg.path("steps")) {
-                String stepPolyline = step.path("polyline").path("encodedPolyline").asText("");
+                String stepPolyline = step.path("polyline").path("encodedPolyline").asString("");
                 double stepLength = stepPolyline.isBlank() ? 0 : pathLengthMeters(decodePolyline(stepPolyline));
                 JsonNode instruction = step.path("navigationInstruction");
                 spans.add(new double[]{stepsLength, stepsLength + stepLength});
-                texts.add(new String[]{instruction.path("maneuver").asText(null), instruction.path("instructions").asText(null)});
+                texts.add(new String[]{instruction.path("maneuver").asString(null), instruction.path("instructions").asString(null)});
                 stepsLength += stepLength;
             }
         }

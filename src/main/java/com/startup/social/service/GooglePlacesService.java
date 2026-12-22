@@ -1,6 +1,6 @@
 package com.startup.social.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.startup.social.dto.PlaceDTO;
 import com.startup.social.dto.PlaceSuggestionDTO;
 import org.slf4j.Logger;
@@ -109,15 +109,15 @@ public class GooglePlacesService {
         }
         for (JsonNode suggestion : response.path("suggestions")) {
             JsonNode prediction = suggestion.path("placePrediction");
-            String placeId = prediction.path("placeId").asText("");
+            String placeId = prediction.path("placeId").asString("");
             if (placeId.isBlank()) {
                 continue; // "sorgu önerisi" tipindeki satırlar yer değil, atla
             }
             suggestions.add(new PlaceSuggestionDTO(
                     placeId,
                     prediction.path("structuredFormat").path("mainText").path("text")
-                            .asText(prediction.path("text").path("text").asText("")),
-                    prediction.path("structuredFormat").path("secondaryText").path("text").asText("")
+                            .asString(prediction.path("text").path("text").asString("")),
+                    prediction.path("structuredFormat").path("secondaryText").path("text").asString("")
             ));
         }
         return suggestions;
@@ -152,9 +152,9 @@ public class GooglePlacesService {
             return Optional.empty();
         }
         return Optional.of(new PlaceDTO(
-                place.path("id").asText(placeId),
-                place.path("displayName").path("text").asText(""),
-                place.path("formattedAddress").asText(""),
+                place.path("id").asString(placeId),
+                place.path("displayName").path("text").asString(""),
+                place.path("formattedAddress").asString(""),
                 place.path("location").path("latitude").asDouble(),
                 place.path("location").path("longitude").asDouble()
         ));
@@ -182,17 +182,17 @@ public class GooglePlacesService {
             return Optional.empty();
         }
 
-        if (response == null || !"OK".equals(response.path("status").asText())) {
+        if (response == null || !"OK".equals(response.path("status").asString())) {
             if (response != null) {
-                LOGGER.warn("Google reverse geocoding returned status {}", response.path("status").asText());
+                LOGGER.warn("Google reverse geocoding returned status {}", response.path("status").asString());
             }
             return Optional.empty();
         }
         JsonNode first = response.path("results").path(0);
         return Optional.of(new PlaceDTO(
-                first.path("place_id").asText(""),
+                first.path("place_id").asString(""),
                 "",
-                first.path("formatted_address").asText(""),
+                first.path("formatted_address").asString(""),
                 latitude,
                 longitude
         ));

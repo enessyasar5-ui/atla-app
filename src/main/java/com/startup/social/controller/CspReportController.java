@@ -1,7 +1,7 @@
 package com.startup.social.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.startup.social.security.ClientIpResolver;
 import com.startup.social.security.LoginRateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,20 +59,20 @@ public class CspReportController {
                 int n = 0;
                 for (JsonNode item : root) {
                     if (n++ >= MAX_REPORTS_PER_REQUEST) break;
-                    if ("csp-violation".equals(item.path("type").asText())) {
+                    if ("csp-violation".equals(item.path("type").asString())) {
                         JsonNode b = item.path("body");
-                        logViolation(ip, b.path("documentURL").asText(item.path("url").asText()), b.path("effectiveDirective").asText(),
-                                b.path("blockedURL").asText(), b.path("sourceFile").asText(), b.path("lineNumber").asText(),
-                                b.path("disposition").asText());
+                        logViolation(ip, b.path("documentURL").asString(item.path("url").asString()), b.path("effectiveDirective").asString(),
+                                b.path("blockedURL").asString(), b.path("sourceFile").asString(), b.path("lineNumber").asString(),
+                                b.path("disposition").asString());
                     }
                 }
             } else {
                 // report-uri: {"csp-report": {...}}
                 JsonNode r = root.path("csp-report");
                 if (!r.isMissingNode()) {
-                    logViolation(ip, r.path("document-uri").asText(), r.path("effective-directive").asText(r.path("violated-directive").asText()),
-                            r.path("blocked-uri").asText(), r.path("source-file").asText(), r.path("line-number").asText(),
-                            r.path("disposition").asText());
+                    logViolation(ip, r.path("document-uri").asString(), r.path("effective-directive").asString(r.path("violated-directive").asString()),
+                            r.path("blocked-uri").asString(), r.path("source-file").asString(), r.path("line-number").asString(),
+                            r.path("disposition").asString());
                 }
             }
         } catch (IOException | RuntimeException e) {

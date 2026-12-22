@@ -1,6 +1,6 @@
 package com.startup.social.feature.push;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.User;
 import com.startup.social.exception.BadRequestException;

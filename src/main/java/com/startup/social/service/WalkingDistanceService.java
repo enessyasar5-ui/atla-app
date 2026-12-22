@@ -1,6 +1,6 @@
 package com.startup.social.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -94,7 +94,7 @@ public class WalkingDistanceService {
             if (route == null || !route.path("distanceMeters").isNumber()) {
                 return Optional.empty();
             }
-            String polyline = route.path("polyline").path("encodedPolyline").asText(null);
+            String polyline = route.path("polyline").path("encodedPolyline").asString(null);
             WalkRoute walkRoute = new WalkRoute(route.path("distanceMeters").asInt(), polyline);
             synchronized (cache) {
                 cache.put(key, walkRoute);

@@ -1,6 +1,6 @@
 package com.startup.social.it;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +26,7 @@ class AccessControlIT extends ApiIT {
         Response requests = get("/api/routes/requests", PASSENGER_BAYRAKLI);
         assertEquals(200, requests.status(), requests.raw());
         JsonNode approved = StreamSupport.stream(requests.body().spliterator(), false)
-                .filter(node -> "APPROVED".equals(node.path("status").asText()))
+                .filter(node -> "APPROVED".equals(node.path("status").asString()))
                 .findFirst().orElse(null);
         assertNotNull(approved, "demo verisinde bayrakli'nin onaylı talebi olmalı: " + requests.raw());
         rideRequestId = approved.path("id").asLong();
@@ -134,21 +134,21 @@ class AccessControlIT extends ApiIT {
         assertEquals(403, withRawToken("GET", "/api/admin/reports", token).status(), "role alanı yok sayılmalı");
         JsonNode me = send("GET", "/api/me", token, null, Map.of()).body();
         assertTrue(me.path("bonusPoints").asInt(0) < 99999, "puan istemciden yazılamamalı");
-        assertEquals(email, me.path("email").asText(), "başka kullanıcının kaydına geçilememeli");
+        assertEquals(email, me.path("email").asString(), "başka kullanıcının kaydına geçilememeli");
     }
 
     @Test
     void shareLinkRevealsOnlyMinimalDriverInfo() {
         Response link = post("/api/safety/share-links", PASSENGER_BAYRAKLI, Map.of("rideRequestId", rideRequestId));
         assertEquals(200, link.status(), link.raw());
-        String token = link.body().path("token").asText();
+        String token = link.body().path("token").asString();
         assertTrue(token.length() >= 30, "izleme linki tahmin edilemeyecek uzunlukta olmalı");
         Response publicView = get("/api/public/trip-share/" + token, null);
         assertEquals(200, publicView.status(), publicView.raw());
         String raw = publicView.raw().toLowerCase();
         assertFalse(raw.contains("email") || raw.contains("phone") || raw.contains("@arkashollandbv.com"),
                 "izleme sayfası e-posta/telefon göstermemeli: " + publicView.raw());
-        assertFalse(publicView.body().path("driverFirstName").asText("").contains(" "), "yalnızca ilk ad gösterilmeli");
+        assertFalse(publicView.body().path("driverFirstName").asString("").contains(" "), "yalnızca ilk ad gösterilmeli");
     }
 
     private static void assertForbidden(Response response, String what) {

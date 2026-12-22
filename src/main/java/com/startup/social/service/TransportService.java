@@ -6,9 +6,9 @@ import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.EnumParam;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.startup.social.dto.PassengerIntentNotificationDTO;
 import com.startup.social.dto.RideRequestCreateRequestDTO;
 import com.startup.social.dto.RideRequestResponseDTO;
@@ -372,7 +372,7 @@ public class TransportService {
             try {
                 List<RouteGeometryPointDTO> path = objectMapper.readValue(
                         route.getRoutePathJson(),
-                        new com.fasterxml.jackson.core.type.TypeReference<List<RouteGeometryPointDTO>>() {});
+                        new tools.jackson.core.type.TypeReference<List<RouteGeometryPointDTO>>() {});
                 for (RouteGeometryPointDTO pt : path) {
                     best = Math.min(best, haversineMeters(lat, lng, pt.getLatitude(), pt.getLongitude()));
                 }
@@ -2012,7 +2012,7 @@ public class TransportService {
     private String writeRoutePath(List<RouteGeometryPointDTO> routePath) {
         try {
             return objectMapper.writeValueAsString(routePath);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Failed to persist Google route geometry", exception);
         }
     }
@@ -2020,7 +2020,7 @@ public class TransportService {
     private String writeLongList(List<Long> values) {
         try {
             return objectMapper.writeValueAsString(values == null ? List.of() : values);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Failed to persist route candidate metadata", exception);
         }
     }

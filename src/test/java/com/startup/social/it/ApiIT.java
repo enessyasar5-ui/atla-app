@@ -1,7 +1,7 @@
 package com.startup.social.it;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.TestPropertySource;
@@ -44,7 +44,7 @@ public abstract class ApiIT {
 
     public record Response(int status, JsonNode body, HttpHeaders headers, String raw) {
         public String code() {
-            return body == null ? null : body.path("code").asText(null);
+            return body == null ? null : body.path("code").asString(null);
         }
     }
 
@@ -52,7 +52,7 @@ public abstract class ApiIT {
         return TOKENS.computeIfAbsent(email, key -> {
             Response response = send("POST", "/api/auth/login", null, Map.of("email", key, "password", PASSWORD), Map.of());
             assertEquals(200, response.status(), "login failed for " + key + ": " + response.raw());
-            return response.body().path("token").asText();
+            return response.body().path("token").asString();
         });
     }
 
@@ -124,7 +124,7 @@ public abstract class ApiIT {
     protected String loginToken(String email, String password) {
         Response response = send("POST", "/api/auth/login", null, Map.of("email", email, "password", password), Map.of());
         assertEquals(200, response.status(), "login failed: " + response.raw());
-        return response.body().path("token").asText();
+        return response.body().path("token").asString();
     }
 
     protected long myId(String email) {

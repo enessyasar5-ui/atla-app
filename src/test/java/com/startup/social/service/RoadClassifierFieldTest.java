@@ -1,7 +1,7 @@
 package com.startup.social.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -42,12 +42,12 @@ class RoadClassifierFieldTest {
 
         int stepCount = 0;
         for (JsonNode route : routes) {
-            report.append("\n## ").append(route.path("name").asText()).append("\n\n| m | uzunluk | manevra | talimat | sınıf |\n|---|---|---|---|---|\n");
+            report.append("\n## ").append(route.path("name").asString()).append("\n\n| m | uzunluk | manevra | talimat | sınıf |\n|---|---|---|---|---|\n");
             int offset = 0;
             for (JsonNode step : route.path("steps")) {
                 stepCount++;
-                String maneuver = step.path("maneuver").asText(null);
-                String instructions = step.path("instructions").asText("");
+                String maneuver = step.path("maneuver").asString(null);
+                String instructions = step.path("instructions").asString("");
                 int meters = step.path("meters").asInt();
                 RoadClassifier.RoadClass roadClass = RoadClassifier.classify(maneuver, instructions, meters);
 
@@ -56,7 +56,7 @@ class RoadClassifierFieldTest {
                 boolean ramp = maneuver != null && maneuver.toUpperCase(Locale.ROOT).startsWith("RAMP_") && meters <= RoadClassifier.RAMP_ONLY_METERS;
                 boolean structure = STRUCTURE.matcher(firstLine).find();
                 if ((motorway || ramp || structure) && roadClass != RoadClassifier.RoadClass.NO_STOP) {
-                    violations.add(route.path("name").asText() + " @" + offset + "m: " + firstLine + " → " + roadClass);
+                    violations.add(route.path("name").asString() + " @" + offset + "m: " + firstLine + " → " + roadClass);
                 }
                 report.append("| ").append(offset).append(" | ").append(meters).append(" | ").append(maneuver == null ? "-" : maneuver)
                         .append(" | ").append(firstLine.replace("|", "/")).append(" | ").append(label(roadClass)).append(" |\n");

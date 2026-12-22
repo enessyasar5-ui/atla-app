@@ -1,6 +1,6 @@
 package com.startup.social.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.startup.social.dto.RouteOfferResponseDTO;
 import com.startup.social.dto.StopSuggestionRequestDTO;
 import com.startup.social.dto.TripSessionResponseDTO;
