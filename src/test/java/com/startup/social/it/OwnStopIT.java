@@ -103,6 +103,26 @@ class OwnStopIT extends TransportScenario {
     }
 
     @Test
+    void atNightTheAppAvoidsSideStreetsAndThePassengerMustConfirmOne() {
+        RouteOffer route = routes.findById(driver.routeId()).orElseThrow();
+        route.setRouteStepsJson(JSON.writeValueAsString(List.of(step(0, 22_000, "STRAIGHT", "295. Sk. boyunca ilerleyin"))));
+        routes.save(route);
+        assertVerdict("ALLOWED", null, check(CITY_STREET, 0));
+
+        TIME_OF_DAY.set(java.time.LocalTime.of(23, 0));
+        try {
+            assertVerdict("DOUBTFUL", "NIGHT_SIDE_STREET", check(CITY_STREET, 0));
+            Response chosenByTheApp = ask(passenger, CITY_STREET, false, false);
+            assertTrue(chosenByTheApp.status() == 409 || rideStartsAtBusStop(chosenByTheApp.body()), chosenByTheApp.raw());
+            String other = subscribedPassenger();
+            assertEquals("OWN_STOP_NEEDS_CONFIRMATION", ask(other, CITY_STREET, true, false).code());
+            assertEquals(200, ask(other, CITY_STREET, true, true).status());
+        } finally {
+            TIME_OF_DAY.set(java.time.LocalTime.NOON);
+        }
+    }
+
+    @Test
     void anObjectionOpensThePlaceOnlyAfterAnAdminAgrees() {
         Map<String, Object> objection = Map.of("latitude", latitude(FAST_ROAD), "longitude", longitude(FAST_ROAD),
                 "reason", "FAST_ROAD", "note", "Burada cep var");

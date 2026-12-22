@@ -111,6 +111,13 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Dosyalar:** `transport/pairing/PairingService`
 - **Dikkat:** Gidiş ve dönüş iki yolculuk sayılır; her gün birlikte giden ikili sınıra üç günde ulaşır.
 
+## night-rule — Gece kuralı
+- **Ne yapar:** 22:00–06:00 arası (İstanbul saati) uygulama yalnızca otobüs durağı ya da ana cadde seçer, ara sokak seçmez. Yürüme sınırı %30 kısalır.
+- **Yolcu ara sokağı kendisi seçerse** uyarı çıkar; onaylarsa gider (own-stop ile aynı yol).
+- **Ayarlar:** `APP_NIGHT_FROM`, `APP_NIGHT_UNTIL`
+- **Dosyalar:** `transport/road/NightRule.java`, `config/ClockConfig.java`
+- **Eksik:** Sokağın aydınlık olup olmadığını bilmiyoruz.
+
 ## stop-hazards — "Burada araç durulmaz" bildirimi
 - **Ne yapar:**
   - Onaylı sürücü bulunduğu konumu bildirir.

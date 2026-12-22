@@ -50,6 +50,9 @@ const env = {
   APP_GOOGLE_PLACES_API_KEY: '',
   APP_PUSH_VAPID_PUBLIC_KEY: '',
   APP_PUSH_VAPID_PRIVATE_KEY: '',
+  // Testler gece çalışınca da aynı sonucu versin (gece kuralını NightRuleTest ve OwnStopIT sınar)
+  APP_NIGHT_FROM: '00:00',
+  APP_NIGHT_UNTIL: '00:00',
   APP_CORS_ALLOWED_ORIGINS: 'http://localhost:*',
   APP_PUBLIC_BASE_URL: `http://localhost:${process.env.E2E_FRONTEND_PORT ?? '5174'}`,
 };

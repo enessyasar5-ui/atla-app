@@ -19,6 +19,8 @@ public record OwnStop(Verdict verdict, Reason reason, double latitude, double lo
         FAST_ROAD,
         /** Yolun türü belli değil ya da yer yer hızlı (Altınyol). */
         UNCLEAR_ROAD,
+        /** Gece ara sokakta beklemek. */
+        NIGHT_SIDE_STREET,
         /** Sürücü bu noktadan geçmiyor. */
         NOT_ON_ROUTE
     }
@@ -40,6 +42,7 @@ public record OwnStop(Verdict verdict, Reason reason, double latitude, double lo
             case NO_STOP -> at(point, Verdict.FORBIDDEN, Reason.NO_STOP);
             case BUS_STOP_ONLY -> at(point, Verdict.FORBIDDEN, Reason.FAST_ROAD);
             case DOUBTFUL -> at(point, Verdict.DOUBTFUL, Reason.UNCLEAR_ROAD);
+            case NIGHT_SIDE_STREET -> at(point, Verdict.DOUBTFUL, Reason.NIGHT_SIDE_STREET);
             case SIDE_STREET -> at(point, Verdict.ALLOWED, null);
         };
     }

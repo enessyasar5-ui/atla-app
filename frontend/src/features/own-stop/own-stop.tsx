@@ -10,7 +10,7 @@ import { useFeature } from '../../lib/features';
  */
 type OwnStopCheck = {
   verdict: 'ALLOWED' | 'DOUBTFUL' | 'FORBIDDEN';
-  reason?: 'NO_STOP' | 'FAST_ROAD' | 'UNCLEAR_ROAD' | 'NOT_ON_ROUTE' | null;
+  reason?: 'NO_STOP' | 'FAST_ROAD' | 'UNCLEAR_ROAD' | 'NIGHT_SIDE_STREET' | 'NOT_ON_ROUTE' | null;
 };
 
 /** Talebe eklenecek alanlar; null = uygulamanın seçtiği yer. */
@@ -75,11 +75,13 @@ export function OwnStopPicker({ routeOfferId, latitude, longitude, onChange }: {
       {verdict === 'DOUBTFUL' && (
         <>
           <p className="text-[var(--baslik)]">
-            {t('Burası hızlı yol olabilir. Yol kenarında güvenli bir cep ya da yan yol olduğundan emin misin?')}
+            {check.data?.reason === 'NIGHT_SIDE_STREET'
+              ? t('Gece ara sokakta beklemek güvenli olmayabilir. Aydınlık ve kalabalık bir yer daha iyi. Yine de burada mı bineceksin?')
+              : t('Burası hızlı yol olabilir. Yol kenarında güvenli bir cep ya da yan yol olduğundan emin misin?')}
           </p>
           <label className="flex items-center gap-2 text-[var(--baslik)]">
             <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
-            {t('Eminim, araç burada güvenle durabilir')}
+            {check.data?.reason === 'NIGHT_SIDE_STREET' ? t('Evet, burada bineceğim') : t('Eminim, araç burada güvenle durabilir')}
           </label>
         </>
       )}

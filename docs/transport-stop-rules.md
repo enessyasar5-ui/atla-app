@@ -23,6 +23,8 @@ Otoyola, rampaya, kavşağın ortasına ya da hızlı yolun şeridine nokta dü�
    kuş uçuşu mesafe yaya rotasıyla değiştirilir. Gerçek yol, seçilen yarıçapın 1.5 katından (en az +250 m) uzunsa
    reddedilir (ör. otoyolun karşısındaki nokta: kuş uçuşu 300 m, yürüyerek 4.4 km).
 
+4. **Gece (22:00–06:00)** — `NightRule`: ara sokak seçilmez, yürüme sınırı %30 kısalır. Yolcu ara sokağı ancak uyarıyı onaylayarak kendisi seçer.
+
 ## Veriler ve ayarlar
 
 - ESHOT durakları: `src/main/resources/data/eshot-duraklar.csv` (≈12 bin durak). Kaynak: İzmir Büyükşehir Belediyesi

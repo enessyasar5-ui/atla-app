@@ -9,6 +9,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.TestPropertySource;
 
 import java.net.URI;
@@ -17,10 +18,16 @@ import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -34,9 +41,34 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Import(ApiIT.FreshDatabase.class)
 public abstract class ApiIT {
 
+    /** Testlerin saati: her zaman öğlen; geceyi sınayan test değiştirir ve geri alır. */
+    protected static final AtomicReference<LocalTime> TIME_OF_DAY = new AtomicReference<>(LocalTime.NOON);
+
     /** Test veritabanını boşaltır ve gerçek migration dosyalarıyla kurar; adı _it ile bitmeyen veritabanına dokunmaz. */
     @TestConfiguration
     static class FreshDatabase {
+        @Bean
+        @Primary
+        Clock testClock() {
+            ZoneId zone = ZoneId.of("Europe/Istanbul");
+            return new Clock() {
+                @Override
+                public ZoneId getZone() {
+                    return zone;
+                }
+
+                @Override
+                public Clock withZone(ZoneId other) {
+                    throw new UnsupportedOperationException();
+                }
+
+                @Override
+                public Instant instant() {
+                    return LocalDate.now(zone).atTime(TIME_OF_DAY.get()).atZone(zone).toInstant();
+                }
+            };
+        }
+
         @Bean
         FlywayMigrationStrategy cleanThenMigrate(@Value("${spring.datasource.url}") String url) {
             return flyway -> {

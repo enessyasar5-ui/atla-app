@@ -1,6 +1,7 @@
 package com.startup.social.transport.match;
 
 import com.startup.social.transport.pairing.Pairing;
+import com.startup.social.transport.road.NightRule;
 import com.startup.social.transport.road.OwnStop;
 import com.startup.social.transport.objection.StopObjections;
 import com.startup.social.exception.ConflictException;
@@ -74,12 +75,13 @@ class MatchService implements Matches {
     private final StopObjections objections;
     private final WaitingPassengers waiting;
     private final Pairing pairing;
+    private final NightRule night;
     private final FeatureFlags features;
 
     MatchService(RouteOffers routes, RouteBookings bookings, Trips trips, Stops stops, People people,
                  RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
                  StopHazardService hazards, SimpMessagingTemplate messages,
-                 StopObjections objections, WaitingPassengers waiting, Pairing pairing, FeatureFlags features) {
+                 StopObjections objections, WaitingPassengers waiting, Pairing pairing, NightRule night, FeatureFlags features) {
         this.routes = routes;
         this.bookings = bookings;
         this.trips = trips;
@@ -93,6 +95,7 @@ class MatchService implements Matches {
         this.objections = objections;
         this.waiting = waiting;
         this.pairing = pairing;
+        this.night = night;
         this.features = features;
     }
 
@@ -106,14 +109,8 @@ class MatchService implements Matches {
         Optional<CompanyMembership> membership =
                 people.membership(user);
         int requestedSeats = normalizeRequestedSeats(request.getRequestedSeats());
-        int maxPickupWalkMeters = normalizeMaxWalkMeters(
-                request.getMaxPickupWalkMeters(),
-                DEFAULT_MAX_PICKUP_WALK_METERS
-        );
-        int maxDestinationWalkMeters = normalizeMaxWalkMeters(
-                request.getMaxDestinationWalkMeters(),
-                DEFAULT_MAX_DESTINATION_WALK_METERS
-        );
+        int maxPickupWalkMeters = maxWalk(request.getMaxPickupWalkMeters(), DEFAULT_MAX_PICKUP_WALK_METERS);
+        int maxDestinationWalkMeters = maxWalk(request.getMaxDestinationWalkMeters(), DEFAULT_MAX_DESTINATION_WALK_METERS);
         RoadSnapResult pickupSnap = roads.snapToNearestRoad(
                 request.getPickupLatitude(),
                 request.getPickupLongitude()
@@ -174,8 +171,8 @@ class MatchService implements Matches {
 
         // Talep oluştururken de arama (matchRoutes) ile AYNI yürüme eşiğini kullan;
         // aksi halde geniş yarıçapla bulunan eşleşme dar varsayılanla PICKUP_TOO_FAR olur.
-        int maxPickupWalkMeters = normalizeMaxWalkMeters(request.getMaxPickupWalkMeters(), DEFAULT_MAX_PICKUP_WALK_METERS);
-        int maxDestinationWalkMeters = normalizeMaxWalkMeters(request.getMaxDestinationWalkMeters(), DEFAULT_MAX_DESTINATION_WALK_METERS);
+        int maxPickupWalkMeters = maxWalk(request.getMaxPickupWalkMeters(), DEFAULT_MAX_PICKUP_WALK_METERS);
+        int maxDestinationWalkMeters = maxWalk(request.getMaxDestinationWalkMeters(), DEFAULT_MAX_DESTINATION_WALK_METERS);
 
         RoadSnapResult pickupSnap = roads.snapToNearestRoad(
                 request.getPickupLatitude(),
@@ -240,7 +237,7 @@ class MatchService implements Matches {
     private List<NoStopRange> allNoStopRanges(RouteOffer route, List<RouteGeometryPointDTO> path) {
         List<NoStopRange> ranges = new ArrayList<>(routes.noStopRanges(route));
         ranges.addAll(hazards.rangesFor(path));
-        return ranges;
+        return night.ranges(ranges);
     }
 
     @Override
@@ -477,11 +474,11 @@ class MatchService implements Matches {
         return "FAR";
     }
 
-    private static int normalizeMaxWalkMeters(Integer requestedMaxWalkMeters, int defaultValue) {
+    private int maxWalk(Integer requestedMaxWalkMeters, int defaultValue) {
         if (requestedMaxWalkMeters == null || requestedMaxWalkMeters <= 0) {
-            return defaultValue;
+            return night.walk(defaultValue);
         }
-        return requestedMaxWalkMeters;
+        return night.walk(requestedMaxWalkMeters);
     }
 
     private static int normalizeRequestedSeats(Integer requestedSeats) {

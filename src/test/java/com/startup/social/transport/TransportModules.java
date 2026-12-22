@@ -29,6 +29,7 @@ import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.transport.offer.RouteTrips;
 import com.startup.social.transport.request.RequestWiring;
 import com.startup.social.transport.request.RideRequests;
+import com.startup.social.transport.road.NightRule;
 import com.startup.social.transport.road.BusStopIndex;
 import com.startup.social.transport.road.RoadRules;
 import com.startup.social.transport.road.RoadSnapService;
@@ -42,6 +43,9 @@ import com.startup.social.transport.trip.Trips;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
@@ -55,6 +59,9 @@ import static org.mockito.Mockito.mock;
  * Bölünmeden önceki TransportService birim testleri bununla, içerikleri değişmeden çalışır.
  */
 class TransportModules {
+
+    private static final NightRule NOON = new NightRule(Clock.fixed(Instant.parse("2026-12-23T09:00:00Z"), ZoneId.of("Europe/Istanbul")),
+            new FeatureFlags(), "22:00", "06:00");
 
     final Stops stops;
     final RouteOffers offers;
@@ -81,7 +88,7 @@ class TransportModules {
         trips = TripWiring.trips(tripSessions, routeTrips, offers, bookings, people, intents);
         matches = MatchWiring.matches(offers, bookings, trips, stops, people, roads, mock(BusStopIndex.class),
                 mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class),
-                mock(StopObjections.class), intents, pairing, features);
+                mock(StopObjections.class), intents, pairing, NOON, features);
         requests = RequestWiring.requests(rideRequests, SubscriptionWiring.subscriptions(subscriptions), offers, bookings, trips, matches, stops, people,
                 points, mock(ReferralService.class), mock(PushService.class), features, intents, mock(Accounts.class), pairing);
     }

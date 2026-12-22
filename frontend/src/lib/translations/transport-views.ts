@@ -270,6 +270,8 @@ export const TRANSPORT_VIEWS_EN: Record<string, string> = {
   'Burada araç durulmaz': "Cars can't stop here",
   'Konum alınamadı': 'Could not get your location',
   '{name} ile bir daha eşleşmeyeceksin. Profilinden geri alabilirsin.': "You won't be matched with {name} again. You can undo it in your profile.",
+  'Gece ara sokakta beklemek güvenli olmayabilir. Aydınlık ve kalabalık bir yer daha iyi. Yine de burada mı bineceksin?': 'Waiting in a side street at night may not be safe. A bright and busy place is better. Do you still want to get in here?',
+  'Evet, burada bineceğim': 'Yes, I will get in here',
   'Bir daha eşleşmeyelim': "Don't match us again",
   'Birbirinizi artık önerilerde görmezsiniz. Ona haber vermeyiz. Onaylı bir yolculuğunuz varsa ayrıca iptal etmelisin.': "You won't see each other in suggestions any more. We don't tell them. If you have an approved ride, cancel it separately.",
   'Olmadı. Tekrar dene.': "That didn't work. Try again.",

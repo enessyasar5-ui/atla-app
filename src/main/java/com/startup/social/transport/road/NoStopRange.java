@@ -17,6 +17,8 @@ public record NoStopRange(double startMeters, double endMeters, Kind kind) {
         BUS_STOP_ONLY,
         /** Türü belli olmayan yol ya da Altınyol: uygulama burada durmaz, yolcu isterse uyarıyla kendi seçer. */
         DOUBTFUL,
+        /** Gece ara sokak (NightRule): uygulama seçmez, yolcu uyarıyla seçebilir. Yalnızca hesap sırasında oluşur, saklanmaz. */
+        NIGHT_SIDE_STREET,
         /** Ara sokak: durulabilir ama yakında ESHOT durağı ya da ana cadde varsa o tercih edilir. */
         SIDE_STREET
     }
