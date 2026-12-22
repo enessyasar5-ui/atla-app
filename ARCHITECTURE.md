@@ -58,7 +58,7 @@ From the CI runs of 23 December 2026:
 |---|---|
 | Unit tests | 96 passed |
 | Integration and security tests, with a real MySQL | 129 passed |
-| Browser tests (Playwright) | 14 passed |
+| Browser tests (Playwright) | 15 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
 | Security scans (secrets, packages, code) | passed |
