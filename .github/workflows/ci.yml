@@ -173,11 +173,25 @@ jobs:
       - name: Ön yüz bağımlılıkları
         run: npm ci
         working-directory: frontend
-      - name: Playwright + Chromium
+      - name: Chromium önbelleği
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('e2e/package-lock.json') }}
+      - name: Playwright
         working-directory: e2e
+        run: npm ci
+      # İndirme bazen yanıtsız kalıyor: 3 dakikada kes, 3 kez dene
+      - name: Chromium
+        working-directory: e2e
+        timeout-minutes: 10
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
+          for i in 1 2 3; do
+            if timeout -k 10 180 npx playwright install --with-deps chromium; then exit 0; fi
+            echo "deneme $i olmadı"
+            sleep 5
+          done
+          exit 1
       - name: Uçtan uca testler
         working-directory: e2e
         run: npx playwright test
