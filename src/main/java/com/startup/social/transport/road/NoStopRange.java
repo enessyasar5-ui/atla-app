@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;

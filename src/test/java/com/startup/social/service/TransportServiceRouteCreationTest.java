@@ -1,5 +1,9 @@
 package com.startup.social.service;
 
+import com.startup.social.transport.road.RouteGeometryService;
+import com.startup.social.transport.road.RouteGeometryResult;
+import com.startup.social.transport.road.RoadSnapService;
+import com.startup.social.transport.road.RoadSnapResult;
 import tools.jackson.databind.ObjectMapper;
 import com.startup.social.dto.RideRequestCreateRequestDTO;
 import com.startup.social.dto.RideRequestResponseDTO;

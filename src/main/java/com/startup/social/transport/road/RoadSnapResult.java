@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 public record RoadSnapResult(
         double latitude,

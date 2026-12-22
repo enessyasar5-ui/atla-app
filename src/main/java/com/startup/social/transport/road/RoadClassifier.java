@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * sonra ana cadde, ara sokak yalnızca yakında ikisi de yoksa (bkz. StopPointSelector).
  * Şüphede kalınca YASAK tarafı seçilir — yanlış yasak yolcuyu biraz yürütür, yanlış izin tehlikelidir.
  */
-final class RoadClassifier {
+public final class RoadClassifier {
 
     enum RoadClass { NO_STOP, BUS_STOP_ONLY, SIDE_STREET, MAIN_STREET }
 
@@ -144,7 +144,7 @@ final class RoadClassifier {
      * Adımlardan durak aralıklarını çıkarır: önce yasaklar (birleştirilmiş, payla), sonra ara sokaklar.
      * Adımların metreleri rotanın başından itibaren ve rota uzunluğuna ölçeklenmiş olmalı.
      */
-    static List<NoStopRange> ranges(List<RouteStep> steps, double routeLengthMeters) {
+    public static List<NoStopRange> ranges(List<RouteStep> steps, double routeLengthMeters) {
         if (steps == null || steps.isEmpty() || routeLengthMeters <= 0) {
             return List.of();
         }

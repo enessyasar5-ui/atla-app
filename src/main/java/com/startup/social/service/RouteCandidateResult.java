@@ -1,5 +1,6 @@
 package com.startup.social.service;
 
+import com.startup.social.transport.road.RouteGeometryResult;
 import java.util.List;
 
 public record RouteCandidateResult(

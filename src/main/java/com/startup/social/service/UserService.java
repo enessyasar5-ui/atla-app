@@ -1,5 +1,7 @@
 package com.startup.social.service;
 
+import com.startup.social.transport.road.RoadSnapService;
+import com.startup.social.transport.road.RoadSnapResult;
 import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.NotFoundException;
 import com.startup.social.exception.ForbiddenException;

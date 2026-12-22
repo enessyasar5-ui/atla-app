@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import com.startup.social.dto.RouteGeometryPointDTO;
 
@@ -16,7 +16,7 @@ import java.util.List;
  * yüzde kaçı rota B'ye NEAR_METERS'tan yakın, ona bak. İki yönde de (A→B ve B→A)
  * oran SAME_ROUTE_RATIO'nun üstündeyse iki rota aynı yol sayılır.
  */
-final class RouteSimilarity {
+public final class RouteSimilarity {
 
     static final double SAMPLE_STEP_METERS = 100;
     static final double NEAR_METERS = 80;
@@ -25,7 +25,7 @@ final class RouteSimilarity {
     private RouteSimilarity() {
     }
 
-    static boolean isSameRoute(List<RouteGeometryPointDTO> first, List<RouteGeometryPointDTO> second) {
+    public static boolean isSameRoute(List<RouteGeometryPointDTO> first, List<RouteGeometryPointDTO> second) {
         if (first == null || second == null || first.size() < 2 || second.size() < 2) {
             return false;
         }

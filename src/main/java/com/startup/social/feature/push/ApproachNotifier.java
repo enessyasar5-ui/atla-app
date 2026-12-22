@@ -5,7 +5,7 @@ import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.entity.TripSession;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.TripSessionRepository;
-import com.startup.social.service.RoutePolylineMatcher;
+import com.startup.social.transport.road.RoutePolylineMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

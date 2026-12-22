@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 /**
  * Google rota adımı: rotanın başından itibaren [startMeters, endMeters] arası, manevra ve talimat metni.

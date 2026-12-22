@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

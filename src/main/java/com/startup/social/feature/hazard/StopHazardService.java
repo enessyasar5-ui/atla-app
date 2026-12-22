@@ -8,9 +8,9 @@ import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
 import com.startup.social.repository.DriverProfileRepository;
-import com.startup.social.service.NoStopRange;
-import com.startup.social.service.RoutePolylineMatch;
-import com.startup.social.service.RoutePolylineMatcher;
+import com.startup.social.transport.road.NoStopRange;
+import com.startup.social.transport.road.RoutePolylineMatch;
+import com.startup.social.transport.road.RoutePolylineMatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

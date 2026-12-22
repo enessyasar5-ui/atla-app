@@ -1,13 +1,13 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static com.startup.social.service.RoadClassifier.RoadClass.BUS_STOP_ONLY;
-import static com.startup.social.service.RoadClassifier.RoadClass.MAIN_STREET;
-import static com.startup.social.service.RoadClassifier.RoadClass.NO_STOP;
-import static com.startup.social.service.RoadClassifier.RoadClass.SIDE_STREET;
+import static com.startup.social.transport.road.RoadClassifier.RoadClass.BUS_STOP_ONLY;
+import static com.startup.social.transport.road.RoadClassifier.RoadClass.MAIN_STREET;
+import static com.startup.social.transport.road.RoadClassifier.RoadClass.NO_STOP;
+import static com.startup.social.transport.road.RoadClassifier.RoadClass.SIDE_STREET;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

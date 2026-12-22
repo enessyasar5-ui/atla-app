@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;

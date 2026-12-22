@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

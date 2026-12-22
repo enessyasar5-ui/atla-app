@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.transport.road;
 
 import com.startup.social.dto.RouteGeometryPointDTO;
 
@@ -15,11 +15,11 @@ import java.util.Optional;
  * </ol>
  * Hiçbiri yoksa (rotanın yolcuya yakın her yeri otoyol/rampa ise) boş döner → eşleşme önerilmez.
  */
-final class StopPointSelector {
+public final class StopPointSelector {
 
-    enum PointType { BUS_STOP, MAIN_STREET, SIDE_STREET }
+    public enum PointType { BUS_STOP, MAIN_STREET, SIDE_STREET }
 
-    record StopPoint(double latitude,
+    public record StopPoint(double latitude,
                      double longitude,
                      int offsetMeters,
                      int walkMeters,
@@ -42,7 +42,7 @@ final class StopPointSelector {
     private StopPointSelector() {
     }
 
-    static Optional<StopPoint> select(List<RouteGeometryPointDTO> routePath,
+    public static Optional<StopPoint> select(List<RouteGeometryPointDTO> routePath,
                                       List<NoStopRange> ranges,
                                       List<BusStopIndex.BusStop> nearbyBusStops,
                                       double latitude,
