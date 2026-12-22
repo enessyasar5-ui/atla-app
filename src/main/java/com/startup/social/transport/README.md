@@ -1,17 +1,18 @@
 # transport
 
-A driver goes to work anyway, a passenger comes along. This package has ten parts:
+A driver goes to work anyway, a passenger comes along. This package has eleven parts:
 
 ```
-request -> match -> trip -> offer -> stop
-              \________________________/
-                 road      shared
+live -> request -> match -> trip -> offer -> stop
+                      \________________________/
+                         road      shared
 ```
 
 An arrow means "may use". The other direction is not allowed, and `ModuleBoundaryTest` checks it.
 
 | Part | Question | Contract | Table |
 |---|---|---|---|
+| [live](live/README.md) | Where is the car now? | `LiveTrips` | none |
 | [request](request/README.md) | Who rides along, and did they get in? | `RideRequests` | `ride_requests` |
 | [match](match/README.md) | Which driver fits, and where do I get in? | `Matches` | none |
 | [trip](trip/README.md) | Is the driver on the road now? | `Trips` | `trip_sessions` |

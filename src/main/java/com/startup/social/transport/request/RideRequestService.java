@@ -419,6 +419,15 @@ class RideRequestService implements RideRequests {
         return changeStatus(driver, created.getId(), RideRequestStatus.APPROVED);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Rider> approvedRiders(Long routeOfferId) {
+        return rideRequests.findAllByRouteOfferIdAndStatus(routeOfferId, RideRequestStatus.APPROVED).stream()
+                .map(ride -> new Rider(ride.getId(), ride.getPassenger().getId(), ride.getPassengerBoardedAt() != null,
+                        ride.getOriginStop().getLatitude(), ride.getOriginStop().getLongitude()))
+                .toList();
+    }
+
     private void checkPair(Long passengerId, Long driverId) {
         switch (pairing.between(passengerId, driverId)) {
             // Askıya alınmış sürücüyle aynı yanıt: engellenen kişi engellendiğini anlamasın.

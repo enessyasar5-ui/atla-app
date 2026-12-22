@@ -16,6 +16,8 @@ public interface Trips {
     /** Seferi bitirir ve açık kalan talepleri kapatır. */
     TripSessionResponseDTO end(User driver, Long routeOfferId);
 
+    Optional<TripSession> find(Long tripId);
+
     Optional<TripSession> active(Long routeOfferId);
 
     List<TripSession> allActive();

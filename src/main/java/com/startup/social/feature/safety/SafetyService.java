@@ -15,7 +15,7 @@ import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.TripSessionRepository;
-import com.startup.social.service.LiveLocationStore;
+import com.startup.social.transport.live.LiveTrips;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -66,7 +66,7 @@ public class SafetyService {
     private final TripSessionRepository tripSessionRepository;
     private final Drivers drivers;
     private final Accounts accounts;
-    private final LiveLocationStore liveLocationStore;
+    private final LiveTrips liveTrips;
     private final SmsSender smsSender;
     private final FeatureFlags featureFlags;
     private final String publicBaseUrl;
@@ -76,7 +76,7 @@ public class SafetyService {
                          TripSessionRepository tripSessionRepository,
                          Drivers drivers,
                          Accounts accounts,
-                         LiveLocationStore liveLocationStore,
+                         LiveTrips liveTrips,
                          SmsSender smsSender,
                          FeatureFlags featureFlags,
                          @Value("${app.public-base-url:http://localhost:5173}") String publicBaseUrl) {
@@ -85,7 +85,7 @@ public class SafetyService {
         this.tripSessionRepository = tripSessionRepository;
         this.drivers = drivers;
         this.accounts = accounts;
-        this.liveLocationStore = liveLocationStore;
+        this.liveTrips = liveTrips;
         this.smsSender = smsSender;
         this.featureFlags = featureFlags;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
@@ -110,16 +110,16 @@ public class SafetyService {
         User driver = rideRequest.getRouteOffer().getDriver();
         VehicleProfile vehicle = drivers.profile(driver.getId())
                 .map(DriverProfile::getVehicleProfile).orElse(null);
-        Optional<LiveLocationStore.LiveLocation> location = activeTrip(rideRequest)
-                .flatMap(trip -> liveLocationStore.latest(trip.getId()));
+        Optional<LiveTrips.LiveLocation> location = activeTrip(rideRequest)
+                .flatMap(trip -> liveTrips.latest(trip.getId()));
         return new PublicTripView(
                 firstName(driver.getFullName()),
                 vehicle == null ? null : vehicle.getBrandModel(),
                 vehicle == null ? null : vehicle.getPlateNumber(),
                 vehicle == null ? null : vehicle.getColor(),
                 rideRequest.getPassengerBoardedAt() != null ? "ON_BOARD" : rideRequest.getStatus().name(),
-                location.map(LiveLocationStore.LiveLocation::latitude).orElse(null),
-                location.map(LiveLocationStore.LiveLocation::longitude).orElse(null),
+                location.map(LiveTrips.LiveLocation::latitude).orElse(null),
+                location.map(LiveTrips.LiveLocation::longitude).orElse(null),
                 location.map(found -> LocalDateTime.ofInstant(found.at(), java.time.ZoneId.systemDefault())).orElse(null),
                 rideRequest.getOriginStop() == null ? null : rideRequest.getOriginStop().getLatitude(),
                 rideRequest.getOriginStop() == null ? null : rideRequest.getOriginStop().getLongitude(),

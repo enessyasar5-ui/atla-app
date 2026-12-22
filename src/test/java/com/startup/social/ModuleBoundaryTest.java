@@ -45,6 +45,7 @@ class ModuleBoundaryTest {
     @Test
     void transportModulesDependInOneDirection() {
         layeredArchitecture().consideringOnlyDependenciesInAnyPackage("com.startup.social.transport..")
+                .layer("live").definedBy(TRANSPORT + "live")
                 .layer("request").definedBy(TRANSPORT + "request")
                 .layer("match").definedBy(TRANSPORT + "match")
                 .layer("trip").definedBy(TRANSPORT + "trip")
@@ -53,10 +54,11 @@ class ModuleBoundaryTest {
                 .layer("objection").definedBy(TRANSPORT + "objection")
                 .layer("waiting").definedBy(TRANSPORT + "waiting")
                 .layer("pairing").definedBy(TRANSPORT + "pairing")
-                .whereLayer("request").mayNotBeAccessedByAnyLayer()
+                .whereLayer("live").mayNotBeAccessedByAnyLayer()
+                .whereLayer("request").mayOnlyBeAccessedByLayers("live")
                 .whereLayer("match").mayOnlyBeAccessedByLayers("request")
-                .whereLayer("trip").mayOnlyBeAccessedByLayers("match", "request")
-                .whereLayer("offer").mayOnlyBeAccessedByLayers("trip", "match", "request")
+                .whereLayer("trip").mayOnlyBeAccessedByLayers("match", "request", "live")
+                .whereLayer("offer").mayOnlyBeAccessedByLayers("trip", "match", "request", "live")
                 .whereLayer("stop").mayOnlyBeAccessedByLayers("offer", "match", "request")
                 .whereLayer("objection").mayOnlyBeAccessedByLayers("match")
                 .whereLayer("waiting").mayOnlyBeAccessedByLayers("offer", "trip", "match", "request")
@@ -71,7 +73,7 @@ class ModuleBoundaryTest {
                         "com.startup.social.event", "com.startup.social.payment", "com.startup.social.subscription",
                         "com.startup.social.notice", "com.startup.social.audit", "com.startup.social.driver",
                         "com.startup.social.account", "com.startup.social.profile", "com.startup.social.privacy",
-                        TRANSPORT + "waiting", TRANSPORT + "pairing")
+                        TRANSPORT + "waiting", TRANSPORT + "pairing", TRANSPORT + "live")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
                 .check(APP);
@@ -88,9 +90,9 @@ class ModuleBoundaryTest {
     @Test
     void eachTransportTableHasOneOwner() {
         owner(RouteOfferRepository.class, "offer", Set.of());
-        owner(RideRequestRepository.class, "request", Set.of("ApproachNotifier", "RatingService",
+        owner(RideRequestRepository.class, "request", Set.of("RatingService",
                 "SafetyService", "TopicSubscriptionGuard"));
-        owner(TripSessionRepository.class, "trip", Set.of("TripLocationController", "ApproachNotifier", "SafetyService",
+        owner(TripSessionRepository.class, "trip", Set.of("SafetyService",
                 "TopicSubscriptionGuard", "WaitingService"));
         owner(VirtualStopRepository.class, "stop", Set.of());
         owner(StopSuggestionRepository.class, "stop", Set.of());

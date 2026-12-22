@@ -2776,11 +2776,12 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
   // varken dinlenir; hangi yolculuk olduğunu sunucu söyler (activeTripId). Sunucu da
   // aboneliği aynı kurala göre yetkilendirir.
   const [driverLocation, setDriverLocation] = useState<LatLng | null>(null);
+  const [driverOffRoute, setDriverOffRoute] = useState(false);
   const trackedTripId = passengerRequests.find(
     (r) => (r.status === 'APPROVED' || r.status === 'PENDING') && r.activeTripId,
   )?.activeTripId ?? null;
   useEffect(() => {
-    if (!trackedTripId) { setDriverLocation(null); return; }
+    if (!trackedTripId) { setDriverLocation(null); setDriverOffRoute(false); return; }
     const client = getStompClient();
     let sub: { unsubscribe: () => void } | undefined;
     let cancelled = false;
@@ -2789,8 +2790,9 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
       try {
         sub = client.subscribe(`/topic/trip/${trackedTripId}/location`, (frame) => {
           try {
-            const loc = JSON.parse(frame.body) as { latitude: number; longitude: number };
+            const loc = JSON.parse(frame.body) as { latitude: number; longitude: number; offRoute?: boolean };
             setDriverLocation({ latitude: loc.latitude, longitude: loc.longitude });
+            setDriverOffRoute(loc.offRoute === true);
           } catch { /* gövde parse edilemedi */ }
         });
       } catch { /* henüz bağlı değil — onConnect ile denenecek */ }
@@ -2913,6 +2915,13 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
                       {t('Araca bindim')}
                     </button>
                   )
+                )}
+                {driverOffRoute && (
+                  <p role="alert" className="mt-2.5 rounded-[12px] border border-[var(--vurgu)] bg-[var(--zemin)] p-3 text-xs text-[var(--baslik)]">
+                    {acceptedRequest.passengerBoarded
+                      ? t("Araç planlanan yoldan ayrıldı. Bir sorun varsa yolculuğunu paylaş ya da 112'yi ara.")
+                      : t('Sürücün planlanan yolda değil, gecikebilir.')}
+                  </p>
                 )}
                 {acceptedRequest.status === 'APPROVED' && <SafetyActions rideRequestId={acceptedRequest.id} />}
                 {canCancelRideRequest(acceptedRequest) && (

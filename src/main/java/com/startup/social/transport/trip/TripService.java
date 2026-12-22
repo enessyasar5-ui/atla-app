@@ -105,6 +105,11 @@ class TripService implements Trips {
     }
 
     @Override
+    public Optional<TripSession> find(Long tripId) {
+        return trips.findById(tripId);
+    }
+
+    @Override
     public Optional<TripSession> active(Long routeOfferId) {
         return routeTrips.active(routeOfferId);
     }

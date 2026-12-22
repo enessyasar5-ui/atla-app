@@ -4,6 +4,7 @@ One short page for each piece of work: what the problem was, what changed, the p
 
 | Date | Report | Result | State |
 |---|---|---|---|
+| 2026-12-23 | [Night and route](2026-12-23-night-and-route.md) | No side streets at night, and passengers hear when the driver leaves the route | draft |
 | 2026-12-23 | [Who rides with whom](2026-12-23-pairing.md) | People can block each other, and the same two people don't ride together all the time | draft |
 | 2026-12-23 | [Accounts and privacy](2026-12-23-accounts-and-privacy.md) | A deleted account is really deleted, and nobody sees where a driver lives in the stop list | draft |
 | 2026-12-23 | [Driver module](2026-12-23-driver-module.md) | Drivers hear about passengers next to a straight road, and driver data has one owner | draft |

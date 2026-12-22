@@ -32,6 +32,12 @@ public interface RideRequests {
     /** Sürücü durağa geldi ve beklemeye başladı. */
     RideRequestResponseDTO startWaiting(User driver, Long rideRequestId);
 
+    /** Onaylı yolcu ve bineceği yer. */
+    record Rider(Long rideId, Long userId, boolean onBoard, double pickupLatitude, double pickupLongitude) {
+    }
+
+    List<Rider> approvedRiders(Long routeOfferId);
+
     /** Yolcu gelmedi; sürücü en az 3 dakika beklemiş olmalı. */
     RideRequestResponseDTO markNoShow(User driver, Long rideRequestId);
 }

@@ -49,7 +49,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - 3 saniye basılı tutunca `tel:112` açılır.
   - SMS sağlayıcısı bağlanınca acil durum kişisine izleme linki ve plaka gider. **Bugün SMS gitmiyor**, ekranda da böyle yazar.
 - **SMS:** `feature/safety/SmsSender.java` arayüzü. Varsayılanı SMS göndermez, log'a yalnızca "gönderilmedi" yazar (mesaj içeriği yazılmaz). Gerçek SMS için Netgsm, İleti Merkezi vb. bir sağlayıcıyla bu arayüzü uygulayan bir `@Component` ekle.
-- **Canlı konum:** `service/LiveLocationStore` yalnızca **bellekte** tutulur, veritabanına yazılmaz.
+- **Canlı konum:** `transport/live` yalnızca **bellekte** tutulur, veritabanına yazılmaz.
 - **Uçlar:**
   - `POST /api/safety/share-links`
   - `GET /api/public/trip-share/{token}` (kimliksiz)
@@ -73,7 +73,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - **Yayından sonra değiştirme**: değişirse herkes yeniden abone olmak zorunda kalır.
   - Anahtar yoksa bildirimler sessizce kapalıdır.
 - **Tablo:** `push_subscriptions`
-- **Dosyalar:** `feature/push/*`. Bağlantılar: `TripLocationController` (ApproachNotifier), `RideRequestService.push(...)`.
+- **Dosyalar:** `feature/push/*`. Bağlantılar: `transport/live/LiveTripService`, `RideRequestService.push(...)`.
 
 ## no-show — "Gelmedi" kuralı
 - **Akış:**
@@ -117,6 +117,13 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Ayarlar:** `APP_NIGHT_FROM`, `APP_NIGHT_UNTIL`
 - **Dosyalar:** `transport/road/NightRule.java`, `config/ClockConfig.java`
 - **Eksik:** Sokağın aydınlık olup olmadığını bilmiyoruz.
+
+## route-deviation — Sürücü yoldan ayrıldı
+- **Ne yapar:** Araç planlanan yoldan 500 m'den fazla uzaklaşır ve en az bir dakika öyle kalırsa yolcular haber alır. Araçtaki yolcuya paylaşma ve 112 hatırlatılır, bekleyen yolcuya gecikme yazılır.
+- **Nerede:** Uygulama açıkken yolculuk kartında; telefon bildirimi yalnızca push anahtarları ayarlıysa.
+- **Yanlış alarm olmasın:** Sürücü önce yolda görülmüş olmalı; tek bir hatalı konum sayılmaz.
+- **Dosyalar:** `transport/live/*`
+- **Eksik:** Google anahtarı yokken yol düz çizgidir, uyarı çalışmaz. Gerçek trafikte henüz denenmedi.
 
 ## stop-hazards — "Burada araç durulmaz" bildirimi
 - **Ne yapar:**
