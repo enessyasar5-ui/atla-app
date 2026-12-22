@@ -1,5 +1,6 @@
 package com.startup.social.transport.offer;
 
+import com.startup.social.transport.pairing.Pairing;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.event.Events;
 import com.startup.social.repository.RouteOfferRepository;
@@ -18,9 +19,9 @@ public final class OfferWiring {
 
     public static RouteOffers offers(RouteOfferRepository routes, Events events, RouteGeometryService geometry,
                                      RouteBookings bookings, RouteTrips trips, Stops stops, People people,
-                                     WaitingPassengers intents, FeatureFlags features, RoadRules roadRules, ObjectMapper json) {
+                                     WaitingPassengers intents, Pairing pairing, FeatureFlags features, RoadRules roadRules, ObjectMapper json) {
         RouteCandidates candidates = new RouteCandidates(geometry, stops);
         RoutePath path = new RoutePath(routes, geometry, candidates, bookings, people, roadRules, json);
-        return new RouteOfferService(routes, events, path, candidates, geometry, bookings, trips, stops, people, intents, features);
+        return new RouteOfferService(routes, events, path, candidates, geometry, bookings, trips, stops, people, intents, pairing, features);
     }
 }

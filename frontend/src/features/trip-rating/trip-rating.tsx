@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useFeature } from '../../lib/features';
+import { BlockButton } from '../user-block/user-block';
 
 /**
  * Yolculuk sonrası puanlama + şikâyet (özellik: trip-rating, docs/features/README.md).
@@ -140,7 +141,10 @@ export function RatingPrompt() {
         </button>
       </div>
       {reporting && (
-        <ReportForm reportedUserId={current.rateeId} rideRequestId={current.rideRequestId} onDone={() => setReporting(false)} />
+        <>
+          <ReportForm reportedUserId={current.rateeId} rideRequestId={current.rideRequestId} onDone={() => setReporting(false)} />
+          <BlockButton key={current.rideRequestId} rideRequestId={current.rideRequestId} />
+        </>
       )}
     </section>
   );

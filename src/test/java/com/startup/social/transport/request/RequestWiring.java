@@ -1,5 +1,6 @@
 package com.startup.social.transport.request;
 
+import com.startup.social.transport.pairing.Pairing;
 import com.startup.social.account.Accounts;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.feature.push.PushService;
@@ -28,8 +29,8 @@ public final class RequestWiring {
     public static RideRequests requests(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                                         RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
                                         DriverPoints points, ReferralService referrals, PushService pushes, FeatureFlags features,
-                                        WaitingPassengers intents, Accounts accounts) {
+                                        WaitingPassengers intents, Accounts accounts, Pairing pairing) {
         return new RideRequestService(rideRequests, subscriptions, routes, bookings, trips, matches, stops, people,
-                points, referrals, pushes, features, intents, accounts);
+                points, referrals, pushes, features, intents, accounts, pairing);
     }
 }

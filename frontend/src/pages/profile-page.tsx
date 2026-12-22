@@ -6,6 +6,7 @@ import { CompanyJoinCard } from '../features/company-invite/company-invite';
 import { NoticesCard } from '../features/notices/notices';
 import { ReferralCard } from '../features/referral/referral';
 import { PrivacySettings } from '../features/privacy/privacy';
+import { BlockedPeopleCard } from '../features/user-block/user-block';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { fetchEvents, fetchReservations, updateContext } from '../lib/api';
@@ -260,6 +261,7 @@ export function ProfilePage() {
 
       <EmergencyContactForm />
 
+      <BlockedPeopleCard />
       <PrivacySettings />
 
       <button

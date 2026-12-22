@@ -1,5 +1,6 @@
 package com.startup.social.transport.match;
 
+import com.startup.social.transport.pairing.Pairing;
 import com.startup.social.transport.road.OwnStop;
 import com.startup.social.transport.objection.StopObjections;
 import com.startup.social.exception.ConflictException;
@@ -43,6 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -71,12 +73,13 @@ class MatchService implements Matches {
     private final SimpMessagingTemplate messages;
     private final StopObjections objections;
     private final WaitingPassengers waiting;
+    private final Pairing pairing;
     private final FeatureFlags features;
 
     MatchService(RouteOffers routes, RouteBookings bookings, Trips trips, Stops stops, People people,
                  RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
                  StopHazardService hazards, SimpMessagingTemplate messages,
-                 StopObjections objections, WaitingPassengers waiting, FeatureFlags features) {
+                 StopObjections objections, WaitingPassengers waiting, Pairing pairing, FeatureFlags features) {
         this.routes = routes;
         this.bookings = bookings;
         this.trips = trips;
@@ -89,6 +92,7 @@ class MatchService implements Matches {
         this.messages = messages;
         this.objections = objections;
         this.waiting = waiting;
+        this.pairing = pairing;
         this.features = features;
     }
 
@@ -124,12 +128,15 @@ class MatchService implements Matches {
                 .map(tripSession -> tripSession.getRouteOffer().getDriver().getId())
                 .collect(Collectors.toSet()));
 
+        Map<Long, Pairing.Fit> fits = pairing.withDrivers(user.getId(), approvedDriverIds);
+
         return activeSessions
                 .stream()
                 .filter(tripSession -> approvedDriverIds.contains(tripSession.getRouteOffer().getDriver().getId()))
                 .filter(tripSession -> tripSession.getRouteOffer().getContext() == context)
                 .filter(tripSession -> !tripSession.getRouteOffer().getDriver().getId().equals(user.getId()))
                 .filter(tripSession -> routes.visibleTo(tripSession.getRouteOffer(), context, membership))
+                .filter(tripSession -> fits.get(tripSession.getRouteOffer().getDriver().getId()).allowed())
                 .map(tripSession -> buildRouteMatchResponse(
                         tripSession.getRouteOffer(),
                         tripSession,
@@ -142,8 +149,10 @@ class MatchService implements Matches {
                         null
                 ))
                 .filter(Objects::nonNull)
+                .peek(candidate -> candidate.setMeetOthers(fits.get(candidate.getDriverId()) == Pairing.Fit.OFTEN))
                 .sorted(Comparator
                         .comparing((RouteMatchResponseDTO candidate) -> !candidate.isRequestable())
+                        .thenComparing(RouteMatchResponseDTO::isMeetOthers)
                         .thenComparingInt(candidate -> Inputs.metersOrFar(candidate.getPickupWalkMeters())
                                 + Inputs.metersOrFar(candidate.getDestinationWalkMeters()))
                         .thenComparing(RouteMatchResponseDTO::getActiveTripStartedAt, Comparator.nullsLast(Comparator.reverseOrder())))
@@ -494,9 +503,10 @@ class MatchService implements Matches {
         Optional<CompanyMembership> membership =
                 people.membership(passenger);
 
+        Set<Long> blocked = pairing.blockedWith(passenger.getId());
         for (TripSession session : activeSessions) {
             RouteOffer route = session.getRouteOffer();
-            if (route == null || route.getDriver() == null) continue;
+            if (route == null || route.getDriver() == null || blocked.contains(route.getDriver().getId())) continue;
 
             // If passenger specified a route, only notify that driver
             if (targetRoute != null && !route.getId().equals(targetRoute.getId())) continue;

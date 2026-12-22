@@ -1,5 +1,6 @@
 package com.startup.social.transport.match;
 
+import com.startup.social.transport.pairing.Pairing;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.feature.hazard.StopHazardService;
 import com.startup.social.transport.objection.StopObjections;
@@ -23,7 +24,7 @@ public final class MatchWiring {
     public static Matches matches(RouteOffers routes, RouteBookings bookings, Trips trips, Stops stops, People people,
                                   RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
                                   StopHazardService hazards, SimpMessagingTemplate messages,
-                                  StopObjections objections, WaitingPassengers waiting, FeatureFlags features) {
-        return new MatchService(routes, bookings, trips, stops, people, roads, busStops, walking, hazards, messages, objections, waiting, features);
+                                  StopObjections objections, WaitingPassengers waiting, Pairing pairing, FeatureFlags features) {
+        return new MatchService(routes, bookings, trips, stops, people, roads, busStops, walking, hazards, messages, objections, waiting, pairing, features);
     }
 }

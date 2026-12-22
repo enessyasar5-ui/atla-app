@@ -95,6 +95,22 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Dosyalar:** `transport/road/OwnStop.java`, `transport/objection/*`, `MatchService.checkOwnStop`, `frontend/src/features/own-stop/*`
 - **Eksik:** İniş noktası için bu seçenek yok.
 
+## user-block — Bir daha eşleşmeyelim
+- **Ne yapar:** Yolculuktan sonra "Sorun bildir → Bir daha eşleşmeyelim". İki taraf birbirini önerilerde, rota listesinde, etkinlik sürüşlerinde ve yolda bekleyenlerde görmez; bekleyen talep onaylanamaz.
+- **Karşı tarafa söylenmez.** Talep göndermeye çalışırsa askıya alınmış sürücüyle aynı yanıtı alır.
+- Yalnızca birlikte bir yolculuk talebi olan kişi engellenebilir. Geri almak: Profil → "Engellediğin kişiler".
+- **Uçlar:** `GET /api/blocks`, `POST /api/blocks` `{rideRequestId}`, `DELETE /api/blocks/{id}`
+- **Tablo:** `user_blocks` (V6)
+- **Dosyalar:** `transport/pairing/*`, `frontend/src/features/user-block/*`
+- **Eksik:** Onaylı yolculuğu kendiliğinden iptal etmez; ekranda böyle yazar.
+
+## repeat-limit — Sürekli aynı ikili olmasın
+- **Ne yapar:** Aynı yolcu ve sürücü 14 günde 3'ten fazla yolculuk tamamladıysa sürücü listenin sonuna düşer ve yolcuya "farklı sürücülerle de tanış" yazılır. 5'ten fazlaysa bir süre önerilmez.
+- **Neden:** Sürekli aynı kişiler anlaşıp uygulamanın dışına çıkabilir.
+- **Ayarlar:** `APP_PAIRING_DAYS`, `APP_PAIRING_OFTEN_AFTER`, `APP_PAIRING_STOP_AFTER`
+- **Dosyalar:** `transport/pairing/PairingService`
+- **Dikkat:** Gidiş ve dönüş iki yolculuk sayılır; her gün birlikte giden ikili sınıra üç günde ulaşır.
+
 ## stop-hazards — "Burada araç durulmaz" bildirimi
 - **Ne yapar:**
   - Onaylı sürücü bulunduğu konumu bildirir.

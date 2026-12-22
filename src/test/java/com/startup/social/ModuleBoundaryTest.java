@@ -52,6 +52,7 @@ class ModuleBoundaryTest {
                 .layer("stop").definedBy(TRANSPORT + "stop")
                 .layer("objection").definedBy(TRANSPORT + "objection")
                 .layer("waiting").definedBy(TRANSPORT + "waiting")
+                .layer("pairing").definedBy(TRANSPORT + "pairing")
                 .whereLayer("request").mayNotBeAccessedByAnyLayer()
                 .whereLayer("match").mayOnlyBeAccessedByLayers("request")
                 .whereLayer("trip").mayOnlyBeAccessedByLayers("match", "request")
@@ -59,6 +60,7 @@ class ModuleBoundaryTest {
                 .whereLayer("stop").mayOnlyBeAccessedByLayers("offer", "match", "request")
                 .whereLayer("objection").mayOnlyBeAccessedByLayers("match")
                 .whereLayer("waiting").mayOnlyBeAccessedByLayers("offer", "trip", "match", "request")
+                .whereLayer("pairing").mayOnlyBeAccessedByLayers("waiting", "offer", "match", "request")
                 .check(APP);
     }
 
@@ -69,7 +71,7 @@ class ModuleBoundaryTest {
                         "com.startup.social.event", "com.startup.social.payment", "com.startup.social.subscription",
                         "com.startup.social.notice", "com.startup.social.audit", "com.startup.social.driver",
                         "com.startup.social.account", "com.startup.social.profile", "com.startup.social.privacy",
-                        TRANSPORT + "waiting")
+                        TRANSPORT + "waiting", TRANSPORT + "pairing")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
                 .check(APP);

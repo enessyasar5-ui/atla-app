@@ -55,6 +55,11 @@ public interface RideRequestRepository extends JpaRepository<RideRequest, Long> 
     List<RideRequest> findAllByPassengerIdOrderByCreatedAtDesc(Long passengerId);
 
     /** Talebi yüklemeden rotasını bulur (önce rota kilitlenir, sonra talep okunur). */
+    /** Her tamamlanan yolculuk için sürücünün kimliği (aynı sürücü birden çok kez döner). */
+    @Query("select r.routeOffer.driver.id from RideRequest r where r.passenger.id = :passengerId "
+            + "and r.status = com.startup.social.entity.RideRequestStatus.COMPLETED and r.createdAt > :since")
+    List<Long> driversOfCompletedRides(@Param("passengerId") Long passengerId, @Param("since") java.time.LocalDateTime since);
+
     @Query("select r.routeOffer.id from RideRequest r where r.id = :id")
     Optional<Long> findRouteOfferIdById(@Param("id") Long id);
 

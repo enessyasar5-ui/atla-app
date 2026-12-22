@@ -269,4 +269,13 @@ export const TRANSPORT_VIEWS_EN: Record<string, string> = {
   'Bildirildi, teşekkürler ✓': 'Reported, thanks ✓',
   'Burada araç durulmaz': "Cars can't stop here",
   'Konum alınamadı': 'Could not get your location',
+  '{name} ile bir daha eşleşmeyeceksin. Profilinden geri alabilirsin.': "You won't be matched with {name} again. You can undo it in your profile.",
+  'Bir daha eşleşmeyelim': "Don't match us again",
+  'Birbirinizi artık önerilerde görmezsiniz. Ona haber vermeyiz. Onaylı bir yolculuğunuz varsa ayrıca iptal etmelisin.': "You won't see each other in suggestions any more. We don't tell them. If you have an approved ride, cancel it separately.",
+  'Olmadı. Tekrar dene.': "That didn't work. Try again.",
+  'Engelle': 'Block',
+  'Engellediğin kişiler': 'People you blocked',
+  'Engeli kaldır': 'Unblock',
+  'Bu sürücüyle sık gidiyorsun. Farklı sürücülerle de tanış.': 'You often ride with this driver. Meet other drivers too.',
+  'Bu sürücüyle son günlerde çok yolculuk yaptın; şimdi başka bir sürücü dene': 'You rode with this driver a lot lately. Try another driver now.',
 };

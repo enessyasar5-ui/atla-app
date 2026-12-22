@@ -1,5 +1,6 @@
 package com.startup.social.transport.offer;
 
+import com.startup.social.transport.pairing.Pairing;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.dto.RouteCandidateRequestDTO;
 import com.startup.social.dto.RouteCandidateResponseDTO;
@@ -55,11 +56,12 @@ class RouteOfferService implements RouteOffers {
     private final Stops stops;
     private final People people;
     private final WaitingPassengers waiting;
+    private final Pairing pairing;
     private final FeatureFlags features;
 
     RouteOfferService(RouteOfferRepository routes, Events events, RoutePath path, RouteCandidates options,
                       RouteGeometryService geometry, RouteBookings bookings, RouteTrips trips, Stops stops,
-                      People people, WaitingPassengers waiting, FeatureFlags features) {
+                      People people, WaitingPassengers waiting, Pairing pairing, FeatureFlags features) {
         this.routes = routes;
         this.events = events;
         this.path = path;
@@ -70,6 +72,7 @@ class RouteOfferService implements RouteOffers {
         this.stops = stops;
         this.people = people;
         this.waiting = waiting;
+        this.pairing = pairing;
         this.features = features;
     }
 
@@ -81,9 +84,11 @@ class RouteOfferService implements RouteOffers {
         Optional<CompanyMembership> membership =
                 people.membership(user);
 
+        Set<Long> blocked = pairing.blockedWith(user.getId());
         List<RouteOffer> scopedRoutes = routes.findAllByOrderByDepartureTimeAsc().stream()
                 .filter(route -> route.getContext() == context)
                 .filter(route -> visibleTo(route, context, membership))
+                .filter(route -> !blocked.contains(route.getDriver().getId()))
                 .collect(Collectors.toList());
         scopedRoutes = onlyApprovedDrivers(scopedRoutes);
 
@@ -131,11 +136,13 @@ class RouteOfferService implements RouteOffers {
         }
         Optional<CompanyMembership> membership = people.membership(user);
         LocalDateTime from = LocalDateTime.now().minusHours(3);
+        Set<Long> blocked = pairing.blockedWith(user.getId());
         List<RouteOffer> offers = onlyApprovedDrivers(routes.findAllByOrderByDepartureTimeAsc().stream()
                 .filter(route -> route.getEvent() != null && route.getEvent().getId().equals(eventId))
                 .filter(route -> !route.getDriver().getId().equals(user.getId()))
                 .filter(route -> route.getDepartureTime() == null || route.getDepartureTime().isAfter(from))
                 .filter(route -> visibleTo(route, route.getContext(), membership))
+                .filter(route -> !blocked.contains(route.getDriver().getId()))
                 .collect(Collectors.toList()));
         return offers.stream().map(route -> {
             boolean active = trips.active(route.getId()).isPresent();

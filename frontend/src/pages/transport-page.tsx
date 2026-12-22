@@ -3102,6 +3102,9 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
                             {match.requestable ? qualityLabel(match.matchQuality) : rejectionLabel(match.rejectionReason)}
                           </span>
                         </div>
+                        {match.meetOthers && (
+                          <p className="mt-1 text-[11px] text-[var(--altmetin)]">{t('Bu sürücüyle sık gidiyorsun. Farklı sürücülerle de tanış.')}</p>
+                        )}
                         <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[11px]">
                           <div className="rounded-[10px] bg-[var(--kart)] py-1.5"><p className="text-[var(--altmetin)]">{t('Biniş')}</p><p className="font-semibold text-[var(--baslik)]">{metersLabel(match.pickupWalkMeters)}</p></div>
                           <div className="rounded-[10px] bg-[var(--kart)] py-1.5"><p className="text-[var(--altmetin)]">{t('Varış ~')}</p><p className="font-semibold text-[var(--baslik)]">{minutesLabel(match.routeDurationSeconds)}</p></div>

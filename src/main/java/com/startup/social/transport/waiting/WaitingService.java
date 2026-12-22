@@ -1,5 +1,6 @@
 package com.startup.social.transport.waiting;
 
+import com.startup.social.transport.pairing.Pairing;
 import com.startup.social.dto.PassengerIntentNotificationDTO;
 import com.startup.social.dto.PassengerIntentRequestDTO;
 import com.startup.social.dto.PassengerIntentResponseDTO;
@@ -46,14 +47,16 @@ class WaitingService implements WaitingPassengers {
     private final PassengerIntentRepository intents;
     private final TripSessionRepository trips;
     private final People people;
+    private final Pairing pairing;
     private final SimpMessagingTemplate messages;
     private final ObjectMapper json;
 
-    WaitingService(PassengerIntentRepository intents, TripSessionRepository trips, People people,
+    WaitingService(PassengerIntentRepository intents, TripSessionRepository trips, People people, Pairing pairing,
                    SimpMessagingTemplate messages, ObjectMapper json) {
         this.intents = intents;
         this.trips = trips;
         this.people = people;
+        this.pairing = pairing;
         this.messages = messages;
         this.json = json;
     }
@@ -181,6 +184,9 @@ class WaitingService implements WaitingPassengers {
     /** Aynı mod ve (şirket yolculuğunda) aynı şirket; kişi kendi rotasının yolcusu olamaz. */
     private boolean reachable(User passenger, ContextType context, RouteOffer route) {
         if (route.getContext() != context || route.getDriver().getId().equals(passenger.getId())) {
+            return false;
+        }
+        if (!pairing.between(passenger.getId(), route.getDriver().getId()).allowed()) {
             return false;
         }
         if (context != ContextType.COMPANY) {

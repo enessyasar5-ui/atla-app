@@ -377,6 +377,7 @@ export interface RouteMatchResponse {
   requestedSeats: number;
   requestable: boolean;
   rejectionReason?: string | null;
+  meetOthers?: boolean;
   matchQuality: 'EXCELLENT' | 'GOOD' | 'FAIR' | 'FAR' | 'WRONG_DIRECTION' | 'UNAVAILABLE' | string;
   requestedPickupLatitude: number;
   requestedPickupLongitude: number;

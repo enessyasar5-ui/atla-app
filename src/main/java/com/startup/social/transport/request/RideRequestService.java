@@ -1,5 +1,6 @@
 package com.startup.social.transport.request;
 
+import com.startup.social.transport.pairing.Pairing;
 import com.startup.social.account.Accounts;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.dto.RideRequestCreateRequestDTO;
@@ -68,11 +69,12 @@ class RideRequestService implements RideRequests {
     private final FeatureFlags features;
     private final WaitingPassengers waiting;
     private final Accounts accounts;
+    private final Pairing pairing;
 
     RideRequestService(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                        RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
                        DriverPoints points, ReferralService referrals, PushService pushes, FeatureFlags features,
-                       WaitingPassengers waiting, Accounts accounts) {
+                       WaitingPassengers waiting, Accounts accounts, Pairing pairing) {
         this.rideRequests = rideRequests;
         this.subscriptions = subscriptions;
         this.routes = routes;
@@ -87,6 +89,7 @@ class RideRequestService implements RideRequests {
         this.features = features;
         this.waiting = waiting;
         this.accounts = accounts;
+        this.pairing = pairing;
     }
 
     @Transactional
@@ -104,6 +107,8 @@ class RideRequestService implements RideRequests {
         if (people.approvedDriverIds(Set.of(routeOffer.getDriver().getId())).isEmpty()) {
             throw new ConflictException("This driver is not currently accepting passengers");
         }
+
+        checkPair(user.getId(), routeOffer.getDriver().getId());
 
         TripSession activeTrip = trips.active(routeOffer.getId())
                 .orElseThrow(() -> new ConflictException("TRIP_NOT_STARTED", "Ride requests can only be created for active trips"));
@@ -222,6 +227,9 @@ class RideRequestService implements RideRequests {
                     throw new ForbiddenException("Only the route driver can approve ride requests");
                 }
                 ensureCurrentStatus(rideRequest, RideRequestStatus.PENDING, "Only pending ride requests can be approved");
+                if (pairing.between(rideRequest.getPassenger().getId(), user.getId()) == Pairing.Fit.BLOCKED) {
+                    throw new ConflictException("NOT_AVAILABLE", "Bu yolcu artık uygun değil");
+                }
             }
             case COMPLETED -> {
                 if (!isDriver) {
@@ -409,6 +417,15 @@ class RideRequestService implements RideRequests {
         request.setDestinationName("Yakında yolcu inişi");
         RideRequestResponseDTO created = create(plan.passenger(), request);
         return changeStatus(driver, created.getId(), RideRequestStatus.APPROVED);
+    }
+
+    private void checkPair(Long passengerId, Long driverId) {
+        switch (pairing.between(passengerId, driverId)) {
+            // Askıya alınmış sürücüyle aynı yanıt: engellenen kişi engellendiğini anlamasın.
+            case BLOCKED -> throw new ConflictException("This driver is not currently accepting passengers");
+            case TOO_OFTEN -> throw new ConflictException("MEET_OTHERS", "Bu sürücüyle son günlerde çok yolculuk yaptın; şimdi başka bir sürücü dene");
+            default -> { }
+        }
     }
 
     /** Önce rota kilitlenir, talep ondan sonra okunur: aynı anda gelen ikinci istek güncel durumu görür. */
