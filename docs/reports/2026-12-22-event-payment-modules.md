@@ -17,10 +17,10 @@
 
 | Check | Before | After |
 |---|---|---|
-| Integration tests | 82 passed | RESULT_IT |
+| Integration tests | 82 passed | 92 passed |
 | Unit tests | 85 passed | 87 passed |
 
-[Old code](https://github.com/enessyasar5-ui/atla-app/actions/runs/51147043963): 9 of the 10 new tests pass, and the tenth finds the missing plan. [New code](RESULT_RUN): all pass.
+[Old code](https://github.com/enessyasar5-ui/atla-app/actions/runs/51147043963): 9 of the 10 new tests pass, and the tenth finds the missing plan. [New code](https://github.com/enessyasar5-ui/atla-app/actions/runs/51148276656): all pass.
 
 **What is still open.**
 
