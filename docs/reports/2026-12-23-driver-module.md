@@ -20,10 +20,10 @@
 
 | Check | Before | After |
 |---|---|---|
-| Integration tests | 103 passed | RESULT_IT |
+| Integration tests | 103 passed | 111 passed |
 | Unit tests | 87 passed | 92 passed |
 
-[CI run with the new code](RESULT_RUN).
+[CI run with the new code](https://github.com/enessyasar5-ui/atla-app/actions/runs/51171710931).
 
 **What is still open.**
 
