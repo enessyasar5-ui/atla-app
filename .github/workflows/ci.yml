@@ -170,6 +170,7 @@ jobs:
           --health-interval=5s --health-timeout=5s --health-retries=30
     env:
       CI: 'true'
+      E2E_CHANNEL: chrome
       APP_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/social_db_e2e?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
       APP_TEST_DB_USERNAME: root
       APP_TEST_DB_PASSWORD: ci-test-only
@@ -192,7 +193,7 @@ jobs:
       - name: Ön yüz bağımlılıkları
         run: npm ci
         working-directory: frontend
-      - name: Chromium önbelleği
+      - name: Video aracı önbelleği
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
@@ -200,16 +201,14 @@ jobs:
       - name: Playwright
         working-directory: e2e
         run: npm ci
-      # İndirme bazen yanıtsız kalıyor: 3 dakikada kes, 3 kez dene
-      - name: Chromium
+      # Tarayıcı olarak makinede hazır gelen Chrome kullanılır (E2E_CHANNEL): sistem paketi kurulumu sık sık takılıyordu.
+      # Yalnızca hata videosu için küçük bir araç iner.
+      - name: Chrome ve video aracı
         working-directory: e2e
-        timeout-minutes: 10
+        timeout-minutes: 5
         run: |
-          for i in 1 2 3; do
-            if timeout -k 10 180 npx playwright install --with-deps chromium; then exit 0; fi
-            echo "deneme $i olmadı"
-            sleep 5
-          done
+          google-chrome --version
+          for i in 1 2 3; do timeout -k 5 60 npx playwright install ffmpeg && exit 0; sleep 5; done
           exit 1
       - name: Uçtan uca testler
         working-directory: e2e
