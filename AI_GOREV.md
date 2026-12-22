@@ -20,7 +20,7 @@ Amaç: her seferinde sıfırdan anlatmamak + saatlerce yanlış yola sapmamak.
 - **Backend (8080):** `Set-Location C:\Users\KOC\IdeaProjects\SOCIAL; $env:APP_DB_PASSWORD='<MySQL root parolası>'; .\scripts\run-backend.ps1`
   - Hazır işareti: logta `Started SocialApplication`. **Java kodu değişince mutlaka yeniden başlat.**
   - MySQL 3306 açık olmalı. Parola `.env` içinde `APP_DB_PASSWORD` (ASLA commit etme).
-- Demo login (şifre hepsi `123456`): sürücü `driver@arkashollandbv.com`, yolcu `demo@arkashollandbv.com`.
+- Demo login (şifre hepsi `123456`): sürücü `driver@ornek-sirket.example`, yolcu `demo@ornek-sirket.example`.
 
 ## 3. ✅ Doğrulama — ZORUNLU
 Değişiklikten sonra **mutlaka** çalıştır:

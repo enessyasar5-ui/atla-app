@@ -146,7 +146,7 @@ class AccessControlIT extends ApiIT {
         Response publicView = get("/api/public/trip-share/" + token, null);
         assertEquals(200, publicView.status(), publicView.raw());
         String raw = publicView.raw().toLowerCase();
-        assertFalse(raw.contains("email") || raw.contains("phone") || raw.contains("@arkashollandbv.com"),
+        assertFalse(raw.contains("email") || raw.contains("phone") || raw.contains("@ornek-sirket.example"),
                 "izleme sayfası e-posta/telefon göstermemeli: " + publicView.raw());
         assertFalse(publicView.body().path("driverFirstName").asString("").contains(" "), "yalnızca ilk ad gösterilmeli");
     }

@@ -9,7 +9,7 @@ Backend-first Spring Boot project for a social, events, and shared transport pro
 - Runtime: Java 21
 - Build: Maven
 - Auth: JWT bearer token
-- Seed data: enabled on startup through `SocialApplication`
+- Demo data: off by default, see "Demo accounts"
 
 ## Project layout
 
@@ -81,10 +81,10 @@ The frontend will call `http://<your-computer-ip>:8080` automatically unless `VI
 
 ## Demo accounts
 
-Seeded on startup:
+Created only when `APP_SEED_DEMO_DATA_ENABLED=true` (local and test use). The company is made up:
 
-- `demo@arkashollandbv.com` / `123456`
-- `driver@arkashollandbv.com` / `123456`
+- `demo@ornek-sirket.example` / `123456`
+- `driver@ornek-sirket.example` / `123456`
 
 ## Priority next steps
 

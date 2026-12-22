@@ -97,7 +97,7 @@ public class AuthController {
             privacyService.recordConsent(savedUser, Boolean.TRUE.equals(request.getAcceptLocation()));
         }
 
-        companyRepository.findByCode("ARKASHOLLANDBV").ifPresent(company -> {
+        companyRepository.findByCode("ORNEKSIRKET").ifPresent(company -> {
             if (companyMembershipRepository.findFirstByUserIdAndActiveTrue(savedUser.getId()).isEmpty()) {
                 CompanyMembership membership = new CompanyMembership();
                 membership.setUser(savedUser);

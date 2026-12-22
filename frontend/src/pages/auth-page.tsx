@@ -24,8 +24,9 @@ export function AuthPage() {
     acceptLocation: true,
     fullName: '',
     phone: '',
-    email: 'demo@arkashollandbv.com',
-    password: '123456',
+    // Demo hesap yalnızca geliştirme sunucusunda dolu gelir; yayın derlemesinde alanlar boş.
+    email: import.meta.env.DEV ? 'demo@ornek-sirket.example' : '',
+    password: import.meta.env.DEV ? '123456' : '',
   });
   const [message, setMessage] = useState<string | null>(null);
 

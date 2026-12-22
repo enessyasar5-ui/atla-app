@@ -144,7 +144,7 @@ class TransportServiceRideRequestInboxTest {
         User passenger = buildUser(34L, "Demo Yolcu");
 
         VirtualStop routeOrigin = buildStop(11L, "Maslak Pickup", 41.1118, 29.0218);
-        VirtualStop requestOrigin = buildStop(12L, "Arkas Holland BV Genel Merkez", 41.1106, 29.0192);
+        VirtualStop requestOrigin = buildStop(12L, "Ornek Sirket Genel Merkez", 41.1106, 29.0192);
         VirtualStop requestDestination = buildStop(13L, "Townhall Salonu", 41.1098, 29.0189);
         VirtualStop routeDestination = buildStop(14L, "Townhall Salonu", 41.1098, 29.0189);
 

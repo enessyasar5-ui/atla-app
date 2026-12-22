@@ -28,11 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @TestPropertySource(locations = "classpath:it.properties")
 public abstract class ApiIT {
 
-    protected static final String DEMO = "demo@arkashollandbv.com";
-    protected static final String DRIVER = "driver@arkashollandbv.com";
-    protected static final String DRIVER_800 = "driver800@arkashollandbv.com";
-    protected static final String PASSENGER_BAYRAKLI = "yolcu.bayrakli@arkashollandbv.com";
-    protected static final String PASSENGER_BORNOVA = "yolcu.bornova@arkashollandbv.com";
+    protected static final String DEMO = "demo@ornek-sirket.example";
+    protected static final String DRIVER = "driver@ornek-sirket.example";
+    protected static final String DRIVER_800 = "driver800@ornek-sirket.example";
+    protected static final String PASSENGER_BAYRAKLI = "yolcu.bayrakli@ornek-sirket.example";
+    protected static final String PASSENGER_BORNOVA = "yolcu.bornova@ornek-sirket.example";
     protected static final String PASSWORD = "123456";
 
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();

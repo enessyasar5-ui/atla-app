@@ -3,8 +3,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const APP_URL = 'http://localhost:5173';
-const DRIVER_EMAIL = 'driver@arkashollandbv.com';
-const PASSENGER_EMAIL = 'demo@arkashollandbv.com';
+const DRIVER_EMAIL = 'driver@ornek-sirket.example';
+const PASSENGER_EMAIL = 'demo@ornek-sirket.example';
 const PASSWORD = '123456';
 const ROUTE_LABEL = 'Naldoken Merkez -> Ege Universitesi Hastane';
 const OUTPUT_DIR = path.resolve(process.cwd(), 'artifacts', 'videos');

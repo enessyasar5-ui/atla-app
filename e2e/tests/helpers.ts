@@ -2,9 +2,9 @@ import { expect, type Page } from '@playwright/test';
 
 /** Demo verisindeki hesaplar (yalnızca test veritabanında; parola 123456). */
 export const USERS = {
-  demo: 'demo@arkashollandbv.com',
-  driver800: 'driver800@arkashollandbv.com',
-  passengerBayrakli: 'yolcu.bayrakli@arkashollandbv.com',
+  demo: 'demo@ornek-sirket.example',
+  driver800: 'driver800@ornek-sirket.example',
+  passengerBayrakli: 'yolcu.bayrakli@ornek-sirket.example',
 } as const;
 
 export async function login(page: Page, email: string, password = '123456') {
