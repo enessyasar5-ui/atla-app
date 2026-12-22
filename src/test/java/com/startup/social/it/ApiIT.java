@@ -2,8 +2,13 @@ package com.startup.social.it;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 import java.net.URI;
@@ -26,7 +31,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(locations = "classpath:it.properties")
+@Import(ApiIT.FreshDatabase.class)
 public abstract class ApiIT {
+
+    /** Test veritabanını boşaltır ve gerçek migration dosyalarıyla kurar; adı _it ile bitmeyen veritabanına dokunmaz. */
+    @TestConfiguration
+    static class FreshDatabase {
+        @Bean
+        FlywayMigrationStrategy cleanThenMigrate(@Value("${spring.datasource.url}") String url) {
+            return flyway -> {
+                if (!url.replaceAll("\\?.*", "").endsWith("_it")) {
+                    throw new IllegalStateException("Testler yalnızca *_it veritabanını silebilir");
+                }
+                flyway.clean();
+                flyway.migrate();
+            };
+        }
+    }
 
     protected static final String DEMO = "demo@ornek-sirket.example";
     protected static final String DRIVER = "driver@ornek-sirket.example";

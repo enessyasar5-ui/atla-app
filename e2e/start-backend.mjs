@@ -6,6 +6,7 @@
 // - MySQL parolası: APP_TEST_DB_PASSWORD, yoksa APP_DB_PASSWORD, yoksa kökteki .env'den APP_DB_PASSWORD
 //   (değer ekrana yazılmaz).
 import { spawn } from 'node:child_process';
+import mysql from 'mysql2/promise';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +38,7 @@ const env = {
     ?? 'jdbc:mysql://localhost:3306/social_db_e2e?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true',
   APP_DB_USERNAME: process.env.APP_TEST_DB_USERNAME ?? 'root',
   APP_DB_PASSWORD: process.env.APP_TEST_DB_PASSWORD ?? process.env.APP_DB_PASSWORD ?? dbPasswordFromDotEnv(),
-  APP_JPA_DDL_AUTO: 'create-drop',
+  APP_JPA_DDL_AUTO: 'validate',
   APP_SEED_DEMO_DATA_ENABLED: 'true',
   APP_SEED_TRANSPORT_DEMO_ENABLED: 'true',
   APP_JWT_SECRET: 'e2e-tests-only-secret-0123456789-abcdefghijklmnopqrstuvwxyz-0123',
@@ -51,6 +52,22 @@ const env = {
   APP_CORS_ALLOWED_ORIGINS: 'http://localhost:*',
   APP_PUBLIC_BASE_URL: `http://localhost:${process.env.E2E_FRONTEND_PORT ?? '5174'}`,
 };
+
+// Her çalışmada sıfırdan: test veritabanını sil, tabloları uygulamanın kendi migration'ları kursun.
+const dbUrl = new URL(env.APP_DB_URL.replace(/^jdbc:/, ''));
+const database = dbUrl.pathname.slice(1);
+if (!/^\w+_e2e$/.test(database)) {
+  console.error(`Yalnızca *_e2e veritabanı silinebilir, bu değil: ${database}`);
+  process.exit(1);
+}
+const connection = await mysql.createConnection({
+  host: dbUrl.hostname,
+  port: Number(dbUrl.port || 3306),
+  user: env.APP_DB_USERNAME,
+  password: env.APP_DB_PASSWORD,
+});
+await connection.query(`DROP DATABASE IF EXISTS \`${database}\``);
+await connection.end();
 
 const child = spawn('java', ['-Xmx512m', '-jar', join(target, jar)], { cwd: here, env, stdio: 'inherit' });
 const stop = () => child.kill();
