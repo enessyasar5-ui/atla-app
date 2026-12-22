@@ -38,7 +38,7 @@ These are the rules I chose:
 2. A bus stop is the best place, then a main street, then a side street.
 3. If in doubt, say no. A wrong "no" means a longer walk. A wrong "yes" is dangerous.
 
-If the step has no road name ("turn right"), or an old route has no step data, only bus stops are allowed.
+If the step has no road name ("turn right"), the app chooses only bus stops there. Passengers can choose such a place themselves, after a warning. If an old route has no step data, only bus stops are allowed.
 
 The tests use 25 saved İzmir routes, so they run without calling Google.
 
@@ -57,8 +57,8 @@ From the CI runs of 22 December 2026:
 | Check | Result |
 |---|---|
 | Unit tests | 85 passed |
-| Integration and security tests, with a real MySQL | 64 passed |
-| Browser tests (Playwright) | 9 passed |
+| Integration and security tests, with a real MySQL | 79 passed |
+| Browser tests (Playwright) | 12 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
 | Security scans (secrets, packages, code) | passed |
@@ -69,10 +69,10 @@ The integration tests act like an attacker. For example, they send a token signe
 
 ## What is still weak
 
-- Only the transport code has modules. Payments, events and companies still use the older layers.
+- Only the transport and company code has modules. Payments and events still use the older layers.
 - Seven older classes still read the ride and trip tables directly.
 - Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.
-- Nobody can join a company from the app yet. New users start without one.
+- There's no admin page. Company codes and messages about stops work only with the API.
 - The login limit and the Google limit are kept in memory, so they only work with one server.
 
 ## Who did what

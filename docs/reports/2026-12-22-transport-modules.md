@@ -22,7 +22,7 @@ I tried it with the class that decides if a car can stop on a road. I deleted it
 | Stricter, on purpose | 57 |
 | Less strict | 0 |
 
-The 57 are roads without a known type, for example only "turn right". They are 21 of 457 km. The old code said "a car can stop here", but my rule is: if in doubt, don't stop. Now only bus stops are allowed there. One of them was the exit of a fast road.
+The 57 are roads without a known type, for example only "turn right". They are 21 of 457 km. The old code said "a car can stop here", but my rule is: if in doubt, don't stop. Now the app chooses only bus stops there. (Later the same day: a passenger can choose such a place, see [this report](2026-12-22-invites-and-own-stop.md).) One of them was the exit of a fast road.
 
 ## Proof
 
