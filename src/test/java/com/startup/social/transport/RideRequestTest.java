@@ -1,5 +1,6 @@
-package com.startup.social.service;
+package com.startup.social.transport;
 
+import com.startup.social.service.DriverPointService;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.road.RouteGeometryResult;
 import com.startup.social.transport.road.RoadSnapService;
@@ -42,7 +43,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class TransportServiceRideRequestInboxTest {
+class RideRequestTest {
 
     @Mock
     private VirtualStopRepository virtualStopRepository;
@@ -84,7 +85,7 @@ class TransportServiceRideRequestInboxTest {
     private ObjectMapper objectMapper;
 
     @InjectMocks
-    private TransportService transportService;
+    private TransportModules transport;
 
     @Test
     void listRelevantRideRequests_returnsDriverInboxForApprovedDrivers() {
@@ -114,7 +115,7 @@ class TransportServiceRideRequestInboxTest {
         when(rideRequestRepository.findAllByRouteOffer_Driver_IdOrderByCreatedAtDesc(driver.getId()))
                 .thenReturn(List.of(rideRequest));
 
-        List<RideRequestResponseDTO> response = transportService.listRelevantRideRequests(driver);
+        List<RideRequestResponseDTO> response = transport.requests.list(driver);
 
         assertEquals(1, response.size());
         RideRequestResponseDTO dto = response.getFirst();
@@ -168,7 +169,7 @@ class TransportServiceRideRequestInboxTest {
         when(rideRequestRepository.findAllByPassengerIdOrderByCreatedAtDesc(passenger.getId()))
                 .thenReturn(List.of(rideRequest));
 
-        List<RideRequestResponseDTO> response = transportService.listRelevantRideRequests(passenger);
+        List<RideRequestResponseDTO> response = transport.requests.list(passenger);
 
         assertEquals(1, response.size());
         RideRequestResponseDTO dto = response.getFirst();
@@ -216,7 +217,7 @@ class TransportServiceRideRequestInboxTest {
         when(routeGeometryService.computeRoute(any(VirtualStop.class), any(VirtualStop.class), any()))
                 .thenReturn(new RouteGeometryResult("encoded-route", List.of(), 1_000, 120, "TEST"));
 
-        RideRequestResponseDTO response = transportService.updateRideRequestStatus(
+        RideRequestResponseDTO response = transport.requests.changeStatus(
                 driver,
                 rideRequest.getId(),
                 RideRequestStatus.APPROVED

@@ -1,0 +1,72 @@
+package com.startup.social.transport;
+
+import com.startup.social.config.FeatureFlags;
+import com.startup.social.feature.hazard.StopHazardService;
+import com.startup.social.feature.push.PushService;
+import com.startup.social.feature.referral.ReferralService;
+import com.startup.social.repository.CompanyMembershipRepository;
+import com.startup.social.repository.DriverProfileRepository;
+import com.startup.social.repository.EventRepository;
+import com.startup.social.repository.RideRequestRepository;
+import com.startup.social.repository.RouteOfferRepository;
+import com.startup.social.repository.StopSuggestionRepository;
+import com.startup.social.repository.SubscriptionRepository;
+import com.startup.social.repository.TripSessionRepository;
+import com.startup.social.repository.VirtualStopRepository;
+import com.startup.social.service.DriverPointService;
+import com.startup.social.service.PassengerIntentService;
+import com.startup.social.transport.match.MatchWiring;
+import com.startup.social.transport.match.Matches;
+import com.startup.social.transport.offer.OfferWiring;
+import com.startup.social.transport.offer.RouteBookings;
+import com.startup.social.transport.offer.RouteOffers;
+import com.startup.social.transport.offer.RouteTrips;
+import com.startup.social.transport.request.RequestWiring;
+import com.startup.social.transport.request.RideRequests;
+import com.startup.social.transport.road.BusStopIndex;
+import com.startup.social.transport.road.RoadSnapService;
+import com.startup.social.transport.road.RouteGeometryService;
+import com.startup.social.transport.road.WalkingDistanceService;
+import com.startup.social.transport.shared.People;
+import com.startup.social.transport.stop.StopWiring;
+import com.startup.social.transport.stop.Stops;
+import com.startup.social.transport.trip.TripWiring;
+import com.startup.social.transport.trip.Trips;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+
+/**
+ * Beş ulaşım modülünü gerçek hâlleriyle birbirine bağlar; yalnızca veritabanı ve dış servisler sahtedir.
+ * Bölünmeden önceki TransportService birim testleri bununla, içerikleri değişmeden çalışır.
+ */
+class TransportModules {
+
+    final Stops stops;
+    final RouteOffers offers;
+    final Trips trips;
+    final Matches matches;
+    final RideRequests requests;
+
+    TransportModules(VirtualStopRepository virtualStops, StopSuggestionRepository suggestions, RouteOfferRepository routes,
+                     RideRequestRepository rideRequests, DriverProfileRepository driverProfiles, CompanyMembershipRepository memberships,
+                     EventRepository events, SubscriptionRepository subscriptions, TripSessionRepository tripSessions,
+                     DriverPointService points, RouteGeometryService geometry, RoadSnapService roads, ObjectMapper json,
+                     PassengerIntentService intents) {
+        FeatureFlags features = mock(FeatureFlags.class);
+        lenient().when(features.isEnabled(anyString())).thenReturn(true);
+        People people = new People(memberships, driverProfiles);
+        RouteBookings bookings = RequestWiring.bookings(rideRequests, points);
+        RouteTrips routeTrips = TripWiring.routeTrips(tripSessions);
+        stops = StopWiring.stops(virtualStops, suggestions, people);
+        offers = OfferWiring.offers(routes, events, geometry, bookings, routeTrips, stops, people, intents, features, json);
+        trips = TripWiring.trips(tripSessions, routeTrips, offers, bookings, people, intents);
+        matches = MatchWiring.matches(offers, bookings, trips, stops, people, roads, mock(BusStopIndex.class),
+                mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class));
+        requests = RequestWiring.requests(rideRequests, subscriptions, offers, bookings, trips, matches, stops, people,
+                points, mock(ReferralService.class), mock(PushService.class), features);
+    }
+}

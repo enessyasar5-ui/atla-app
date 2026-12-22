@@ -1,5 +1,7 @@
-package com.startup.social.service;
+package com.startup.social.transport;
 
+import com.startup.social.service.PassengerIntentService;
+import com.startup.social.service.DriverPointService;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.road.RouteGeometryResult;
 import com.startup.social.transport.road.RoadSnapService;
@@ -46,7 +48,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class TransportServiceTripSessionTest {
+class TripTest {
 
     @Mock
     private VirtualStopRepository virtualStopRepository;
@@ -91,7 +93,7 @@ class TransportServiceTripSessionTest {
     private PassengerIntentService passengerIntentService;
 
     @InjectMocks
-    private TransportService transportService;
+    private TransportModules transport;
 
     @Test
     void startTrip_createsStartedSessionForDriverRoute() {
@@ -119,7 +121,7 @@ class TransportServiceTripSessionTest {
         when(routeGeometryService.computeRoute(any(VirtualStop.class), any(VirtualStop.class), any()))
                 .thenReturn(new RouteGeometryResult("encoded-route", List.of(), 1_000, 120, "TEST"));
 
-        TripSessionResponseDTO response = transportService.startTrip(driver, routeOffer.getId());
+        TripSessionResponseDTO response = transport.trips.start(driver, routeOffer.getId());
 
         assertEquals(501L, response.getId());
         assertEquals(routeOffer.getId(), response.getRouteOfferId());
@@ -153,7 +155,7 @@ class TransportServiceTripSessionTest {
         when(routeGeometryService.computeRoute(any(VirtualStop.class), any(VirtualStop.class), any()))
                 .thenReturn(new RouteGeometryResult("encoded-route", List.of(), 1_000, 120, "TEST"));
 
-        List<RouteOfferResponseDTO> response = transportService.listRouteOffers(
+        List<RouteOfferResponseDTO> response = transport.offers.list(
                 ContextType.INDIVIDUAL,
                 viewer,
                 true
@@ -185,7 +187,7 @@ class TransportServiceTripSessionTest {
             return stop;
         });
 
-        VirtualStopResponseDTO response = transportService.createStopSuggestion(passenger, request);
+        VirtualStopResponseDTO response = transport.matches.suggestStop(passenger, request);
 
         ArgumentCaptor<VirtualStop> stopCaptor = ArgumentCaptor.forClass(VirtualStop.class);
         verify(virtualStopRepository).save(stopCaptor.capture());
@@ -214,7 +216,7 @@ class TransportServiceTripSessionTest {
         when(routeGeometryService.computeRoute(any(VirtualStop.class), any(VirtualStop.class), any()))
                 .thenReturn(new RouteGeometryResult("encoded-route", List.of(), 1_000, 120, "TEST"));
 
-        List<RouteOfferResponseDTO> response = transportService.listRouteOffers(
+        List<RouteOfferResponseDTO> response = transport.offers.list(
                 ContextType.INDIVIDUAL,
                 viewer,
                 false

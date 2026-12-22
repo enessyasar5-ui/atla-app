@@ -1,6 +1,7 @@
 package com.startup.social.controller;
 
-import com.startup.social.service.TransportService;
+import com.startup.social.transport.offer.EventRide;
+import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,16 +14,16 @@ import java.util.List;
 @RestController
 public class EventRideController {
 
-    private final TransportService transportService;
+    private final RouteOffers routeOffers;
     private final UserService userService;
 
-    public EventRideController(TransportService transportService, UserService userService) {
-        this.transportService = transportService;
+    public EventRideController(RouteOffers routeOffers, UserService userService) {
+        this.routeOffers = routeOffers;
         this.userService = userService;
     }
 
     @GetMapping("/api/events/{id}/rides")
-    public ResponseEntity<List<TransportService.EventRideView>> rides(@PathVariable Long id) {
-        return ResponseEntity.ok(transportService.listEventRides(userService.getCurrentUser(), id));
+    public ResponseEntity<List<EventRide>> rides(@PathVariable Long id) {
+        return ResponseEntity.ok(routeOffers.toEvent(userService.getCurrentUser(), id));
     }
 }

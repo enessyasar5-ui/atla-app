@@ -9,7 +9,7 @@ import com.startup.social.dto.RideRequestResponseDTO;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.entity.User;
 import com.startup.social.service.PassengerIntentService;
-import com.startup.social.service.TransportService;
+import com.startup.social.transport.request.RideRequests;
 import com.startup.social.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,13 +20,13 @@ public class PassengerIntentController {
 
     private final PassengerIntentService intentService;
     private final UserService userService;
-    private final TransportService transportService;
+    private final RideRequests rideRequests;
 
     public PassengerIntentController(PassengerIntentService intentService, UserService userService,
-                                     TransportService transportService) {
+                                     RideRequests rideRequests) {
         this.intentService = intentService;
         this.userService = userService;
-        this.transportService = transportService;
+        this.rideRequests = rideRequests;
     }
 
     /** Yolcu niyetini oluşturur. Aktif sürücülere WebSocket push tetiklenir. */
@@ -72,8 +72,8 @@ public class PassengerIntentController {
         dto.setDestinationName("Yakında yolcu inişi");
 
         // Yolcu adına PENDING oluştur, sürücü olarak APPROVED'a çek (mevcut mantık yeniden kullanılır).
-        RideRequestResponseDTO created = transportService.createRideRequest(plan.passenger(), dto);
-        RideRequestResponseDTO approved = transportService.updateRideRequestStatus(
+        RideRequestResponseDTO created = rideRequests.create(plan.passenger(), dto);
+        RideRequestResponseDTO approved = rideRequests.changeStatus(
                 driver, created.getId(), RideRequestStatus.APPROVED);
         intentService.markAccepted(id, plan.routeOfferId());
         return ResponseEntity.ok(approved);

@@ -1,5 +1,7 @@
-package com.startup.social.service;
+package com.startup.social.transport;
 
+import com.startup.social.service.PassengerIntentService;
+import com.startup.social.service.DriverPointService;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.road.RouteGeometryResult;
 import com.startup.social.transport.road.RoadSnapService;
@@ -60,7 +62,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class TransportServiceRouteCreationTest {
+class RouteOfferTest {
 
     @Mock
     private VirtualStopRepository virtualStopRepository;
@@ -105,7 +107,7 @@ class TransportServiceRouteCreationTest {
     private PassengerIntentService passengerIntentService;
 
     @InjectMocks
-    private TransportService transportService;
+    private TransportModules transport;
 
     @Test
     void createRouteOffer_persistsCleanRouteAndReturnsCoreFields() throws Exception {
@@ -148,7 +150,7 @@ class TransportServiceRouteCreationTest {
             return routeOffer;
         });
 
-        RouteOfferResponseDTO response = transportService.createRouteOffer(driver, request);
+        RouteOfferResponseDTO response = transport.offers.create(driver, request);
 
         ArgumentCaptor<RouteOffer> routeOfferCaptor = ArgumentCaptor.forClass(RouteOffer.class);
         org.mockito.Mockito.verify(routeOfferRepository).save(routeOfferCaptor.capture());
@@ -214,7 +216,7 @@ class TransportServiceRouteCreationTest {
         when(objectMapper.writeValueAsString(routeGeometry.routePath())).thenReturn("[{\"latitude\":38.4766,\"longitude\":27.1768}]");
         when(routeOfferRepository.save(any(RouteOffer.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        RouteOfferResponseDTO response = transportService.createRouteOffer(driver, request);
+        RouteOfferResponseDTO response = transport.offers.create(driver, request);
 
         ArgumentCaptor<RouteOffer> routeOfferCaptor = ArgumentCaptor.forClass(RouteOffer.class);
         org.mockito.Mockito.verify(routeOfferRepository).save(routeOfferCaptor.capture());
@@ -279,7 +281,7 @@ class TransportServiceRouteCreationTest {
             return routeOffer;
         });
 
-        RouteOfferResponseDTO response = transportService.createRouteOffer(driver, request);
+        RouteOfferResponseDTO response = transport.offers.create(driver, request);
 
         ArgumentCaptor<RouteOffer> routeOfferCaptor = ArgumentCaptor.forClass(RouteOffer.class);
         org.mockito.Mockito.verify(routeOfferRepository).save(routeOfferCaptor.capture());
@@ -341,7 +343,7 @@ class TransportServiceRouteCreationTest {
                 buildStop(105L, "Durak 5", 0.0100, 0.0140, 150)
         ));
 
-        List<RouteCandidateResponseDTO> candidates = transportService.listRouteCandidates(driver, request);
+        List<RouteCandidateResponseDTO> candidates = transport.offers.candidates(driver, request);
 
         // Google'ın ilk rotası (önerilen) durak kapsamı az olsa bile başta ve işaretli kalır
         assertEquals(2, candidates.size());
@@ -423,7 +425,7 @@ class TransportServiceRouteCreationTest {
             return routeOffer;
         });
 
-        RouteOfferResponseDTO response = transportService.createRouteOffer(driver, request);
+        RouteOfferResponseDTO response = transport.offers.create(driver, request);
 
         ArgumentCaptor<RouteOffer> routeOfferCaptor = ArgumentCaptor.forClass(RouteOffer.class);
         org.mockito.Mockito.verify(routeOfferRepository).save(routeOfferCaptor.capture());
@@ -485,7 +487,7 @@ class TransportServiceRouteCreationTest {
 
         ConflictException exception = assertThrows(
                 ConflictException.class,
-                () -> transportService.createRouteOffer(driver, request)
+                () -> transport.offers.create(driver, request)
         );
 
         assertEquals(409, exception.getStatus().value());
@@ -542,7 +544,7 @@ class TransportServiceRouteCreationTest {
             return rideRequest;
         });
 
-        RideRequestResponseDTO response = transportService.createRideRequest(passenger, request);
+        RideRequestResponseDTO response = transport.requests.create(passenger, request);
 
         ArgumentCaptor<RideRequest> rideRequestCaptor = ArgumentCaptor.forClass(RideRequest.class);
         org.mockito.Mockito.verify(rideRequestRepository).save(rideRequestCaptor.capture());
@@ -605,7 +607,7 @@ class TransportServiceRouteCreationTest {
         when(roadSnapService.snapToNearestRoad(0.001, 0.015))
                 .thenReturn(new RoadSnapResult(0.001, 0.015, "RAW_COORDINATE", false));
 
-        List<RouteMatchResponseDTO> response = transportService.listRouteMatches(passenger, request);
+        List<RouteMatchResponseDTO> response = transport.matches.find(passenger, request);
 
         assertEquals(1, response.size());
         RouteMatchResponseDTO match = response.getFirst();
@@ -686,7 +688,7 @@ class TransportServiceRouteCreationTest {
             return rideRequest;
         });
 
-        RideRequestResponseDTO response = transportService.createRideRequest(passenger, request);
+        RideRequestResponseDTO response = transport.requests.create(passenger, request);
 
         ArgumentCaptor<RideRequest> rideRequestCaptor = ArgumentCaptor.forClass(RideRequest.class);
         org.mockito.Mockito.verify(rideRequestRepository).save(rideRequestCaptor.capture());

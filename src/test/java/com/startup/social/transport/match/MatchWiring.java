@@ -1,0 +1,25 @@
+package com.startup.social.transport.match;
+
+import com.startup.social.feature.hazard.StopHazardService;
+import com.startup.social.transport.offer.RouteBookings;
+import com.startup.social.transport.offer.RouteOffers;
+import com.startup.social.transport.road.BusStopIndex;
+import com.startup.social.transport.road.RoadSnapService;
+import com.startup.social.transport.road.WalkingDistanceService;
+import com.startup.social.transport.shared.People;
+import com.startup.social.transport.stop.Stops;
+import com.startup.social.transport.trip.Trips;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+
+/** Birim testleri için: modülü Spring olmadan kurar. */
+public final class MatchWiring {
+
+    private MatchWiring() {
+    }
+
+    public static Matches matches(RouteOffers routes, RouteBookings bookings, Trips trips, Stops stops, People people,
+                                  RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
+                                  StopHazardService hazards, SimpMessagingTemplate messages) {
+        return new MatchService(routes, bookings, trips, stops, people, roads, busStops, walking, hazards, messages);
+    }
+}

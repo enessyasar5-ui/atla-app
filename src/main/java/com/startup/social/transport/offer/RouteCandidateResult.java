@@ -1,9 +1,10 @@
-package com.startup.social.service;
+package com.startup.social.transport.offer;
 
 import com.startup.social.transport.road.RouteGeometryResult;
+
 import java.util.List;
 
-public record RouteCandidateResult(
+record RouteCandidateResult(
         String candidateKey,
         String label,
         RouteGeometryResult geometry,
