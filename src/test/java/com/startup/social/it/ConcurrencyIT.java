@@ -6,6 +6,7 @@ import com.startup.social.entity.Event;
 import com.startup.social.entity.EventPaymentMode;
 import com.startup.social.entity.EventType;
 import com.startup.social.entity.EventVisibility;
+import com.startup.social.entity.User;
 import com.startup.social.entity.Venue;
 import com.startup.social.repository.EventRepository;
 import com.startup.social.repository.VenueRepository;
@@ -140,7 +141,65 @@ class ConcurrencyIT extends TransportScenario {
         assertEquals(0, driverProfiles.findByUserId(driver.userId()).orElseThrow().getRewardPointBalance());
     }
 
+    @Test
+    void aWaitingPassengerIsTakenByOneDriverOnly() {
+        List<Driver> drivers = List.of(driverWithActiveTrip(2), driverWithActiveTrip(2), driverWithActiveTrip(2));
+        String passenger = subscribedPassenger();
+        long intentId = waitingPassenger(passenger);
+
+        List<Response> answers = atTheSameTime(3, i -> accept(drivers.get(i), intentId));
+        assertEquals(1, count(answers, 200), describe(answers));
+        assertEquals(1, send("GET", "/api/routes/requests", passenger, null, Map.of()).body().size(), "tek yolculuk açılmalı");
+
+        // Sonradan gelen sürücü de alamaz
+        assertEquals(409, accept(driverWithActiveTrip(2), intentId).status());
+    }
+
+    @Test
+    void aCancelledWishCannotBeAccepted() {
+        String passenger = subscribedPassenger();
+        long intentId = waitingPassenger(passenger);
+        Driver driver = driverWithActiveTrip(2);
+        send("DELETE", "/api/intents/" + intentId, passenger, null, Map.of());
+        assertEquals(409, accept(driver, intentId).status());
+        assertEquals(0, send("GET", "/api/routes/requests", passenger, null, Map.of()).body().size());
+    }
+
+    @Test
+    void endingTheTripGivesEveryInvitePoint() {
+        User inviter = users.findByEmail(registerFreshUser()).orElseThrow();
+        Driver first = driverWithActiveTrip(3);
+        Driver second = driverWithActiveTrip(3);
+        for (Driver driver : List.of(first, first, first, second, second, second)) {
+            String email = registerFreshUser();
+            User invited = users.findByEmail(email).orElseThrow();
+            invited.setReferredBy(inviter);
+            users.save(invited);
+            subscribe(invited);
+            long rideId = approvedRide(driver, loginToken(email, USER_PASSWORD));
+            String pin = rideRequests.findById(rideId).orElseThrow().getBoardingPin();
+            assertEquals(200, send("POST", "/api/routes/requests/" + rideId + "/boarding-pin", driver.token(), Map.of("pin", pin), Map.of()).status());
+        }
+
+        List<Response> answers = atTheSameTime(2, i -> send("PATCH",
+                "/api/routes/" + (i == 0 ? first : second).routeId() + "/end", (i == 0 ? first : second).token(), null, Map.of()));
+
+        assertEquals(2, count(answers, 200), describe(answers));
+        assertEquals(6 * 50, users.findById(inviter.getId()).orElseThrow().getBonusPoints());
+    }
+
     // --- yardımcılar
+
+    private long waitingPassenger(String passenger) {
+        Response intent = send("POST", "/api/intents", passenger, Map.of("context", "INDIVIDUAL",
+                "pickupLatitude", 38.5600, "pickupLongitude", 27.1106, "dropoffLatitude", 38.4808, "dropoffLongitude", 27.1779), Map.of());
+        assertEquals(200, intent.status(), intent.raw());
+        return intent.body().path("id").asLong();
+    }
+
+    private Response accept(Driver driver, long intentId) {
+        return send("POST", "/api/intents/" + intentId + "/accept", driver.token(), null, Map.of());
+    }
 
     /** Tüm istekler hazır olunca aynı anda bırakılır. */
     private static List<Response> atTheSameTime(int times, IntFunction<Response> call) {

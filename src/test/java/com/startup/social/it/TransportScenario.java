@@ -89,14 +89,18 @@ abstract class TransportScenario extends ApiIT {
 
     protected String subscribedPassenger() {
         String email = registerFreshUser();
+        subscribe(users.findByEmail(email).orElseThrow());
+        return loginToken(email, USER_PASSWORD);
+    }
+
+    protected void subscribe(User user) {
         Subscription subscription = new Subscription();
-        subscription.setUser(users.findByEmail(email).orElseThrow());
+        subscription.setUser(user);
         subscription.setPlan(plans.findAll().get(0));
         subscription.setStatus("ACTIVE");
         subscription.setStartDate(LocalDateTime.now().minusDays(1));
         subscription.setEndDate(LocalDateTime.now().plusDays(6));
         subscriptions.save(subscription);
-        return loginToken(email, USER_PASSWORD);
     }
 
     protected Response requestSeat(String passengerToken, long routeId) {
