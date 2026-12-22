@@ -1,0 +1,10 @@
+<!-- Only for CI. Maven Central often answers "too many requests" to GitHub, so CI uses Google's copy of it. -->
+<settings>
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <mirrorOf>central</mirrorOf>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+    </mirror>
+  </mirrors>
+</settings>

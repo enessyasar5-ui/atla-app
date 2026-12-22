@@ -16,8 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Maven Central bazen "çok fazla istek" (429) der: vazgeçmeden önce bekleyip tekrar dene
+  # Maven Central GitHub'a sık sık "çok fazla istek" (429) diyor: kütüphaneler Google'ın aynasından iner
   MAVEN_ARGS: >-
+    --settings .github/maven-ci-settings.xml
     -Daether.connector.http.retryHandler.count=8
     -Daether.connector.http.retryHandler.interval=10000
 
