@@ -15,6 +15,8 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 5. **Pickup/drop-off selection** goes through `StopPointSelector` + `RoadClassifier`. Never project onto the raw route without `NoStopRange`s. Rule changes need a case in `RoadClassifierIzmirTest` and must keep `RoadClassifierFieldTest` green.
 6. **Secrets**: never commit `.env`, `*.log`, keys or the ESHOT-derived data changes without the license header. `.gitleaks.toml` allowlists only test values.
 7. **External services are optional**: Google (Routes/Roads/Places), Web Push, SMS, refunds degrade gracefully when unconfigured. Keep that property (tests run with them off). A stand-in must never report success for something that did not happen (`RefundGateway` returns false). Google calls go through `GoogleApiBudget`.
+8. **Company membership is never automatic**: company rides need no subscription, so a free membership means free rides (`AccessControlIT`).
+9. **Payment webhooks** are applied once, under a row lock, and only when the amount matches (`PaymentWebhookIT`). Lock order: payment first, then reservation.
 10. **Route changes take turns**: every change of a ride goes through `TransportService.lockRideRequest` (route row first, then the ride). Never lock a ride before its route (`ConcurrencyIT`).
 11. **Schema**: only through a new Flyway file; never edit one that is on `main`.
 
@@ -29,7 +31,7 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 
 ## Commands
 - Backend unit tests: `.\scripts\maven.ps1 test` (Windows wrapper) / `mvn -B test` (CI, Linux).
-- Integration + security tests: `.\scripts\test-integration.ps1` → `mvn verify -Pintegration` against `social_db_it` (recreated each run; config `src/test/resources/it.properties`).
+- Integration + security tests: `.\scripts\test-integration.ps1` → `mvn verify -Pintegration` against `social_db_it` (emptied and migrated each run; config `src/test/resources/it.properties`).
 - E2E: `.\scripts\test-e2e.ps1` (Playwright in `e2e/`, starts its own backend :8091 on `social_db_e2e` and frontend :5174).
 - Frontend: verify with `npx tsc -b --force` and `npx vite build`; both must pass (CI checks both).
 - Run locally: backend `.\scripts\run-backend.ps1` (needs `APP_DB_PASSWORD`; reads root `.env` via `spring.config.import`), frontend `npm run dev` in `frontend/`.

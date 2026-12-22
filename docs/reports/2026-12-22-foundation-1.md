@@ -29,7 +29,7 @@ So the PIN limit didn't work against a program that sends many guesses at once.
 - **Points** are locked while they are counted. New tests check that the same points can't be spent twice, and that no points get lost when many rides finish together.
 - **Flyway** manages the tables now. Every change is a numbered SQL file. Hibernate only checks, and the app doesn't start if the tables are wrong.
 - **An old database keeps its data.** A test fills an old database, updates it and looks if everything is still there.
-- **Demo data** has its own package. The main class has 14 lines now. In production there is no demo company any more.
+- **Demo data** has its own package. The main class has 12 lines now. In production there is no demo company any more.
 
 ## Proof
 
