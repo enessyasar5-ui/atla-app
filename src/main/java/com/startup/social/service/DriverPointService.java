@@ -1,7 +1,6 @@
 package com.startup.social.service;
 
 import com.startup.social.exception.BadRequestException;
-import com.startup.social.exception.NotFoundException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.ConflictException;
 
@@ -16,7 +15,7 @@ import com.startup.social.entity.Venue;
 import com.startup.social.entity.User;
 import com.startup.social.repository.DriverPointTransactionRepository;
 import com.startup.social.repository.DriverProfileRepository;
-import com.startup.social.repository.VenueRepository;
+import com.startup.social.event.Venues;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Service;
@@ -30,16 +29,16 @@ public class DriverPointService {
 
     private final DriverProfileRepository driverProfileRepository;
     private final DriverPointTransactionRepository driverPointTransactionRepository;
-    private final VenueRepository venueRepository;
+    private final Venues venues;
     private final EntityManager entityManager;
 
     public DriverPointService(DriverProfileRepository driverProfileRepository,
                               DriverPointTransactionRepository driverPointTransactionRepository,
-                              VenueRepository venueRepository,
+                              Venues venues,
                               EntityManager entityManager) {
         this.driverProfileRepository = driverProfileRepository;
         this.driverPointTransactionRepository = driverPointTransactionRepository;
-        this.venueRepository = venueRepository;
+        this.venues = venues;
         this.entityManager = entityManager;
     }
 
@@ -114,8 +113,7 @@ public class DriverPointService {
             throw new ConflictException("NOT_ENOUGH_POINTS", "Not enough driver points to redeem");
         }
 
-        Venue venue = venueRepository.findById(request.getVenueId())
-                .orElseThrow(() -> new NotFoundException("Venue not found with id: " + request.getVenueId()));
+        Venue venue = venues.find(request.getVenueId());
 
         if (!venue.isAcceptsDriverPoints()) {
             throw new ConflictException("This venue does not accept driver points");

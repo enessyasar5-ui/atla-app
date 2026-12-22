@@ -56,8 +56,8 @@ From the CI runs of 22 December 2026:
 
 | Check | Result |
 |---|---|
-| Unit tests | 85 passed |
-| Integration and security tests, with a real MySQL | 82 passed |
+| Unit tests | 87 passed |
+| Integration and security tests, with a real MySQL | 92 passed |
 | Browser tests (Playwright) | 12 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
@@ -69,7 +69,8 @@ The integration tests act like an attacker. For example, they send a token signe
 
 ## What is still weak
 
-- Only the transport and company code has modules. Payments and events still use the older layers.
+- Transport, companies, events, payments and subscriptions are modules. Users, drivers and points still use the older layers.
+- A reservation that is never paid keeps its place forever.
 - Seven older classes still read the ride and trip tables directly.
 - Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.
 - There's no admin page. Company codes and messages about stops work only with the API.

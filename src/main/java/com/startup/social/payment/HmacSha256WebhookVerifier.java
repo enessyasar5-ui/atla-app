@@ -16,11 +16,11 @@ import java.util.HexFormat;
  * Gizli anahtar tanımlı değilse webhook tamamen kapalıdır.
  */
 @Component
-public class HmacSha256WebhookVerifier implements PaymentWebhookVerifier {
+class HmacSha256WebhookVerifier implements PaymentWebhookVerifier {
 
     private final byte[] secret;
 
-    public HmacSha256WebhookVerifier(@Value("${app.payments.webhook-secret:}") String secret) {
+    HmacSha256WebhookVerifier(@Value("${app.payments.webhook-secret:}") String secret) {
         this.secret = secret == null ? new byte[0] : secret.getBytes(StandardCharsets.UTF_8);
     }
 

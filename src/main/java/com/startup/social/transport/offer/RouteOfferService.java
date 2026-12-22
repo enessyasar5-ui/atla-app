@@ -20,7 +20,7 @@ import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
-import com.startup.social.repository.EventRepository;
+import com.startup.social.event.Events;
 import com.startup.social.repository.RouteOfferRepository;
 import com.startup.social.service.PassengerIntentService;
 import com.startup.social.transport.road.NoStopRange;
@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
 class RouteOfferService implements RouteOffers {
 
     private final RouteOfferRepository routes;
-    private final EventRepository events;
+    private final Events events;
     private final RoutePath path;
     private final RouteCandidates options;
     private final RouteGeometryService geometry;
@@ -57,7 +57,7 @@ class RouteOfferService implements RouteOffers {
     private final PassengerIntentService intents;
     private final FeatureFlags features;
 
-    RouteOfferService(RouteOfferRepository routes, EventRepository events, RoutePath path, RouteCandidates options,
+    RouteOfferService(RouteOfferRepository routes, Events events, RoutePath path, RouteCandidates options,
                       RouteGeometryService geometry, RouteBookings bookings, RouteTrips trips, Stops stops,
                       People people, PassengerIntentService intents, FeatureFlags features) {
         this.routes = routes;
@@ -259,8 +259,7 @@ class RouteOfferService implements RouteOffers {
         }
 
         if (request.getEventId() != null) {
-            Event event = events.findById(request.getEventId())
-                    .orElseThrow(() -> new NotFoundException("Event not found with id: " + request.getEventId()));
+            Event event = events.find(request.getEventId());
             routeOffer.setEvent(event);
         }
 

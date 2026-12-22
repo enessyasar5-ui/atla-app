@@ -11,7 +11,6 @@ import com.startup.social.entity.DriverProfile;
 import com.startup.social.entity.RideRequest;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.entity.RouteOffer;
-import com.startup.social.entity.Subscription;
 import com.startup.social.entity.TripSession;
 import com.startup.social.entity.User;
 import com.startup.social.entity.VirtualStop;
@@ -23,7 +22,7 @@ import com.startup.social.exception.NotFoundException;
 import com.startup.social.feature.push.PushService;
 import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.repository.RideRequestRepository;
-import com.startup.social.repository.SubscriptionRepository;
+import com.startup.social.subscription.Subscriptions;
 import com.startup.social.repository.UserRepository;
 import com.startup.social.service.DriverPointService;
 import com.startup.social.service.PassengerIntentService;
@@ -56,7 +55,7 @@ class RideRequestService implements RideRequests {
     private static final SecureRandom PIN_RANDOM = new SecureRandom();
 
     private final RideRequestRepository rideRequests;
-    private final SubscriptionRepository subscriptions;
+    private final Subscriptions subscriptions;
     private final RouteOffers routes;
     private final RouteBookings bookings;
     private final Trips trips;
@@ -70,7 +69,7 @@ class RideRequestService implements RideRequests {
     private final PassengerIntentService intents;
     private final UserRepository users;
 
-    RideRequestService(RideRequestRepository rideRequests, SubscriptionRepository subscriptions, RouteOffers routes,
+    RideRequestService(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                        RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
                        DriverPointService points, ReferralService referrals, PushService pushes, FeatureFlags features,
                        PassengerIntentService intents, UserRepository users) {
@@ -424,16 +423,7 @@ class RideRequestService implements RideRequests {
     }
 
     private void ensureSubscriptionIfRequired(User user, ContextType context) {
-        if (context == ContextType.COMPANY) {
-            return;
-        }
-
-        Subscription activeSubscription = subscriptions
-                .findFirstByUserIdAndStatusOrderByEndDateDesc(user.getId(), "ACTIVE")
-                .filter(subscription -> subscription.getEndDate().isAfter(LocalDateTime.now()))
-                .orElseThrow(() -> new ForbiddenException("SUBSCRIPTION_REQUIRED", "Active subscription is required for individual ride requests"));
-
-        if (!"ACTIVE".equals(activeSubscription.getStatus())) {
+        if (context != ContextType.COMPANY && subscriptions.activeUntil(user.getId()).isEmpty()) {
             throw new ForbiddenException("SUBSCRIPTION_REQUIRED", "Active subscription is required for individual ride requests");
         }
     }

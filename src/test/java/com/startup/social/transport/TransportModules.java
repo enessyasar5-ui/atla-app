@@ -1,6 +1,7 @@
 package com.startup.social.transport;
 
 import com.startup.social.config.FeatureFlags;
+import com.startup.social.event.EventWiring;
 import com.startup.social.feature.hazard.StopHazardService;
 import com.startup.social.feature.push.PushService;
 import com.startup.social.feature.referral.ReferralService;
@@ -16,6 +17,7 @@ import com.startup.social.repository.UserRepository;
 import com.startup.social.repository.VirtualStopRepository;
 import com.startup.social.service.DriverPointService;
 import com.startup.social.service.PassengerIntentService;
+import com.startup.social.subscription.SubscriptionWiring;
 import com.startup.social.transport.match.MatchWiring;
 import com.startup.social.transport.match.Matches;
 import com.startup.social.transport.objection.StopObjections;
@@ -65,12 +67,12 @@ class TransportModules {
         RouteBookings bookings = RequestWiring.bookings(rideRequests, points, mock(ReferralService.class));
         RouteTrips routeTrips = TripWiring.routeTrips(tripSessions);
         stops = StopWiring.stops(virtualStops, suggestions, people);
-        offers = OfferWiring.offers(routes, events, geometry, bookings, routeTrips, stops, people, intents, features, mock(RoadRules.class), json);
+        offers = OfferWiring.offers(routes, EventWiring.events(events), geometry, bookings, routeTrips, stops, people, intents, features, mock(RoadRules.class), json);
         trips = TripWiring.trips(tripSessions, routeTrips, offers, bookings, people, intents);
         matches = MatchWiring.matches(offers, bookings, trips, stops, people, roads, mock(BusStopIndex.class),
                 mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class),
                 mock(StopObjections.class), features);
-        requests = RequestWiring.requests(rideRequests, subscriptions, offers, bookings, trips, matches, stops, people,
+        requests = RequestWiring.requests(rideRequests, SubscriptionWiring.subscriptions(subscriptions), offers, bookings, trips, matches, stops, people,
                 points, mock(ReferralService.class), mock(PushService.class), features, intents, mock(UserRepository.class));
     }
 }

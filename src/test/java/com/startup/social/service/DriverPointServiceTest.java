@@ -11,7 +11,7 @@ import com.startup.social.entity.RouteOffer;
 import com.startup.social.entity.User;
 import com.startup.social.repository.DriverPointTransactionRepository;
 import com.startup.social.repository.DriverProfileRepository;
-import com.startup.social.repository.VenueRepository;
+import com.startup.social.event.Venues;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -36,7 +36,7 @@ class DriverPointServiceTest {
     private DriverPointTransactionRepository driverPointTransactionRepository;
 
     @Mock
-    private VenueRepository venueRepository;
+    private Venues venues;
 
     @Mock
     private jakarta.persistence.EntityManager entityManager;

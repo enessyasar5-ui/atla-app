@@ -4,7 +4,7 @@ import com.startup.social.config.FeatureFlags;
 import com.startup.social.feature.push.PushService;
 import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.repository.RideRequestRepository;
-import com.startup.social.repository.SubscriptionRepository;
+import com.startup.social.subscription.Subscriptions;
 import com.startup.social.repository.UserRepository;
 import com.startup.social.service.DriverPointService;
 import com.startup.social.service.PassengerIntentService;
@@ -25,7 +25,7 @@ public final class RequestWiring {
         return new RideBookings(rideRequests, points, referrals);
     }
 
-    public static RideRequests requests(RideRequestRepository rideRequests, SubscriptionRepository subscriptions, RouteOffers routes,
+    public static RideRequests requests(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                                         RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
                                         DriverPointService points, ReferralService referrals, PushService pushes, FeatureFlags features,
                                         PassengerIntentService intents, UserRepository users) {

@@ -54,6 +54,8 @@ Uygulama gerçek bir portta açılır, istekler gerçek HTTP ile atılır. Güve
 **`TransportIT`: ulaşımın sözleşmesi**
 - Rota aç, sefer başlat, eşleş, iste, onayla, bin, bitir. Yalnızca HTTP kullanır; içerideki kod yeniden yazılsa da değişmez.
 
+**`EventIT`**: etkinlik, rezervasyon ve planların sözleşmesi, aynı yöntemle.
+
 **`ModuleBoundaryTest`** (birim): bir modül başka bir modülün içini kullanırsa kırılır.
 
 **`ConcurrencyIT`: aynı anda gelen istekler**

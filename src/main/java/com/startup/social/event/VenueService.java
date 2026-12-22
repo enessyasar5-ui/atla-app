@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.event;
 
 import com.startup.social.exception.NotFoundException;
 
@@ -13,16 +13,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class VenueService {
+class VenueService implements Venues {
 
     private final VenueRepository venueRepository;
 
-    public VenueService(VenueRepository venueRepository) {
+    VenueService(VenueRepository venueRepository) {
         this.venueRepository = venueRepository;
     }
 
     @Transactional
-    public VenueResponseDTO save(VenueCreateRequestDTO request) {
+    @Override
+    public VenueResponseDTO create(VenueCreateRequestDTO request) {
         Venue venue = new Venue();
         venue.setName(request.getName());
         venue.setAddress(request.getAddress());
@@ -33,14 +34,19 @@ public class VenueService {
     }
 
     @Transactional(readOnly = true)
-    public VenueResponseDTO findById(Long id) {
-        Venue venue = venueRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Venue not found with id: " + id));
-        return convertToDTO(venue);
+    @Override
+    public VenueResponseDTO get(Long id) {
+        return convertToDTO(find(id));
+    }
+
+    @Override
+    public Venue find(Long id) {
+        return venueRepository.findById(id).orElseThrow(() -> new NotFoundException("Venue not found with id: " + id));
     }
 
     @Transactional(readOnly = true)
-    public List<VenueResponseDTO> findAll() {
+    @Override
+    public List<VenueResponseDTO> list() {
         return venueRepository.findAll().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());

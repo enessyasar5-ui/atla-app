@@ -1,4 +1,4 @@
-package com.startup.social.service;
+package com.startup.social.event;
 
 import com.startup.social.exception.NotFoundException;
 import com.startup.social.exception.ForbiddenException;
@@ -28,23 +28,12 @@ import com.startup.social.repository.VenueRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-public class EventService {
-
-    /** "Yer kaplayan" rezervasyon statüleri — doluluk bunlardan sayılır (ReservationService ile aynı). */
-    private static final Set<ReservationStatus> ACTIVE_RESERVATION_STATUSES = EnumSet.of(
-            ReservationStatus.PENDING,
-            ReservationStatus.APPROVED,
-            ReservationStatus.AWAITING_PAYMENT,
-            ReservationStatus.CONFIRMED
-    );
+class EventService implements Events {
 
     private final EventRepository eventRepository;
     private final VenueRepository venueRepository;
@@ -52,7 +41,7 @@ public class EventService {
     private final CompanyMembershipRepository companyMembershipRepository;
     private final ReservationRepository reservationRepository;
 
-    public EventService(EventRepository eventRepository,
+    EventService(EventRepository eventRepository,
                         VenueRepository venueRepository,
                         CompanyRepository companyRepository,
                         CompanyMembershipRepository companyMembershipRepository,
@@ -65,7 +54,8 @@ public class EventService {
     }
 
     @Transactional
-    public EventResponseDTO save(EventCreateRequestDTO request, User creator) {
+    @Override
+    public EventResponseDTO create(EventCreateRequestDTO request, User creator) {
         Event event = new Event();
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
@@ -97,15 +87,16 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public EventResponseDTO findById(Long id, User user) {
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Event not found with id: " + id));
+    @Override
+    public EventResponseDTO get(Long id, User user) {
+        Event event = find(id);
         validateVisibility(user, event);
         return convertToDTO(event);
     }
 
     @Transactional(readOnly = true)
-    public List<EventResponseDTO> findAll(ContextType context, User user) {
+    @Override
+    public List<EventResponseDTO> list(ContextType context, User user) {
         Optional<CompanyMembership> membership =
                 companyMembershipRepository.findFirstByUserIdAndActiveTrue(user.getId());
 
@@ -121,6 +112,11 @@ public class EventService {
                 })
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Event find(Long id) {
+        return eventRepository.findById(id).orElseThrow(() -> new NotFoundException("Event not found with id: " + id));
     }
 
     private void validateVisibility(User user, Event event) {
@@ -157,9 +153,7 @@ public class EventService {
         dto.setPaymentMode(event.getPaymentMode().name());
         dto.setType((event.getType() != null ? event.getType() : EventType.OTHER).name());
 
-        int reservedCount = (int) reservationRepository.findAllByEventId(event.getId()).stream()
-                .filter(reservation -> ACTIVE_RESERVATION_STATUSES.contains(reservation.getStatus()))
-                .count();
+        int reservedCount = (int) reservationRepository.countByEvent_IdAndStatusIn(event.getId(), ReservationStatus.TAKES_A_PLACE);
         dto.setReservedCount(reservedCount);
         dto.setRemainingCapacity(Math.max(event.getCapacity() - reservedCount, 0));
 

@@ -13,18 +13,16 @@ import com.startup.social.dto.MeResponseDTO;
 import com.startup.social.entity.CompanyMembership;
 import com.startup.social.entity.ContextType;
 import com.startup.social.entity.DriverProfile;
-import com.startup.social.entity.Subscription;
 import com.startup.social.entity.User;
 import com.startup.social.repository.CompanyMembershipRepository;
 import com.startup.social.repository.DriverProfileRepository;
-import com.startup.social.repository.SubscriptionRepository;
+import com.startup.social.subscription.Subscriptions;
 import com.startup.social.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -33,18 +31,18 @@ public class UserService {
     private final UserRepository userRepository;
     private final CompanyMembershipRepository companyMembershipRepository;
     private final DriverProfileRepository driverProfileRepository;
-    private final SubscriptionRepository subscriptionRepository;
+    private final Subscriptions subscriptions;
     private final RoadSnapService roadSnapService;
 
     public UserService(UserRepository userRepository,
                        CompanyMembershipRepository companyMembershipRepository,
                        DriverProfileRepository driverProfileRepository,
-                       SubscriptionRepository subscriptionRepository,
+                       Subscriptions subscriptions,
                        RoadSnapService roadSnapService) {
         this.userRepository = userRepository;
         this.companyMembershipRepository = companyMembershipRepository;
         this.driverProfileRepository = driverProfileRepository;
-        this.subscriptionRepository = subscriptionRepository;
+        this.subscriptions = subscriptions;
         this.roadSnapService = roadSnapService;
     }
 
@@ -165,11 +163,9 @@ public class UserService {
             dto.setDriverRewardPointsPerPassenger(0);
         });
 
-        Optional<Subscription> activeSubscription = subscriptionRepository
-                .findFirstByUserIdAndStatusOrderByEndDateDesc(user.getId(), "ACTIVE")
-                .filter(subscription -> subscription.getEndDate().isAfter(java.time.LocalDateTime.now()));
-        dto.setSubscriptionStatus(activeSubscription.map(Subscription::getStatus).orElse("INACTIVE"));
-        dto.setSubscriptionEndDate(activeSubscription.map(Subscription::getEndDate).orElse(null));
+        Optional<java.time.LocalDateTime> subscribedUntil = subscriptions.activeUntil(user.getId());
+        dto.setSubscriptionStatus(subscribedUntil.isPresent() ? "ACTIVE" : "INACTIVE");
+        dto.setSubscriptionEndDate(subscribedUntil.orElse(null));
 
         dto.setHomeAddress(user.getHomeAddress());
         dto.setHomePlaceId(user.getHomePlaceId());

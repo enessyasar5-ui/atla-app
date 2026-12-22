@@ -1,5 +1,7 @@
-package com.startup.social.service;
+package com.startup.social.subscription;
 
+import com.startup.social.payment.PaymentMessage;
+import com.startup.social.payment.PaymentTarget;
 import com.startup.social.exception.NotFoundException;
 
 import com.startup.social.dto.SubscriptionPlanResponseDTO;
@@ -17,17 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
-public class SubscriptionService {
+class SubscriptionService implements Subscriptions, PaymentTarget {
 
     private final SubscriptionPlanRepository subscriptionPlanRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final SubscriptionTransactionRepository subscriptionTransactionRepository;
 
-    public SubscriptionService(SubscriptionPlanRepository subscriptionPlanRepository,
+    SubscriptionService(SubscriptionPlanRepository subscriptionPlanRepository,
                                SubscriptionRepository subscriptionRepository,
                                SubscriptionTransactionRepository subscriptionTransactionRepository) {
         this.subscriptionPlanRepository = subscriptionPlanRepository;
@@ -35,14 +38,17 @@ public class SubscriptionService {
         this.subscriptionTransactionRepository = subscriptionTransactionRepository;
     }
 
-    public List<SubscriptionPlanResponseDTO> listPlans() {
+    @Override
+    @Transactional(readOnly = true)
+    public List<SubscriptionPlanResponseDTO> plans() {
         return subscriptionPlanRepository.findAllByActiveTrueOrderByPriceAsc().stream()
                 .map(this::toPlanResponse)
                 .collect(Collectors.toList());
     }
 
+    @Override
     @Transactional
-    public SubscriptionCheckoutResponseDTO initializeCheckout(User user, Long planId) {
+    public SubscriptionCheckoutResponseDTO startCheckout(User user, Long planId) {
         SubscriptionPlan plan = subscriptionPlanRepository.findById(planId)
                 .orElseThrow(() -> new NotFoundException("Subscription plan not found with id: " + planId));
 
@@ -50,7 +56,7 @@ public class SubscriptionService {
         subscription.setUser(user);
         subscription.setPlan(plan);
         subscription.setStatus("PENDING_PAYMENT");
-        // Ödeme gelmeden süre işlemez: gerçek başlangıç ve bitiş PaymentService'te, ödeme onaylanınca yazılır.
+        // Ödeme gelmeden süre işlemez: gerçek başlangıç ve bitiş apply içinde, ödeme onaylanınca yazılır.
         LocalDateTime now = LocalDateTime.now();
         subscription.setStartDate(now);
         subscription.setEndDate(now);
@@ -72,6 +78,39 @@ public class SubscriptionService {
         response.setStatus(transaction.getStatus().name());
         response.setCheckoutUrl(transaction.getCheckoutUrl());
         return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<LocalDateTime> activeUntil(Long userId) {
+        return subscriptionRepository.findFirstByUserIdAndStatusOrderByEndDateDesc(userId, "ACTIVE")
+                .map(Subscription::getEndDate)
+                .filter(end -> end.isAfter(LocalDateTime.now()));
+    }
+
+    @Override
+    @Transactional
+    public boolean apply(PaymentMessage message) {
+        Optional<SubscriptionTransaction> payment = subscriptionTransactionRepository.findByConversationIdForUpdate(message.conversationId());
+        payment.filter(transaction -> !message.alreadyApplied(transaction.getStatus()))
+                .ifPresent(transaction -> settle(transaction, message));
+        return payment.isPresent();
+    }
+
+    private void settle(SubscriptionTransaction transaction, PaymentMessage message) {
+        message.requireAmount(transaction.getPaidPrice());
+        transaction.setStatus(message.status());
+
+        Subscription subscription = transaction.getSubscription();
+        if (message.succeeded()) {
+            // Süre ödeme gelince başlar. Hâlâ geçerli abonelik varsa onun bitişine eklenir (erken yenileyen gün kaybetmez).
+            LocalDateTime start = activeUntil(subscription.getUser().getId()).orElseGet(LocalDateTime::now);
+            subscription.setStartDate(start);
+            subscription.setEndDate(subscription.getPlan().periodEnd(start));
+            subscription.setStatus("ACTIVE");
+        } else {
+            subscription.setStatus("PAYMENT_FAILED");
+        }
     }
 
     private SubscriptionPlanResponseDTO toPlanResponse(SubscriptionPlan plan) {

@@ -1,9 +1,16 @@
 package com.startup.social;
 
+import com.startup.social.repository.EventRepository;
+import com.startup.social.repository.PaymentTransactionRepository;
+import com.startup.social.repository.ReservationRepository;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.RouteOfferRepository;
 import com.startup.social.repository.StopSuggestionRepository;
+import com.startup.social.repository.SubscriptionPlanRepository;
+import com.startup.social.repository.SubscriptionRepository;
+import com.startup.social.repository.SubscriptionTransactionRepository;
 import com.startup.social.repository.TripSessionRepository;
+import com.startup.social.repository.VenueRepository;
 import com.startup.social.repository.VirtualStopRepository;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -51,7 +58,8 @@ class ModuleBoundaryTest {
     @Test
     void theInsideOfAModuleIsNotVisibleOutside() {
         classes().that().resideInAnyPackage(TRANSPORT + "request", TRANSPORT + "match", TRANSPORT + "trip",
-                        TRANSPORT + "offer", TRANSPORT + "stop", TRANSPORT + "objection", "com.startup.social.company")
+                        TRANSPORT + "offer", TRANSPORT + "stop", TRANSPORT + "objection", "com.startup.social.company",
+                        "com.startup.social.event", "com.startup.social.payment", "com.startup.social.subscription")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
                 .check(APP);
@@ -77,6 +85,26 @@ class ModuleBoundaryTest {
     }
 
     @Test
+    void eachEventAndPaymentTableHasOneOwner() {
+        ownerIn("com.startup.social.event", EventRepository.class, Set.of());
+        ownerIn("com.startup.social.event", VenueRepository.class, Set.of());
+        ownerIn("com.startup.social.event", ReservationRepository.class, Set.of("PrivacyService"));
+        ownerIn("com.startup.social.event", PaymentTransactionRepository.class, Set.of());
+        ownerIn("com.startup.social.subscription", SubscriptionRepository.class, Set.of());
+        ownerIn("com.startup.social.subscription", SubscriptionPlanRepository.class, Set.of());
+        ownerIn("com.startup.social.subscription", SubscriptionTransactionRepository.class, Set.of());
+    }
+
+    /** Ödeme, neyin parasını taşıdığını bilmez: yeni ücretli özellik eklemek ödeme koduna dokunmaz. */
+    @Test
+    void paymentKnowsNothingAboutWhatIsPaidFor() {
+        noClasses().that().resideInAPackage("com.startup.social.payment")
+                .should().dependOnClassesThat().resideInAnyPackage("com.startup.social.event", "com.startup.social.subscription",
+                        "com.startup.social.transport..")
+                .check(APP);
+    }
+
+    @Test
     void theAppNeverUsesDemoData() {
         noClasses().that().resideOutsideOfPackage("com.startup.social.demo..")
                 .should().dependOnClassesThat().resideInAPackage("com.startup.social.demo..")
@@ -85,7 +113,11 @@ class ModuleBoundaryTest {
 
     /** Bölmeden önce de tabloyu doğrudan okuyan sınıflar. Liste yalnızca kısalabilir, yeni ad eklenmez. */
     private static void owner(Class<?> repository, String module, Set<String> olderReaders) {
-        noClasses().that().resideOutsideOfPackages(TRANSPORT + module, "com.startup.social.demo", "com.startup.social.repository")
+        ownerIn(TRANSPORT + module, repository, olderReaders);
+    }
+
+    private static void ownerIn(String module, Class<?> repository, Set<String> olderReaders) {
+        noClasses().that().resideOutsideOfPackages(module, "com.startup.social.demo", "com.startup.social.repository")
                 .and(DescribedPredicate.describe("are not older readers",
                         (JavaClass type) -> !olderReaders.contains(type.getSimpleName())))
                 .should().dependOnClassesThat().areAssignableTo(repository)

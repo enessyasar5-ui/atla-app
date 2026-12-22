@@ -1,12 +1,8 @@
-package com.startup.social.controller;
+package com.startup.social.payment;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import com.startup.social.dto.PaymentInitResponseDTO;
 import com.startup.social.dto.PaymentWebhookRequestDTO;
-import com.startup.social.payment.PaymentWebhookVerifier;
-import com.startup.social.service.PaymentService;
-import com.startup.social.service.UserService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,29 +12,21 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payments")
-public class PaymentController {
+class PaymentController {
 
-    private final PaymentService paymentService;
-    private final UserService userService;
+    private final PaymentWebhooks webhooks;
     private final PaymentWebhookVerifier webhookVerifier;
     private final ObjectMapper objectMapper;
     private final String signatureHeaderName;
 
-    public PaymentController(PaymentService paymentService,
-                             UserService userService,
+    public PaymentController(PaymentWebhooks webhooks,
                              PaymentWebhookVerifier webhookVerifier,
                              ObjectMapper objectMapper,
                              @Value("${app.payments.webhook-signature-header:X-Webhook-Signature}") String signatureHeaderName) {
-        this.paymentService = paymentService;
-        this.userService = userService;
+        this.webhooks = webhooks;
         this.webhookVerifier = webhookVerifier;
         this.objectMapper = objectMapper;
         this.signatureHeaderName = signatureHeaderName;
-    }
-
-    @PostMapping("/checkout/init")
-    public ResponseEntity<PaymentInitResponseDTO> initCheckout(@RequestParam Long reservationId) {
-        return ResponseEntity.ok(paymentService.initializeEventCheckout(userService.getCurrentUser(), reservationId));
     }
 
     /**
@@ -66,7 +54,7 @@ public class PaymentController {
         } catch (JacksonException ex) {
             return ResponseEntity.badRequest().body(Map.of("status", "invalid-body"));
         }
-        paymentService.handlePaymentWebhook(request);
+        webhooks.handle(request);
         return ResponseEntity.ok(Map.of("status", "processed"));
     }
 }

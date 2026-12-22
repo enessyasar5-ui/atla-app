@@ -8,5 +8,9 @@ public enum ReservationStatus {
     REJECTED,
     CANCELLED,
     EXPIRED,
-    PAYMENT_FAILED
+    PAYMENT_FAILED;
+
+    /** Etkinlikte yer tutan durumlar; doluluk bunlardan sayılır. */
+    public static final java.util.Set<ReservationStatus> TAKES_A_PLACE =
+            java.util.Set.of(PENDING, APPROVED, AWAITING_PAYMENT, CONFIRMED);
 }
