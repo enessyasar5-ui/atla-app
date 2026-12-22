@@ -11,20 +11,20 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 1. **JWT secret**: `APP_JWT_SECRET` is required. The old default `change-me-please-…` is refused in every environment (`JwtUtil`). Never add a fallback secret.
 2. **Demo seed**: accounts with password `123456` exist only when `APP_SEED_DEMO_DATA_ENABLED=true`. Keep it false in production configs.
 3. **Authorization**: every endpoint touching a ride request, reservation, share link, rating or report checks that the caller is a participant or owner. New endpoints need a line in `src/test/java/com/startup/social/it/AuthenticationSecurityIT` (401 without login) and, if object-scoped, `AccessControlIT` (outsider gets 403/404).
-4. **Boarding PIN** is only ever returned to the passenger (`TransportService.toRideRequestResponse(request, viewer)`). Never put it in a driver-facing DTO.
-5. **Pickup/drop-off selection** goes through `StopPointSelector` + `RoadClassifier`. Never project onto the raw route without `NoStopRange`s. Rule changes need a case in `RoadClassifierIzmirTest` and must keep `RoadClassifierFieldTest` green.
+4. **Boarding PIN** is only ever returned to the passenger (`RideRequestService.toRideRequestResponse(request, viewer)`). Never put it in a driver-facing DTO.
+5. **Pickup/drop-off selection** goes through `StopPointSelector` + `RoadRules`. Never project onto the raw route without `NoStopRange`s. Rule changes need a case in `RoadRulesIzmirTest` and must keep `RoadRulesFieldTest` green.
 6. **Secrets**: never commit `.env`, `*.log`, keys or the ESHOT-derived data changes without the license header. `.gitleaks.toml` allowlists only test values.
 7. **External services are optional**: Google (Routes/Roads/Places), Web Push, SMS, refunds degrade gracefully when unconfigured. Keep that property (tests run with them off). A stand-in must never report success for something that did not happen (`RefundGateway` returns false). Google calls go through `GoogleApiBudget`.
 8. **Company membership is never automatic**: company rides need no subscription, so a free membership means free rides (`AccessControlIT`).
 9. **Payment webhooks** are applied once, under a row lock, and only when the amount matches (`PaymentWebhookIT`). Lock order: payment first, then reservation.
-10. **Route changes take turns**: every change of a ride goes through `TransportService.lockRideRequest` (route row first, then the ride). Never lock a ride before its route (`ConcurrencyIT`).
+10. **Route changes take turns**: every change of a ride starts with `RouteOffers.lock` (route row first, then the ride). Never lock a ride before its route (`ConcurrencyIT`).
 11. **Schema**: only through a new Flyway file; never edit one that is on `main`.
 
 ## Where things live
 - Feature flags: `config/FeatureFlags.java` (`app.features.<name>=false` disables; unlisted = on), `GET /api/features`, frontend `lib/features.ts` → `useFeature('<name>')`. Catalog with removal instructions: `docs/features/README.md`.
 - Optional features are self-contained: backend `src/main/java/com/startup/social/feature/<name>/`, frontend `frontend/src/features/<name>/`. Hooks into existing code are small and commented with the feature name.
-- `TransportService` has a big constructor used by unit tests; add new collaborators via `@Autowired(required = false)` setters, not constructor params.
-- Stop rules: `service/RoadClassifier`, `StopPointSelector`, `BusStopIndex` (ESHOT CSV `src/main/resources/data/eshot-duraklar.csv`, refresh with `scripts/update-eshot-stops.py`), `WalkingDistanceService`. Docs: `docs/transport-stop-rules.md`.
+- Transport is split into modules: read `src/main/java/com/startup/social/transport/README.md` first. Use a module only through its interface; `ModuleBoundaryTest` fails otherwise. Do not extend its list of older readers.
+- Stop rules: `transport/road/RoadRules`, `StopPointSelector`, `BusStopIndex` (ESHOT CSV `src/main/resources/data/eshot-duraklar.csv`, refresh with `scripts/update-eshot-stops.py`), `WalkingDistanceService`. Docs: `docs/transport-stop-rules.md`.
 - Security config: `security/SecurityConfig.java` (`/api/admin/**` = ROLE_ADMIN; public: `/api/auth/**`, `GET /api/features`, `POST /api/client-errors`, `GET /api/public/trip-share/*`).
 - Design: `docs/design-tokens.md`. Use `var(--ana)`, `--ana-yazi`, `--ana-metin`, `--vurgu` …; never hardcode hex in components (map markers use `lib/brand.ts`). Old tokens `--kiremit`/`--adacayi` are gone.
 - i18n: wrap UI strings in `t('Türkçe metin')` and add the English line to the matching `frontend/src/lib/translations/*.ts`; keys must be unique per file.

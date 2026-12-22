@@ -45,10 +45,14 @@ public class GoogleRoutesGeometryService implements RouteGeometryService {
         return budget == null || budget.tryAcquire(api);
     }
 
+    private final RoadRules roadRules;
+
     public GoogleRoutesGeometryService(RestClient.Builder restClientBuilder,
+                                       RoadRules roadRules,
                                        @Value("${app.google.routes.base-url:https://routes.googleapis.com}") String baseUrl,
                                        @Value("${app.google.routes.api-key:}") String apiKey) {
         this.restClient = restClientBuilder.baseUrl(baseUrl).build();
+        this.roadRules = roadRules;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
     }
 
@@ -134,7 +138,7 @@ public class GoogleRoutesGeometryService implements RouteGeometryService {
                     route.path("distanceMeters").isNumber() ? route.path("distanceMeters").asInt() : null,
                     parseDurationSeconds(route.path("duration").asString(null)),
                     provider,
-                    RoadClassifier.ranges(steps, routeLength),
+                    roadRules.ranges(steps, routeLength),
                     steps
             ));
         }

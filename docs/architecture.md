@@ -16,7 +16,7 @@
 
 ## Runtime shape
 
-The application is currently a single Spring Boot service with a clear layered structure:
+One Spring Boot app. Transport is split into modules (`transport/README.md`), the rest has layers:
 
 - `controller`: HTTP endpoints
 - `service`: business rules and orchestration

@@ -118,7 +118,7 @@ public class PassengerIntentService {
     /**
      * Sürücü bir niyeti kabul etmek istediğinde: niyeti ve sürücünün aktif rotasını
      * doğrular, RideRequest oluşturmak için gereken veriyi döner. RideRequest üretimi
-     * controller'da TransportService ile yapılır (TransportService zaten bu servise
+     * controller'da RideRequests ile yapılır (rota ve sefer modülleri zaten bu servise
      * bağımlı olduğundan döngüye girmemek için burada üretmiyoruz).
      */
     @Transactional(readOnly = true)

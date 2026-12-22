@@ -24,6 +24,7 @@ class GoogleRoutesGeometryServiceTest {
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         GoogleRoutesGeometryService service = new GoogleRoutesGeometryService(
                 builder,
+                new TurkishRoadRules(""),
                 "https://routes.googleapis.com",
                 "test-key"
         );
@@ -81,7 +82,7 @@ class GoogleRoutesGeometryServiceTest {
     void computeRoute_marksMotorwayStepsAsNoStopRanges() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        GoogleRoutesGeometryService service = new GoogleRoutesGeometryService(builder, "https://routes.googleapis.com", "test-key");
+        GoogleRoutesGeometryService service = new GoogleRoutesGeometryService(builder, new TurkishRoadRules(""), "https://routes.googleapis.com", "test-key");
 
         // ~2226 m rota: 0–556 m mahalle yolu, 556–1670 m O-30 otoyolu, 1670–2226 m şehir caddesi
         server.expect(requestTo("https://routes.googleapis.com/directions/v2:computeRoutes"))

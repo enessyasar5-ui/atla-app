@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * scripts/izmir-route-fixtures.py ile çekildi) üzerinde güvenlik kuralları.
  * Ayrıca target/izmir-rota-raporu.md üretir: her rotanın her adımı ve sınıfı — insan gözüyle kontrol için.
  */
-class RoadClassifierFieldTest {
+class RoadRulesFieldTest {
+
+    private static final RoadRules RULES = new TurkishRoadRules("");
 
     private static final Pattern MOTORWAY = Pattern.compile("(^|[^\\p{L}\\d])O-\\d+|otoyol|otoban|çevre ?yolu",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
@@ -36,7 +38,7 @@ class RoadClassifierFieldTest {
         List<String> violations = new ArrayList<>();
         StringBuilder report = new StringBuilder("# İzmir rota raporu — nerede yolcu alınabilir?\n\n")
                 .append("Kaynak: `src/test/resources/izmir-routes.json` (Google Routes, ")
-                .append(routes.size()).append(" rota). `RoadClassifierFieldTest` üretir.\n\n")
+                .append(routes.size()).append(" rota). `RoadRulesFieldTest` üretir.\n\n")
                 .append("Sınıflar: **YASAK** (otoyol/rampa/tünel…), **DURAK** (yalnız ESHOT durak cebinde), ")
                 .append("**CADDE** (serbest), **SOKAK** (son çare). Yanlış gördüğün satırı işaretle.\n");
 
@@ -49,13 +51,13 @@ class RoadClassifierFieldTest {
                 String maneuver = step.path("maneuver").asString(null);
                 String instructions = step.path("instructions").asString("");
                 int meters = step.path("meters").asInt();
-                RoadClassifier.RoadClass roadClass = RoadClassifier.classify(maneuver, instructions, meters);
+                RoadClass roadClass = classify(maneuver, instructions, meters);
 
                 String firstLine = instructions.split("\n")[0];
                 boolean motorway = MOTORWAY.matcher(firstLine).find();
-                boolean ramp = maneuver != null && maneuver.toUpperCase(Locale.ROOT).startsWith("RAMP_") && meters <= RoadClassifier.RAMP_ONLY_METERS;
+                boolean ramp = maneuver != null && maneuver.toUpperCase(Locale.ROOT).startsWith("RAMP_") && meters <= 600;
                 boolean structure = STRUCTURE.matcher(firstLine).find();
-                if ((motorway || ramp || structure) && roadClass != RoadClassifier.RoadClass.NO_STOP) {
+                if ((motorway || ramp || structure) && roadClass != RoadClass.NO_STOP) {
                     violations.add(route.path("name").asString() + " @" + offset + "m: " + firstLine + " → " + roadClass);
                 }
                 report.append("| ").append(offset).append(" | ").append(meters).append(" | ").append(maneuver == null ? "-" : maneuver)
@@ -72,12 +74,16 @@ class RoadClassifierFieldTest {
         assertTrue(violations.isEmpty(), "Motorway/ramp/tunnel steps classified as stoppable:\n" + String.join("\n", violations));
     }
 
-    private static String label(RoadClassifier.RoadClass roadClass) {
+    private static String label(RoadClass roadClass) {
         return switch (roadClass) {
             case NO_STOP -> "**YASAK**";
             case BUS_STOP_ONLY -> "DURAK";
             case MAIN_STREET -> "CADDE";
             case SIDE_STREET -> "SOKAK";
         };
+    }
+
+    private static RoadClass classify(String maneuver, String instructions, double meters) {
+        return RULES.classify(new RouteStep(0, meters, maneuver, instructions));
     }
 }

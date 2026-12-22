@@ -15,6 +15,7 @@ React app --HTTP / WebSocket--> controller --> service --> repository --> MySQL
 
 - **Controllers** handle HTTP. The business rules are in the **services**.
 - **DTOs** keep the database entities separate from the API.
+- The **transport** code is split into [modules](src/main/java/com/startup/social/transport/README.md). Each has one interface, and a test checks the borders.
 - Newer features have their own package under `feature/` (safety, rating, push, privacy, referral, hazard), so one feature is in one place.
 
 ## Object-oriented design, with examples
@@ -22,14 +23,14 @@ React app --HTTP / WebSocket--> controller --> service --> repository --> MySQL
 | Idea | Where | Why |
 |---|---|---|
 | Interface instead of a fixed provider | [`RefundGateway`](src/main/java/com/startup/social/payment/RefundGateway.java), [`SmsSender`](src/main/java/com/startup/social/feature/safety/SmsSender.java) | There's no real provider yet, the default is a stand-in. When I add one as a new class, Spring uses that one and the services don't change. |
-| Interface with a real class behind it | [`RouteGeometryService`](src/main/java/com/startup/social/service/RouteGeometryService.java) | The real one calls Google. The tests replace it with a fake, so they need no network. |
+| Interface with a real class behind it | [`RouteGeometryService`](src/main/java/com/startup/social/transport/road/RouteGeometryService.java) | The real one calls Google. The tests replace it with a fake, so they need no network. |
 | Inheritance | [`ApiException`](src/main/java/com/startup/social/exception/ApiException.java) and its 5 subclasses | Each error type knows its own HTTP status. One handler turns all of them into the same JSON. |
-| One class, one job | [`RoadClassifier`](src/main/java/com/startup/social/service/RoadClassifier.java), [`StopPointSelector`](src/main/java/com/startup/social/service/StopPointSelector.java) | The first decides what kind of road it is, the second picks the stop. Both can be tested without a database. |
-| Small objects that can't change | [`NoStopRange`](src/main/java/com/startup/social/service/NoStopRange.java) (a Java record) | It holds a part of the route and also answers the question "can a car stop here?". |
+| One class, one job | [`RoadRules`](src/main/java/com/startup/social/transport/road/RoadRules.java), [`StopPointSelector`](src/main/java/com/startup/social/transport/road/StopPointSelector.java) | The first decides what kind of road it is, the second picks the stop. Both can be tested without a database. |
+| Small objects that can't change | [`NoStopRange`](src/main/java/com/startup/social/transport/road/NoStopRange.java) (a Java record) | It holds a part of the route and also answers the question "can a car stop here?". |
 
 ## One problem: where can a car stop?
 
-The app must not tell a passenger to wait on a motorway. Google gives the steps of a route, but not the type of the road. So `RoadClassifier` reads the step text and decides.
+The app must not tell a passenger to wait on a motorway. Google gives the steps of a route, but not the type of the road. So `RoadRules` reads the step text and decides.
 
 These are the rules I chose:
 
@@ -37,7 +38,7 @@ These are the rules I chose:
 2. A bus stop is the best place, then a main street, then a side street.
 3. If in doubt, say no. A wrong "no" means a longer walk. A wrong "yes" is dangerous.
 
-Rule 3 isn't finished. If an old route has no step data, only bus stops are allowed. But a step without a road name still counts as a side street, and I want to close that gap.
+If the step has no road name ("turn right"), or an old route has no step data, only bus stops are allowed.
 
 The tests use 25 saved İzmir routes, so they run without calling Google.
 
@@ -55,8 +56,8 @@ From the CI runs of 22 December 2026:
 
 | Check | Result |
 |---|---|
-| Unit tests | 79 passed |
-| Integration and security tests, with a real MySQL | 50 passed |
+| Unit tests | 85 passed |
+| Integration and security tests, with a real MySQL | 64 passed |
 | Browser tests (Playwright) | 9 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
@@ -68,10 +69,10 @@ The integration tests act like an attacker. For example, they send a token signe
 
 ## What is still weak
 
-- `TransportService` has about 2,400 lines and does too many jobs. I want to split it into route offers, ride requests and trips.
+- Only the transport code has modules. Payments, events and companies still use the older layers.
+- Seven older classes still read the ride and trip tables directly.
 - Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.
 - Nobody can join a company from the app yet. New users start without one.
-- `RoadClassifier` is all static methods, so it can't be swapped like the interfaces above.
 - The login limit and the Google limit are kept in memory, so they only work with one server.
 
 ## Who did what

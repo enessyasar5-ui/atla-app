@@ -37,7 +37,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - Özellik açıkken yolcu kendi başına "bindim" diyemez.
 - **Uç:** `POST /api/routes/requests/{id}/boarding-pin` `{pin}`
 - **Alanlar:** `ride_requests.boarding_pin`, `boarding_pin_attempts`
-- **Dosyalar:** `frontend/src/features/boarding-pin/*`. Ayrıca `TransportService` (`confirmBoardingWithPin`, `newBoardingPin`, `toRideRequestResponse(…, viewer)`).
+- **Dosyalar:** `frontend/src/features/boarding-pin/*`. Ayrıca `RideRequestService` (`boardWithPin`, `newBoardingPin`, `toRideRequestResponse(…, viewer)`).
 - **Kapatınca:** Eski "Araca bindim" butonu geri gelir.
 
 ## trip-safety — Yolculuğu paylaş + acil durum
@@ -73,7 +73,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - **Yayından sonra değiştirme**: değişirse herkes yeniden abone olmak zorunda kalır.
   - Anahtar yoksa bildirimler sessizce kapalıdır.
 - **Tablo:** `push_subscriptions`
-- **Dosyalar:** `feature/push/*`. Bağlantılar: `TripLocationController` (ApproachNotifier), `TransportService.push(...)`.
+- **Dosyalar:** `feature/push/*`. Bağlantılar: `TripLocationController` (ApproachNotifier), `RideRequestService.push(...)`.
 
 ## no-show — "Gelmedi" kuralı
 - **Akış:**
@@ -88,7 +88,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - 30 m içinde 3 farklı sürücü bildirirse ya da admin onaylarsa nokta, rota üzerinde ±40 m'lik **kesin yasak** aralık olur.
 - **Uçlar:** `POST /api/stop-hazards`. Admin: `GET /api/admin/stop-hazards`, `PATCH /api/admin/stop-hazards/{id}`.
 - **Tablo:** `stop_hazard_reports`
-- **Dosyalar:** `feature/hazard/*`, `frontend/src/features/stop-hazards/*`. Bağlantı: `TransportService` eşleşmede `stopHazardService.rangesFor(...)`.
+- **Dosyalar:** `feature/hazard/*`, `frontend/src/features/stop-hazards/*`. Bağlantı: `MatchService` eşleşmede `hazards.rangesFor(...)`.
 
 ## reservation-cancel — Rezervasyon iptali
 - **Kural:**
@@ -104,7 +104,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - Etkinlik sayfasında o etkinliğe giden, yaklaşan ya da aktif sürüşler listelenir. Yalnızca onaylı sürücüler, ilk ad.
   - "Bu sürücüyle git", ulaşım ekranını hedef = mekân olarak açar ve arar. Güvenli durak kuralları aynen geçerli.
 - **Uç:** `GET /api/events/{id}/rides`
-- **Dosyalar:** `controller/EventRideController.java`, `TransportService.listEventRides`, `frontend/src/features/event-rides/*`, `transport-page.tsx` (`?to=` okuyan effect).
+- **Dosyalar:** `controller/EventRideController.java`, `RouteOffers.toEvent`, `frontend/src/features/event-rides/*`, `transport-page.tsx` (`?to=` okuyan effect).
 
 ## referral — Davet et, kazan
 - **Ne yapar:**

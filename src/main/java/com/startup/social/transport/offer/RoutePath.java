@@ -7,7 +7,7 @@ import com.startup.social.entity.RouteOffer;
 import com.startup.social.entity.VirtualStop;
 import com.startup.social.repository.RouteOfferRepository;
 import com.startup.social.transport.road.NoStopRange;
-import com.startup.social.transport.road.RoadClassifier;
+import com.startup.social.transport.road.RoadRules;
 import com.startup.social.transport.road.RouteGeometryResult;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.road.RoutePolylineMatch;
@@ -47,15 +47,17 @@ class RoutePath {
     private final RouteCandidates candidates;
     private final RouteBookings bookings;
     private final People people;
+    private final RoadRules roadRules;
     private final ObjectMapper json;
 
     RoutePath(RouteOfferRepository routes, RouteGeometryService geometry, RouteCandidates candidates,
-              RouteBookings bookings, People people, ObjectMapper json) {
+              RouteBookings bookings, People people, RoadRules roadRules, ObjectMapper json) {
         this.routes = routes;
         this.geometry = geometry;
         this.candidates = candidates;
         this.bookings = bookings;
         this.people = people;
+        this.roadRules = roadRules;
         this.json = json;
     }
 
@@ -227,7 +229,7 @@ class RoutePath {
         // Adımlar saklıysa güncel kurallarla yeniden sınıflandır (kural değişikliği eski rotalara da uygulanır).
         List<RouteStep> steps = readRouteSteps(routeOffer);
         if (!steps.isEmpty()) {
-            return RoadClassifier.ranges(steps, steps.getLast().endMeters());
+            return roadRules.ranges(steps, steps.getLast().endMeters());
         }
         if ("[]".equals(routeOffer.getRouteStepsJson())) {
             // Eski rota, adımları bulunamadı: yolun tipini bilmiyoruz → güvenli taraf, yalnızca ESHOT duraklarında dur.

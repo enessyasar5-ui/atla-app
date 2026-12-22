@@ -1,7 +1,7 @@
 """Izmir'in gercek guzergahlarinin Google Routes adimlarini test verisi olarak kaydeder.
 
 Kullanim (proje kokunde):  python scripts/izmir-route-fixtures.py
-Cikti: src/test/resources/izmir-routes.json  → RoadClassifierFieldTest bunu okur ve
+Cikti: src/test/resources/izmir-routes.json  → RoadRulesFieldTest bunu okur ve
        target/izmir-rota-raporu.md raporunu uretir (her rotada nerede yolcu alinabilir).
 Anahtar .env'deki APP_GOOGLE_MAPS_API_KEY'den okunur. ~25 Routes cagrisi yapar.
 """

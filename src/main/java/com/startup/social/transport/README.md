@@ -1,0 +1,25 @@
+# transport
+
+A driver goes to work anyway, a passenger comes along. This package has seven parts:
+
+```
+request -> match -> trip -> offer -> stop
+              \________________________/
+                 road      shared
+```
+
+An arrow means "may use". The other direction is not allowed, and `ModuleBoundaryTest` checks it.
+
+| Part | Question | Contract | Table |
+|---|---|---|---|
+| [request](request/README.md) | Who rides along, and did they get in? | `RideRequests` | `ride_requests` |
+| [match](match/README.md) | Which driver fits, and where do I get in? | `Matches` | none |
+| [trip](trip/README.md) | Is the driver on the road now? | `Trips` | `trip_sessions` |
+| [offer](offer/README.md) | Which way does the driver go, with how many seats? | `RouteOffers` | `route_offers` |
+| [stop](stop/README.md) | Which stops can this person use? | `Stops` | `virtual_stops`, `stop_suggestions` |
+| [road](road/README.md) | Can a car stop here? | `RoadRules`, `RouteGeometryService`, `RoadSnapService` | none |
+| shared | Is this an approved driver, in which company? | `People`, `Inputs` | none |
+
+`TransportIT` tests all of it from the outside, with HTTP only.
+
+**Every change of a route takes its turn:** call `RouteOffers.lock` first and read the ride after that (`ConcurrencyIT`).

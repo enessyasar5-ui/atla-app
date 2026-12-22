@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  *   <li>Her taraf her talep için bir kez puanlar; sürücü yolcuyu, yolcu sürücüyü.</li>
  *   <li>Otomatik inceleme: en az {@value #REVIEW_MIN_RATINGS} puanı olan sürücünün ortalaması
  *       {@value #REVIEW_THRESHOLD} altına düşerse ya da {@value #REVIEW_OPEN_REPORTS} açık şikâyeti olursa
- *       sürücü profili PENDING_REVIEW olur → eşleşmeden çıkar (TransportService.onlyApprovedDrivers).</li>
+ *       sürücü profili PENDING_REVIEW olur → eşleşmeden çıkar (RouteOfferService.onlyApprovedDrivers).</li>
  * </ul>
  */
 @Service

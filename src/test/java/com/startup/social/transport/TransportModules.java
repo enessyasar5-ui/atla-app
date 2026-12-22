@@ -24,6 +24,7 @@ import com.startup.social.transport.offer.RouteTrips;
 import com.startup.social.transport.request.RequestWiring;
 import com.startup.social.transport.request.RideRequests;
 import com.startup.social.transport.road.BusStopIndex;
+import com.startup.social.transport.road.RoadRules;
 import com.startup.social.transport.road.RoadSnapService;
 import com.startup.social.transport.road.RouteGeometryService;
 import com.startup.social.transport.road.WalkingDistanceService;
@@ -62,7 +63,7 @@ class TransportModules {
         RouteBookings bookings = RequestWiring.bookings(rideRequests, points);
         RouteTrips routeTrips = TripWiring.routeTrips(tripSessions);
         stops = StopWiring.stops(virtualStops, suggestions, people);
-        offers = OfferWiring.offers(routes, events, geometry, bookings, routeTrips, stops, people, intents, features, json);
+        offers = OfferWiring.offers(routes, events, geometry, bookings, routeTrips, stops, people, intents, features, mock(RoadRules.class), json);
         trips = TripWiring.trips(tripSessions, routeTrips, offers, bookings, people, intents);
         matches = MatchWiring.matches(offers, bookings, trips, stops, people, roads, mock(BusStopIndex.class),
                 mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class));

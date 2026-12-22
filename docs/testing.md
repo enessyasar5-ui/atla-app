@@ -51,6 +51,11 @@ Uygulama gerçek bir portta açılır, istekler gerçek HTTP ile atılır. Güve
 - Profil güncellemesiyle rol ya da puan yazılamaz.
 - Girişsiz izleme sayfası e-posta ya da telefon göstermez, yalnızca sürücünün ilk adını gösterir; link tahmin edilemez uzunlukta.
 
+**`TransportIT`: ulaşımın sözleşmesi**
+- Rota aç, sefer başlat, eşleş, iste, onayla, bin, bitir. Yalnızca HTTP kullanır; içerideki kod yeniden yazılsa da değişmez.
+
+**`ModuleBoundaryTest`** (birim): bir modül başka bir modülün içini kullanırsa kırılır.
+
 **`ConcurrencyIT`: aynı anda gelen istekler**
 - Son koltuk ve etkinliğin son yeri iki kişiye verilmez.
 - 24 yanlış PIN aynı anda gelse de yalnızca 5'i değerlendirilir.

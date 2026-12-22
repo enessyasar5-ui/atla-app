@@ -5,12 +5,12 @@ Otoyola, rampaya, kavşağın ortasına ya da hızlı yolun şeridine nokta dü�
 
 ## Nasıl çalışır
 
-1. **Yol sınıflandırma** — `RoadClassifier`: Google Routes adımlarının talimat metni, manevrası ve uzunluğu.
+1. **Yol sınıflandırma** — `RoadRules` (`TurkishRoadRules`): Google Routes adımlarının talimat metni, manevrası ve uzunluğu.
    | Sınıf | Örnek | Sonuç |
    |---|---|---|
    | `NO_STOP` (kesin yasak) | O-xx otoyol, "Otoyolu", "Çevre Yolu", RAMP_* manevrası, rampa/çıkış, köprü, tünel, viyadük, alt/üst geçit, döner kavşak çevresi (±80 m), her dönüş noktası (±30 m) | ESHOT durağı olsa bile durulmaz |
-   | `BUS_STOP_ONLY` | Şehirlerarası D-yolu ("İzmir-Çanakkale Yolu/D550"), cadde adı taşısa da >2.5 km kavşaksız D-yolu adımı (Altınyol = "Anadolu Cd./D550"), ayardaki hızlı yollar | Yalnızca ESHOT durak cebinde |
-   | `SIDE_STREET` | "Sk.", "Sokağı", adsız dönüş | Son çare |
+   | `BUS_STOP_ONLY` | Şehirlerarası D-yolu ("İzmir-Çanakkale Yolu/D550"), cadde adı taşısa da >2.5 km kavşaksız D-yolu adımı (Altınyol = "Anadolu Cd./D550"), ayardaki hızlı yollar, **türü bilinmeyen yol** ("Sağa dönün") | Yalnızca ESHOT durak cebinde |
+   | `SIDE_STREET` | "Sk.", "Sokağı" | Son çare |
    | `MAIN_STREET` | Cd., Blv., Meydan, **Yanyolu** | Serbest |
 2. **Nokta seçimi** — `StopPointSelector`, öncelik:
    1. **ESHOT durağı**: rota çizgisine ≤ 22 m, aracın gidiş yönünün **sağında** (karşı şerit değil), `NO_STOP` dışında.
@@ -33,7 +33,7 @@ Otoyola, rampaya, kavşağın ortasına ya da hızlı yolun şeridine nokta dü�
 ## Bilinen sınırlar
 
 - Google yol tipini vermiyor; sınıflandırma talimat metninden. Yeni bir şehirde ilk iş, gerçek rotaların
-  adımlarına bakıp `RoadClassifierIzmirTest` benzeri test eklemek.
+  adımlarına bakıp `RoadRulesIzmirTest` benzeri test eklemek.
 - ESHOT verisi yalnızca İzmir; başka şehirde durak önceliği devre dışı kalır, cadde kuralları çalışır.
 - Durağın "hangi tarafta" olduğu yol ortası çizgisine göre hesaplanır; çok geniş bulvarlarda 3 m'den yakın
   duraklar iki yöne de kabul edilir.
