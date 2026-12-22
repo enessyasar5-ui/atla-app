@@ -46,7 +46,7 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 - Several frontend files use CRLF line endings (`types/api.ts`, `auth-page.tsx`, translations…). Scripted find/replace must handle `\r\n`.
 - `RideRequest` status changes: `PATCH /api/routes/requests/{id}/status?status=…` (query param, not body).
 - The demo passenger with a seeded APPROVED ride is `yolcu.bayrakli@…` on `driver800@…`'s route (used by `AccessControlIT` and e2e).
-- Legal texts in `frontend/public/legal/*.md` are drafts pending a lawyer; bump `PrivacyService.LEGAL_VERSION` when they change (users are asked to re-accept).
+- Legal texts in `frontend/public/legal/*.md` are drafts pending a lawyer; bump `LEGAL_VERSION` in `privacy/PrivacyService` when they change (users are asked to re-accept).
 
 ## Open items (owner decides)
 Lawyer review (`docs/legal/avukata-sorular.md`), Google key rotation/restriction (`docs/google-api-guvenlik.md`), real payment/refund (iyzico) and SMS providers (interfaces `RefundGateway`, `SmsSender`), parked features branch, remaining feature list in the owner's plan.

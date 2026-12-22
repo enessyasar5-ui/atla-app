@@ -27,10 +27,10 @@ There are no real users yet, so no real person was affected.
 
 | Check | Before | After |
 |---|---|---|
-| Integration tests | 111 passed | RESULT_IT |
+| Integration tests | 111 passed | 124 passed |
 | Unit tests | 92 passed | 96 passed |
 
-[CI run with the new code](RESULT_RUN).
+[CI run with the new code](https://github.com/enessyasar5-ui/atla-app/actions/runs/51196864014).
 
 **What is still open.**
 
