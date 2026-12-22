@@ -5,7 +5,6 @@ export const USERS = {
   demo: 'demo@ornek-sirket.example',
   driver800: 'driver800@ornek-sirket.example',
   passengerBayrakli: 'yolcu.bayrakli@ornek-sirket.example',
-  passengerBornova: 'yolcu.bornova@ornek-sirket.example',
 } as const;
 
 export async function login(page: Page, email: string, password = '123456') {

@@ -3,10 +3,10 @@ import { login, USERS } from './helpers';
 
 /** Yolculuktan sonra "bir daha eşleşmeyelim" ve profilden geri alma. */
 test('yolcu sürücüyü engeller ve profilinden geri alır', async ({ page }) => {
-  await login(page, USERS.passengerBornova);
+  await login(page, USERS.passengerBayrakli);
 
   // Puanlama kartı yalnızca biten yolculukta çıkar; yolculuk gerçek, yalnızca "bitti" bilgisi taklit
-  const rides = page.waitForResponse((response) => response.url().endsWith('/api/routes/requests') && response.ok());
+  const rides = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/routes/requests' && response.ok());
   await page.goto('/transport');
   const [ride] = await (await rides).json();
   await page.route('**/api/ratings/pending', (route) =>

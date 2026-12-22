@@ -181,7 +181,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - Konum işleme için ayrı açık rıza.
   - Sürüm ve tarih saklanır. Sürüm değişince mevcut kullanıcıdan uygulama içinde bir kez onay istenir (`TermsGate`).
 - **Profil:** Konum rızası, "Verimi indir" (JSON), "Hesabımı sil".
-  - Silme 30 gün sonra gerçekleşir: kişisel alanlar anonimleştirilir, yolculuk ve ödeme kayıtları anonim kalır.
+  - Silme 30 gün sonra gerçekleşir: her modül kendi kişisel verisini siler (`account/PersonalData`), yolculuk ve ödeme kayıtları kimseye bağlanamadan kalır.
 - **Gece temizliği (03:15):** Süresi dolan silmeler ve 7 günden eski izleme linkleri.
 - **Metinler:** `frontend/public/legal/*.md` (**TASLAK — avukat onayı gerekli**). Sayfalar: `/yasal/aydinlatma`, `/yasal/kosullar`. Avukata sorular: `docs/legal/avukata-sorular.md`.
 - **Uçlar:**
@@ -190,7 +190,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
   - `PUT /api/privacy/location-consent`
   - `GET /api/privacy/export`
   - `POST` ve `DELETE /api/privacy/deletion`
-- **Sürüm:** `PrivacyService.LEGAL_VERSION`. Metin değişince artır; herkesten yeniden onay istenir.
+- **Sürüm:** `privacy/PrivacyService` içindeki `LEGAL_VERSION`. Metin değişince artır; herkesten yeniden onay istenir.
 
 ## Bayraksız altyapı (kapatılmaz)
 - **Güvenli biniş/iniş kuralları** (ESHOT durağı önceliği, otoyol/rampa/hızlı yol eleme): `docs/transport-stop-rules.md`. İzmir saha raporu: `docs/izmir-rota-raporu.md`.
