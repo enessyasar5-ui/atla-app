@@ -21,6 +21,8 @@ public class ReservationResponseDTO {
     private boolean arrivalByCar;
     /** İptal edilince iade edilen tutar (özellik: reservation-cancel). */
     private java.math.BigDecimal refundedAmount;
+    /** İptal edildi, iade hakkı var ama iade henüz gönderilemedi: bekleyen tutar. */
+    private java.math.BigDecimal pendingRefundAmount;
     /** Şu an iptal edilirse tam iade alır mı (etkinliğe ücretsiz iptal süresinden fazla var mı). */
     private boolean freeCancellation;
 }

@@ -36,7 +36,9 @@ export function ReservationCancelCard({ eventId }: { eventId: number }) {
       <p className="rounded-[16px] border border-[var(--kenar)] bg-[var(--kart)] p-3 text-sm text-[var(--baslik)]">
         {done.refundedAmount && done.refundedAmount > 0
           ? t('Rezervasyon iptal edildi. {amount} TL iade edilecek.', { amount: done.refundedAmount })
-          : t('Rezervasyon iptal edildi.')}
+          : done.pendingRefundAmount && done.pendingRefundAmount > 0
+            ? t('Rezervasyon iptal edildi. {amount} TL iaden bekliyor, henüz gönderilmedi.', { amount: done.pendingRefundAmount })
+            : t('Rezervasyon iptal edildi.')}
       </p>
     );
   }

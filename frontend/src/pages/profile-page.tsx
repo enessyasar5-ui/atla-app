@@ -79,6 +79,8 @@ export function ProfilePage() {
       queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
   });
+  const noCompany = (modeMutation.error as { response?: { data?: { code?: string } } } | null)
+    ?.response?.data?.code === 'COMPANY_MEMBERSHIP_REQUIRED';
 
   const stats = useMemo<{ label: string; value: string; accent?: 'puan' | 'ana' | 'ikincil' }[]>(() => {
     const reservations = reservationsQuery.data ?? [];
@@ -107,18 +109,20 @@ export function ProfilePage() {
     const points = (profile.driverRewardProgramEnabled
       ? profile.driverRewardPointBalance
       : 1240 + reservations.length * 180) + (profile.bonusPoints ?? 0); // + davet ödülleri (referral)
-    const subscriptionDaysLeft = 10 + (profile.id % 16); // placeholder 10–25 gün
+    const subscriptionDaysLeft = profile.subscriptionEndDate
+      ? Math.max(0, Math.ceil((new Date(profile.subscriptionEndDate).getTime() - Date.now()) / 86_400_000))
+      : 0;
     // Gerçek ortalama (özellik: trip-rating); henüz puan yoksa "Yeni"
     const userRating = ratingQuery.data?.average != null
       ? `${ratingQuery.data.average.toFixed(1)} (${ratingQuery.data.count})`
       : t('Yeni');
     return [
       { label: POINT_BRAND, value: `${points} P`, accent: 'puan' as const },
-      { label: t('Abonelik'), value: t('{gun} gün', { gun: subscriptionDaysLeft }), accent: 'ikincil' as const },
+      { label: t('Abonelik'), value: subscriptionDaysLeft > 0 ? t('{gun} gün', { gun: subscriptionDaysLeft }) : t('Yok'), accent: 'ikincil' as const },
       activeReservationCard,
       { label: t('Kullanıcı Puanı'), value: userRating, accent: 'ikincil' as const },
     ];
-  }, [t, mode, profile.id, profile.driverRewardPointBalance, profile.driverRewardProgramEnabled, reservationsQuery.data, companyEventsQuery.data, ratingQuery.data]);
+  }, [t, mode, profile.id, profile.subscriptionEndDate, profile.bonusPoints, profile.driverRewardPointBalance, profile.driverRewardProgramEnabled, reservationsQuery.data, companyEventsQuery.data, ratingQuery.data]);
 
   const roleLabel = profile.driverStatus === 'APPROVED' ? t('Surucu') : t('Yolcu');
 
@@ -150,7 +154,7 @@ export function ProfilePage() {
           </div>
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-[var(--baslik)]">{profile.fullName}</h2>
-            <p className="text-sm text-[var(--altmetin)]">{profile.companyName ?? 'Ege Teknoloji Izmir'}</p>
+            <p className="text-sm text-[var(--altmetin)]">{profile.companyName ?? t('Bireysel')}</p>
             <p className="text-sm text-[var(--altmetin)]">{roleLabel}</p>
           </div>
         </div>
@@ -169,6 +173,11 @@ export function ProfilePage() {
             onChange={handleModeChange}
             disabled={modeMutation.isPending}
           />
+          {modeMutation.isError && (
+            <p className="text-xs text-[var(--altmetin)]">
+              {noCompany ? t('Şirket modu için şirket üyeliği gerekli.') : t('Mod değiştirilemedi. Tekrar dene.')}
+            </p>
+          )}
         </div>
       </section>
 

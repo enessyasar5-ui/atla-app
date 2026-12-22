@@ -137,6 +137,26 @@ class AccessControlIT extends ApiIT {
         assertEquals(email, me.path("email").asString(), "başka kullanıcının kaydına geçilememeli");
     }
 
+    /** Eskiden her kayıt olan demo şirketine üye yapılıyordu; şirket yolculukları abonelik istemediği için ücret atlanıyordu. */
+    @Test
+    void newUserHasNoCompanyAndCannotRideWithoutSubscription() {
+        String token = loginToken(registerFreshUser(), "Test-Password-123");
+        JsonNode me = send("GET", "/api/me", token, null, Map.of()).body();
+        assertTrue(me.path("companyId").isMissingNode() || me.path("companyId").isNull(), "kayıt şirket üyeliği vermemeli: " + me);
+        assertEquals("INACTIVE", me.path("subscriptionStatus").asString());
+
+        Response companyMode = send("PATCH", "/api/me/context", token, Map.of("activeContext", "COMPANY"), Map.of());
+        assertEquals(403, companyMode.status(), companyMode.raw());
+        assertEquals("COMPANY_MEMBERSHIP_REQUIRED", companyMode.code());
+        assertEquals(0, send("GET", "/api/events?context=COMPANY", token, null, Map.of()).body().size(),
+                "şirket etkinlikleri görünmemeli");
+
+        long routeId = get("/api/routes/requests", PASSENGER_BAYRAKLI).body().get(0).path("routeOfferId").asLong();
+        Response ride = send("POST", "/api/routes/requests", token, Map.of("routeOfferId", routeId, "requestedSeats", 1), Map.of());
+        assertEquals(403, ride.status(), ride.raw());
+        assertEquals("SUBSCRIPTION_REQUIRED", ride.code());
+    }
+
     @Test
     void shareLinkRevealsOnlyMinimalDriverInfo() {
         Response link = post("/api/safety/share-links", PASSENGER_BAYRAKLI, Map.of("rideRequestId", rideRequestId));

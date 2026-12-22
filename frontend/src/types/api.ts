@@ -41,6 +41,8 @@ export interface ProfileResponse {
   /** Davet/kampanya Atla Puan'ı (özellik: referral) */
   bonusPoints?: number;
   subscriptionStatus: string;
+  /** Geçerli aboneliğin bitişi; yoksa null */
+  subscriptionEndDate?: string | null;
   homeAddress?: string;
   homePlaceId?: string;
   homeLatitude?: number;
@@ -149,6 +151,8 @@ export interface VenueResponse {
 export interface ReservationResponse {
   eventId?: number;
   refundedAmount?: number;
+  /** İade hakkı var ama iade henüz gönderilmedi */
+  pendingRefundAmount?: number;
   freeCancellation?: boolean;
   id: number;
   status: string;

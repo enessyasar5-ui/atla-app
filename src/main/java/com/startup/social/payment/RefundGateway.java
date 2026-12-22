@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import java.math.BigDecimal;
 
 /**
- * Ödeme sağlayıcısına iade isteği. Varsayılan: gerçek para hareketi YOK, yalnızca log (sandbox).
+ * Ödeme sağlayıcısına iade isteği. Varsayılan: gerçek para hareketi yok, bu yüzden "iade edilmedi" (false) döner.
  * iyzico canlı anahtarları gelince bu arayüzü uygulayan bir @Component (iyzico Refund API) eklenir;
  * varsayılan o zaman devre dışı kalır. Bkz. docs/features/README.md → reservation-cancel.
  */
@@ -26,11 +26,11 @@ public interface RefundGateway {
 
         @Bean
         @ConditionalOnMissingBean(RefundGateway.class)
-        RefundGateway sandboxRefundGateway() {
+        RefundGateway notConfiguredRefundGateway() {
             return (transaction, amount) -> {
-                LOGGER.warn("SANDBOX refund: transaction {} amount {} (no real payment provider configured)",
+                LOGGER.error("REFUND NOT SENT: transaction {} amount {} (no payment provider configured)",
                         transaction.getId(), amount);
-                return true;
+                return false;
             };
         }
     }

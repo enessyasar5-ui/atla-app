@@ -167,6 +167,7 @@ public class UserService {
                 .findFirstByUserIdAndStatusOrderByEndDateDesc(user.getId(), "ACTIVE")
                 .filter(subscription -> subscription.getEndDate().isAfter(java.time.LocalDateTime.now()));
         dto.setSubscriptionStatus(activeSubscription.map(Subscription::getStatus).orElse("INACTIVE"));
+        dto.setSubscriptionEndDate(activeSubscription.map(Subscription::getEndDate).orElse(null));
 
         dto.setHomeAddress(user.getHomeAddress());
         dto.setHomePlaceId(user.getHomePlaceId());

@@ -120,6 +120,7 @@ export const TRANSPORT_PAGE_EN: Record<string, string> = {
   'Talep gönderildi. Sürücü onayını bekliyor.': 'Request sent. Waiting for the driver to approve.',
   'Talep gönderilemedi ({status}): {reason}': 'Request could not be sent ({status}): {reason}',
   'Talep gönderilemedi: {reason}': 'Request could not be sent: {reason}',
+  'Yolculuk istemek için aktif aboneliğin olmalı.': 'You need an active subscription to ask for a ride.',
   'Sanal durak kaydedildi. Aktif suruculer olculuyor.': 'Virtual stop saved. Measuring active drivers.',
   'Sanal durak kaydedilemedi.': 'Virtual stop could not be saved.',
   'Talep iptal edildi. Rota değişmiş olabilir; tekrar denemek için "Sürücüleri bul"a bas.': 'Request cancelled. The route may have changed; tap "Find drivers" to retry.',

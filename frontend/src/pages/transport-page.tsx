@@ -2569,6 +2569,10 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
       const data = resp?.data;
       const detail = typeof data === 'string' ? data : (data as { message?: string })?.message;
       const reason = detail ?? (err as Error)?.message ?? t('bilinmeyen hata');
+      if ((data as { code?: string } | undefined)?.code === 'SUBSCRIPTION_REQUIRED') {
+        setMessage(t('Yolculuk istemek için aktif aboneliğin olmalı.'));
+        return;
+      }
       if (detail?.includes('already have an active ride request')) {
         setConfirmMatch(null);
         setMessage(t('Bu sürücüye zaten talep gönderdin; onayını bekliyorsun. "Taleplerim" bölümünden takip edebilir ya da iptal edebilirsin.'));

@@ -67,6 +67,7 @@ export const EVENTS_EN: Record<string, string> = {
   'Katılımı onayla': 'Confirm participation',
   'Beklenmeyen bir hata oluştu (kod: {id}).': 'An unexpected error occurred (code: {id}).',
   'Rezervasyon iptal edildi. {amount} TL iade edilecek.': 'Reservation cancelled. {amount} TL will be refunded.',
+  'Rezervasyon iptal edildi. {amount} TL iaden bekliyor, henüz gönderilmedi.': 'Reservation cancelled. Your refund of {amount} TL is waiting and has not been sent yet.',
   'Rezervasyon iptal edildi.': 'Reservation cancelled.',
   'Bu etkinlikte rezervasyonun var': 'You have a reservation for this event',
   'Şimdi iptal edersen ücretin tamamı iade edilir.': 'Cancel now for a full refund.',

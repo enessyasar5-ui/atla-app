@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "subscription_plans")
@@ -29,4 +30,9 @@ public class SubscriptionPlan {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    /** Bu planla {@code start} anında başlayan dönemin bitişi. */
+    public LocalDateTime periodEnd(LocalDateTime start) {
+        return "WEEKLY".equalsIgnoreCase(intervalType) ? start.plusWeeks(1) : start.plusMonths(1);
+    }
 }

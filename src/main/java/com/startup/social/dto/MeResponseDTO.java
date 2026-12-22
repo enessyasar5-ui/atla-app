@@ -21,6 +21,8 @@ public class MeResponseDTO {
     private int driverRewardPointBalance;
     private int driverRewardPointsPerPassenger;
     private String subscriptionStatus;
+    /** Geçerli aboneliğin bitişi; abonelik yoksa null. */
+    private java.time.LocalDateTime subscriptionEndDate;
     private String homeAddress;
     private String homePlaceId;
     private Double homeLatitude;

@@ -50,10 +50,10 @@ public class SubscriptionService {
         subscription.setUser(user);
         subscription.setPlan(plan);
         subscription.setStatus("PENDING_PAYMENT");
-        subscription.setStartDate(LocalDateTime.now());
-        subscription.setEndDate("WEEKLY".equalsIgnoreCase(plan.getIntervalType())
-                ? LocalDateTime.now().plusWeeks(1)
-                : LocalDateTime.now().plusMonths(1));
+        // Ödeme gelmeden süre işlemez: gerçek başlangıç ve bitiş PaymentService'te, ödeme onaylanınca yazılır.
+        LocalDateTime now = LocalDateTime.now();
+        subscription.setStartDate(now);
+        subscription.setEndDate(now);
         Subscription savedSubscription = subscriptionRepository.save(subscription);
 
         SubscriptionTransaction transaction = new SubscriptionTransaction();

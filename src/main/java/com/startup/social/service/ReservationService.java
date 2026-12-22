@@ -148,7 +148,10 @@ public class ReservationService {
      */
     @Transactional
     public ReservationResponseDTO cancel(User user, Long id) {
-        Reservation reservation = reservationRepository.findById(id)
+        // Kilit sırası ödeme bildirimiyle aynı: önce ödeme, sonra rezervasyon (PaymentService). Ters sıra kilitlenir.
+        com.startup.social.entity.PaymentTransaction transaction = paymentTransactionRepository == null ? null
+                : paymentTransactionRepository.findByReservationIdForUpdate(id).orElse(null);
+        Reservation reservation = reservationRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new NotFoundException("Reservation not found with id: " + id));
         if (!reservation.getUser().getId().equals(user.getId())) {
             throw new NotFoundException("Reservation not found with id: " + id);
@@ -161,8 +164,7 @@ public class ReservationService {
             throw new ConflictException("EVENT_PAST", "Geçmiş etkinliğin rezervasyonu iptal edilemez");
         }
         java.math.BigDecimal refunded = java.math.BigDecimal.ZERO;
-        com.startup.social.entity.PaymentTransaction transaction = paymentTransactionRepository == null ? null
-                : paymentTransactionRepository.findByReservationId(id).orElse(null);
+        java.math.BigDecimal pendingRefund = java.math.BigDecimal.ZERO;
         if (transaction != null && transaction.getStatus() == com.startup.social.entity.PaymentStatus.SUCCEEDED
                 && isFreeCancellation(reservation) && refundGateway != null) {
             java.math.BigDecimal amount = transaction.getPaidPrice() == null ? java.math.BigDecimal.ZERO : transaction.getPaidPrice();
@@ -170,11 +172,14 @@ public class ReservationService {
                 transaction.setStatus(com.startup.social.entity.PaymentStatus.REFUNDED);
                 paymentTransactionRepository.save(transaction);
                 refunded = amount;
+            } else {
+                pendingRefund = amount;
             }
         }
         reservation.setStatus(ReservationStatus.CANCELLED);
         ReservationResponseDTO dto = convertToDTO(reservationRepository.save(reservation));
         dto.setRefundedAmount(refunded);
+        dto.setPendingRefundAmount(pendingRefund);
         return dto;
     }
 

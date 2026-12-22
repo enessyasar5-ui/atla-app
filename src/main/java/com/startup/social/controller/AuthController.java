@@ -4,11 +4,8 @@ import com.startup.social.exception.ConflictException;
 
 import com.startup.social.dto.AuthLoginRequestDTO;
 import com.startup.social.dto.AuthRegisterRequestDTO;
-import com.startup.social.entity.CompanyMembership;
 import com.startup.social.entity.ContextType;
 import com.startup.social.entity.User;
-import com.startup.social.repository.CompanyMembershipRepository;
-import com.startup.social.repository.CompanyRepository;
 import com.startup.social.repository.UserRepository;
 import com.startup.social.security.ClientIpResolver;
 import com.startup.social.security.JwtUtil;
@@ -30,8 +27,6 @@ import java.util.Optional;
 public class AuthController {
 
     private final UserRepository userRepository;
-    private final CompanyRepository companyRepository;
-    private final CompanyMembershipRepository companyMembershipRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final LoginRateLimiter loginRateLimiter;
@@ -42,16 +37,12 @@ public class AuthController {
     public AuthController(UserRepository userRepository,
                           PasswordEncoder passwordEncoder,
                           JwtUtil jwtUtil,
-                          CompanyRepository companyRepository,
-                          CompanyMembershipRepository companyMembershipRepository,
                           LoginRateLimiter loginRateLimiter,
                           ClientIpResolver clientIpResolver,
                           @Value("${app.security.login.ip-max-failures:50}") int ipMaxFailures,
                           @Value("${app.security.login.pair-max-failures:10}") int pairMaxFailures) {
         this.ipMaxFailures = Math.max(1, ipMaxFailures);
         this.pairMaxFailures = Math.max(1, pairMaxFailures);
-        this.companyRepository = companyRepository;
-        this.companyMembershipRepository = companyMembershipRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
@@ -97,18 +88,8 @@ public class AuthController {
             privacyService.recordConsent(savedUser, Boolean.TRUE.equals(request.getAcceptLocation()));
         }
 
-        companyRepository.findByCode("ORNEKSIRKET").ifPresent(company -> {
-            if (companyMembershipRepository.findFirstByUserIdAndActiveTrue(savedUser.getId()).isEmpty()) {
-                CompanyMembership membership = new CompanyMembership();
-                membership.setUser(savedUser);
-                membership.setCompany(company);
-                membership.setDepartment("Genel");
-                membership.setEmployeeTitle("Calisan");
-                membership.setActive(true);
-                companyMembershipRepository.save(membership);
-            }
-        });
-
+        // Kayit olan herkes bireysel baslar. Sirket uyeligi abonelik zorunlulugunu kaldirdigi icin
+        // burada otomatik verilmez (davet kodu / kurumsal e-posta alan adi ile eklenecek).
         return ResponseEntity.ok("User registered successfully");
     }
 
