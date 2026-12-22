@@ -15,11 +15,11 @@
 
 | Check | Before | After |
 |---|---|---|
-| Integration tests | 129 passed | RESULT_IT |
+| Integration tests | 129 passed | 131 passed |
 | Unit tests | 96 passed | 118 passed |
-| Browser tests | 15 passed | RESULT_E2E |
+| Browser tests | 15 passed | 15 passed |
 
-[CI run](RESULT_RUN). The tests set their own time, so they give the same answer at noon and at night.
+[CI run](https://github.com/enessyasar5-ui/atla-app/actions/runs/51202387822). The tests set their own time, so they give the same answer at noon and at night.
 
 **What is still open.**
 
