@@ -10,7 +10,7 @@ Selam! `onurtamer` dalındaki çalışmanı `main`'e birleştirdim, üstüne epe
    - `APP_JWT_SECRET=` **zorunlu.** Üretmek için `python scripts/generate-jwt-secret.py`. Eski varsayılan anahtar artık **hiçbir ortamda kabul edilmiyor**; ayarlamazsan uygulama açılmaz.
    - `APP_SEED_DEMO_DATA_ENABLED=true`: yalnızca yerelde. Demo hesaplar (`demo@…`, `driver@…`, parola `123456`) artık sadece bu ayar açıkken oluşuyor.
    - İsteğe bağlı: `APP_PUSH_VAPID_PUBLIC_KEY` / `APP_PUSH_VAPID_PRIVATE_KEY` (bildirimler için, `python scripts/generate-vapid-keys.py`).
-3. **Veritabanı:** Elle bir şey yapman gerekmiyor. Yeni tablo ve alanlar açılışta kendiliğinden ekleniyor (`ddl-auto=update`).
+3. **Veritabanı:** Artık Flyway yönetiyor (`src/main/resources/db/migration`). Önce yedek al (`scripts/backup-db.ps1`). Eski yerel veritabanında ilk açılışı `APP_JPA_DDL_AUTO=update` ile yap, sonra `validate` yaz.
 4. Uygulama artık proje kökündeki `.env` dosyasını **kendiliğinden okuyor**; ortam değişkenlerini elle vermene gerek yok.
 
 ## 2. Senin dalından ne aldım

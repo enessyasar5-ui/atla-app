@@ -56,7 +56,7 @@ The application is currently a single Spring Boot service with a clear layered s
 
 ## Data and demo strategy
 
-`SocialApplication` seeds a demo company, venue, plans, users, driver, stops, routes, and subscription data on startup. This is useful for investor demos but should eventually move into a dedicated seeded profile or admin tool.
+The `demo` package creates demo accounts and data, only when `APP_SEED_DEMO_DATA_ENABLED=true`. Tables are managed by Flyway (`src/main/resources/db/migration`).
 
 ## Current frontend contract
 

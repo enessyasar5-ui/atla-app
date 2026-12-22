@@ -7,7 +7,7 @@ Her özellik **tek bir ayarla kapatılabilir** ve kendi klasöründe durur, böy
   - Ön yüz bayrakları `GET /api/features` ile öğrenir (`frontend/src/lib/features.ts` → `useFeature('<ad>')`).
   - Kapalı bir özelliğin uç noktası `404 FEATURE_DISABLED` döner; ön yüzdeki bileşeni hiç görünmez.
 - **Silmek:** Aşağıda her özellik için "Silmek için" maddesi var: hangi klasörler silinecek, hangi bağlantı satırları kaldırılacak, hangi tablolar düşürülebilir.
-  - Şema `ddl-auto=update` ile yönetildiği için tablolar kendiliğinden silinmez. İstenirse elle `DROP TABLE`.
+  - Tablolar için `src/main/resources/db/migration` altına `DROP TABLE` içeren yeni bir `V<numara>__<ne>.sql` eklenir. Var olan dosya değiştirilmez.
 
 Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`, `frontend/src/lib/features.ts`.
 

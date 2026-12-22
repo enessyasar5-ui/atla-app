@@ -18,6 +18,7 @@ Backend-first Spring Boot project for a social, events, and shared transport pro
 - `frontend`: React investor-demo frontend
 - `AGENTS.md`: short AI map for repo-specific guidance
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): design, code quality, tests and known weak points
+- [`docs/decisions`](docs/decisions/README.md): the big choices and why
 - [`docs/reports`](docs/reports/README.md): what changed, the proof, and what is still open
 - `docs/api-surface.md`: endpoint and flow summary
 - `docs/architecture.md`: system shape and domain map

@@ -37,7 +37,7 @@ The first goal is not perfection. The goal is a stable base that can absorb freq
 - A committed frontend now exists under `frontend/`.
 - Some endpoints accept JPA entities directly in request bodies.
 - Route DTOs now expose origin/destination IDs and coordinates for map rendering.
-- Seed data lives in `SocialApplication`; useful for demos, but should eventually move behind a profile or dedicated seed component.
+- Demo data lives in the `demo` package and is off by default. Schema changes need a new Flyway file in `src/main/resources/db/migration`.
 - There is little automated test coverage.
 
 ## Best next tasks for another AI

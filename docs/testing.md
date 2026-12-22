@@ -51,6 +51,14 @@ Uygulama gerçek bir portta açılır, istekler gerçek HTTP ile atılır. Güve
 - Profil güncellemesiyle rol ya da puan yazılamaz.
 - Girişsiz izleme sayfası e-posta ya da telefon göstermez, yalnızca sürücünün ilk adını gösterir; link tahmin edilemez uzunlukta.
 
+**`ConcurrencyIT`: aynı anda gelen istekler**
+- Son koltuk ve etkinliğin son yeri iki kişiye verilmez.
+- 24 yanlış PIN aynı anda gelse de yalnızca 5'i değerlendirilir.
+- Yolculuk iki kez tamamlanmaz, puan kaybolmaz, aynı puan iki kez harcanmaz.
+
+**`MigrationIT`**: içi dolu eski bir veritabanı güncellenince veri yerinde kalır.
+**`DemoDataIT`**: demo verisi kurulur ve ikinci açılışta çoğalmaz.
+
 **`PaymentWebhookIT`: ödeme bildirimi**
 - İmzasız ya da yanlış imzalı bildirim reddedilir.
 - Aynı bildirim 7 kez gelse de (6'sı aynı anda) tek dönem abonelik verilir.
@@ -103,5 +111,5 @@ Her push'ta ve her pazartesi 09:00'da çalışır.
 ## Bilinen sınırlar
 
 - Testler yalnızca yazılmış senaryoları yakalar. Yeni bir özellik ya da bulunan her hata yeni bir testle gelmeli.
-- Uçtan uca testler demo verisine dayanır. Demo verisi (`SocialApplication.seedData`) değişirse `e2e/tests/helpers.ts` ve `ApiIT` sabitleri güncellenmeli.
+- Uçtan uca testler demo verisine dayanır. Demo verisi (`demo` paketi) değişirse `e2e/tests/helpers.ts` ve `ApiIT` sabitleri güncellenmeli.
 - Lint bilgi amaçlı (kırmaz): eski kodda hâlâ uyarı ve hata var. Tip kontrolü (`tsc`) ise CI'yı kırar.

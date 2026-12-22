@@ -15,6 +15,8 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 5. **Pickup/drop-off selection** goes through `StopPointSelector` + `RoadClassifier`. Never project onto the raw route without `NoStopRange`s. Rule changes need a case in `RoadClassifierIzmirTest` and must keep `RoadClassifierFieldTest` green.
 6. **Secrets**: never commit `.env`, `*.log`, keys or the ESHOT-derived data changes without the license header. `.gitleaks.toml` allowlists only test values.
 7. **External services are optional**: Google (Routes/Roads/Places), Web Push, SMS, refunds degrade gracefully when unconfigured. Keep that property (tests run with them off). A stand-in must never report success for something that did not happen (`RefundGateway` returns false). Google calls go through `GoogleApiBudget`.
+10. **Route changes take turns**: every change of a ride goes through `TransportService.lockRideRequest` (route row first, then the ride). Never lock a ride before its route (`ConcurrencyIT`).
+11. **Schema**: only through a new Flyway file; never edit one that is on `main`.
 
 ## Where things live
 - Feature flags: `config/FeatureFlags.java` (`app.features.<name>=false` disables; unlisted = on), `GET /api/features`, frontend `lib/features.ts` → `useFeature('<name>')`. Catalog with removal instructions: `docs/features/README.md`.

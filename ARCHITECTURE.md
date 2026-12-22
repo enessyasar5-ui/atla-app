@@ -44,7 +44,7 @@ The tests use 25 saved İzmir routes, so they run without calling Google.
 ## Safety in the code
 
 - **Two people, one last seat:** the event or route row is locked in the database while the seat count is checked, so two requests can't both take the last seat.
-- **Boarding PIN:** it locks after 5 wrong tries, and the driver's app never receives the PIN.
+- **Boarding PIN:** it locks after 5 wrong tries, also when they come at the same moment, and the driver's app never receives the PIN.
 - **Google costs:** `GoogleApiBudget` stops calling Google at a daily limit. Routes and walking distances then use a simpler estimate, and place search returns nothing.
 - **Payment messages:** a message counts once, and only with the right signature and amount. The payment row is locked while this happens.
 - **Default secret:** the app doesn't start with the old JWT key that was public.
@@ -55,25 +55,23 @@ From the CI runs of 22 December 2026:
 
 | Check | Result |
 |---|---|
-| Unit tests | 80 passed |
-| Integration and security tests, with a real MySQL | 41 passed |
+| Unit tests | 79 passed |
+| Integration and security tests, with a real MySQL | 50 passed |
 | Browser tests (Playwright) | 9 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
 | Security scans (secrets, packages, code) | passed |
 
-How it got there: [security report](docs/reports/2026-12-22-security.md).
+How it got there: [reports](docs/reports/README.md). Why it is built like this: [decisions](docs/decisions/README.md).
 
 The integration tests act like an attacker. For example, they send a token signed with the wrong key, or try to cancel another person's ride. More in [docs/testing.md](docs/testing.md) (Turkish).
 
 ## What is still weak
 
 - `TransportService` has about 2,400 lines and does too many jobs. I want to split it into route offers, ride requests and trips.
-- `SocialApplication` also creates the demo data. That should be its own class.
 - Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.
 - Nobody can join a company from the app yet. New users start without one.
 - `RoadClassifier` is all static methods, so it can't be swapped like the interfaces above.
-- The database changes with `ddl-auto=update`. There's no migration tool yet.
 - The login limit and the Google limit are kept in memory, so they only work with one server.
 
 ## Who did what

@@ -4,6 +4,7 @@ One short page for each piece of work: what the problem was, what changed, the p
 
 | Date | Report | Result | State |
 |---|---|---|---|
+| 2026-12-22 | [Foundation 1](2026-12-22-foundation-1.md) | The PIN limit holds against many guesses at once, and Flyway manages the database | draft |
 | 2026-12-22 | [Security, step 1](2026-12-22-security.md) | All CI and security checks are green, and free rides through the demo company are closed | draft |
 
 "Draft" means that I haven't read and approved the text yet.
