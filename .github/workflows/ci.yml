@@ -1,5 +1,5 @@
 # Atla! — her push ve pull request'te otomatik kontrol. Ayrıntı: docs/testing.md
-# Dört iş paralel çalışır; biri kırmızıysa GitHub'da commit'in yanında kırmızı çarpı görünür.
+# Beş iş paralel çalışır; biri kırmızıysa GitHub'da commit'in yanında kırmızı çarpı görünür.
 name: CI
 
 on:
@@ -84,11 +84,56 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Tip kontrolü (tsc)
+        run: npx tsc -b --force
       - name: Derleme (vite build)
         run: npx vite build
       - name: Lint (bilgi amaçlı; eski uyarılar temizlenene kadar kırmaz)
         run: npm run lint
         continue-on-error: true
+
+  container:
+    name: Backend konteyneri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-test-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-test-only"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Backend jar
+        run: mvn -B -ntp -DskipTests package
+      - name: İmaj
+        run: docker build -f docker/backend.Dockerfile -t atla-backend .
+      - name: Root değil
+        run: |
+          uid=$(docker run --rm --entrypoint id atla-backend -u)
+          echo "uid=$uid"
+          test "$uid" != "0"
+      - name: Açılıyor ve yanıt veriyor
+        run: |
+          docker run -d --name backend --network host \
+            -e APP_DB_URL="jdbc:mysql://127.0.0.1:3306/social_db_container?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true" \
+            -e APP_DB_PASSWORD=ci-test-only \
+            -e APP_JWT_SECRET=ci-container-check-only-0123456789-abcdefghijklmnopqrstuvwxyz \
+            atla-backend
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/api/features; then exit 0; fi
+            sleep 2
+          done
+          docker logs backend
+          exit 1
 
   e2e:
     name: Uçtan uca testler (Playwright)
