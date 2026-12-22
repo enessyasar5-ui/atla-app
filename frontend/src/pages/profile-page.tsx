@@ -6,7 +6,7 @@ import { CompanyJoinCard } from '../features/company-invite/company-invite';
 import { ReferralCard } from '../features/referral/referral';
 import { PrivacySettings } from '../features/privacy/privacy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { fetchEvents, fetchReservations, updateContext } from '../lib/api';
 import { POINT_BRAND } from '../lib/points';
 import { useAppStore } from '../store/app-store';
@@ -244,6 +244,12 @@ export function ProfilePage() {
           }
         />
       </section>
+
+      {profile.role === 'ADMIN' && (
+        <Link to="/yonetim" className="block rounded-[14px] border border-[var(--kenar)] bg-[var(--kart)] py-3 text-center text-sm font-semibold text-[var(--baslik)]">
+          {t('Yönetim ekranını aç')}
+        </Link>
+      )}
 
       <CompanyJoinCard companyName={profile.companyName} />
 

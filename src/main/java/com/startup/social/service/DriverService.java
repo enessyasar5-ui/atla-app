@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class DriverService {
@@ -90,6 +91,24 @@ public class DriverService {
             return dto;
         }
         return toResponse(profile);
+    }
+
+    /** Yöneticinin karar vermesi için gerekenler; ev/iş adresi, telefon ve e-posta bilerek yok. */
+    public record PendingApplication(Long id, String fullName, String licenseNumber, String plateNumber, String brandModel,
+                                     String color, Integer seatCount, String insurancePolicyNumber) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<PendingApplication> pendingApplications() {
+        return driverProfileRepository.findAllByStatusOrderByUpdatedAtAsc(DriverApplicationStatus.PENDING_REVIEW).stream()
+                .map(profile -> {
+                    VehicleProfile vehicle = profile.getVehicleProfile();
+                    return new PendingApplication(profile.getId(), profile.getUser().getFullName(), profile.getLicenseNumber(),
+                            vehicle == null ? null : vehicle.getPlateNumber(), vehicle == null ? null : vehicle.getBrandModel(),
+                            vehicle == null ? null : vehicle.getColor(), vehicle == null ? null : vehicle.getSeatCount(),
+                            vehicle == null ? null : vehicle.getInsurancePolicyNumber());
+                })
+                .toList();
     }
 
     @Transactional

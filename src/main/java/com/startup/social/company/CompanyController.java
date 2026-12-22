@@ -37,6 +37,11 @@ class CompanyController {
         return ResponseEntity.ok(companies.join(users.getCurrentUser(), request.code()));
     }
 
+    @GetMapping("/api/admin/companies")
+    ResponseEntity<List<Companies.CompanyView>> list() {
+        return ResponseEntity.ok(companies.list());
+    }
+
     @PostMapping("/api/admin/companies")
     ResponseEntity<Companies.CompanyView> create(@RequestBody CompanyRequest request) {
         return ResponseEntity.ok(companies.create(request.name()));

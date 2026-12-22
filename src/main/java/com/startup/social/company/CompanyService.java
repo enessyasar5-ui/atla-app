@@ -13,6 +13,7 @@ import com.startup.social.repository.CompanyMembershipRepository;
 import com.startup.social.repository.CompanyRepository;
 import com.startup.social.repository.UserRepository;
 import com.startup.social.security.LoginRateLimiter;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,6 +85,12 @@ class CompanyService implements Companies {
         memberships.save(membership);
         limiter.reset(attempts);
         return view(invite.getCompany());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CompanyView> list() {
+        return companies.findAll(Sort.by("name")).stream().map(CompanyService::view).toList();
     }
 
     @Override

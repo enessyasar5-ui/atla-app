@@ -55,12 +55,14 @@ public class DemoData implements ApplicationRunner {
     private final DemoStops demoStops;
     private final DemoRide demoRide;
     private final boolean rideEnabled;
+    private final boolean adminEnabled;
 
     DemoData(CompanyRepository companies, CompanyMembershipRepository memberships, VenueRepository venues,
              UserRepository users, DriverProfileRepository driverProfiles, VehicleProfileRepository vehicles,
              SubscriptionPlanRepository plans, SubscriptionRepository subscriptions, PasswordEncoder passwordEncoder,
              DemoEvents demoEvents, DemoStops demoStops, DemoRide demoRide,
-             @Value("${app.seed.transport-demo.enabled:false}") boolean rideEnabled) {
+             @Value("${app.seed.transport-demo.enabled:false}") boolean rideEnabled,
+             @Value("${app.seed.demo-admin.enabled:false}") boolean adminEnabled) {
         this.companies = companies;
         this.memberships = memberships;
         this.venues = venues;
@@ -74,6 +76,7 @@ public class DemoData implements ApplicationRunner {
         this.demoStops = demoStops;
         this.demoRide = demoRide;
         this.rideEnabled = rideEnabled;
+        this.adminEnabled = adminEnabled;
     }
 
     @Override
@@ -87,6 +90,9 @@ public class DemoData implements ApplicationRunner {
         User demo = user("demo", "Demo Calisan", "05550000001");
         member(demo, company, "Urun", "Uzman");
         subscribe(demo, weekly);
+        if (adminEnabled) {
+            user("yonetici", "Demo Yonetici", "05550000003").setRole("ADMIN");
+        }
         demoEvents.ensure(venue, company);
         demoStops.ensure(company);
 

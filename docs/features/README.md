@@ -93,7 +93,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Uç:** `POST /api/routes/{id}/own-stop`, `POST /api/stop-objections`. Yönetici: `GET /api/admin/stop-objections`, `PATCH /api/admin/stop-objections/{id}` (`APPROVED`, `REJECTED`)
 - **Alan ve tablo:** `ride_requests.own_pickup`, `stop_objections` (V4)
 - **Dosyalar:** `transport/road/OwnStop.java`, `transport/objection/*`, `MatchService.checkOwnStop`, `frontend/src/features/own-stop/*`
-- **Eksik:** Yönetici ekranı yok, yalnızca API. İniş noktası için bu seçenek yok.
+- **Eksik:** İniş noktası için bu seçenek yok.
 
 ## stop-hazards — "Burada araç durulmaz" bildirimi
 - **Ne yapar:**
@@ -119,6 +119,12 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Uç:** `GET /api/events/{id}/rides`
 - **Dosyalar:** `controller/EventRideController.java`, `RouteOffers.toEvent`, `frontend/src/features/event-rides/*`, `transport-page.tsx` (`?to=` okuyan effect).
 
+## admin-page — Yönetim ekranı (`/yonetim`)
+- **Ne yapar:** Bekleyen kararlar tek sayfada: sürücü başvuruları, şikâyetler, durak itirazları, "burada durulmaz" bildirimleri, şirketler ve davet kodları.
+- **Kim görür:** yalnızca `ADMIN`. Asıl koruma sunucuda (`/api/admin/**`); ekran yalnızca gösterir. Kod diğer kullanıcılara indirilmez.
+- **İlk yönetici:** veritabanında elle: `update users set role = 'ADMIN' where email = '...'`. Uygulamadan yönetici olunamaz.
+- **Dosyalar:** `frontend/src/features/admin/*`
+
 ## company-invite — Davet koduyla şirkete katıl
 - **Neden:** Şirket yolculuğu abonelik istemez. Bu yüzden üyelik kendiliğinden verilmez, yalnızca kodla kazanılır.
 - **Ne yapar:**
@@ -129,7 +135,7 @@ Ortak altyapı: `config/FeatureFlags.java`, `controller/FeatureController.java`,
 - **Uç:** `POST /api/company/join`. Yönetici: `POST /api/admin/companies`, `POST|GET /api/admin/companies/{id}/invites`, `DELETE /api/admin/company-invites/{id}`, `GET /api/admin/companies/{id}/members`, `DELETE /api/admin/companies/{id}/members/{userId}`
 - **Tablo:** `company_invites` (V3)
 - **Dosyalar:** `company/*`, `frontend/src/features/company-invite/*`
-- **Eksik:** Yönetici ekranı yok, şimdilik yalnızca API. Test aşamasından sonra kurumsal e-posta ile doğrulama düşünülüyor.
+- **Eksik:** Test aşamasından sonra kurumsal e-posta ile doğrulama düşünülüyor.
 
 ## referral — Davet et, kazan
 - **Ne yapar:**

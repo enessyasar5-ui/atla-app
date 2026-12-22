@@ -16,8 +16,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Locale;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/api/drivers")
 public class DriverController {
 
     private final DriverService driverService;
@@ -28,28 +29,34 @@ public class DriverController {
         this.userService = userService;
     }
 
-    @GetMapping("/me")
+    @GetMapping("/api/drivers/me")
     public ResponseEntity<DriverProfileResponseDTO> myProfile() {
         return ResponseEntity.ok(driverService.getMyProfile(userService.getCurrentUser()));
     }
 
-    @PostMapping("/applications")
+    @PostMapping("/api/drivers/applications")
     public ResponseEntity<DriverProfileResponseDTO> apply(@RequestBody @Valid DriverApplicationRequestDTO request) {
         return ResponseEntity.ok(driverService.apply(userService.getCurrentUser(), request));
     }
 
-    @PatchMapping("/applications/{id}/status")
+    /** Onay bekleyenler. Yol /api/admin altında olduğu için ROLE_ADMIN ister (SecurityConfig). */
+    @GetMapping("/api/admin/driver-applications")
+    public ResponseEntity<List<DriverService.PendingApplication>> pendingApplications() {
+        return ResponseEntity.ok(driverService.pendingApplications());
+    }
+
+    @PatchMapping("/api/drivers/applications/{id}/status")
     public ResponseEntity<DriverProfileResponseDTO> updateStatus(@PathVariable Long id, @RequestParam String status) {
         DriverApplicationStatus nextStatus = EnumParam.parse(DriverApplicationStatus.class, status, "status");
         return ResponseEntity.ok(driverService.updateStatus(id, nextStatus));
     }
 
-    @PostMapping("/me/point-redemptions")
+    @PostMapping("/api/drivers/me/point-redemptions")
     public ResponseEntity<DriverProfileResponseDTO> redeemPoints(@RequestBody @Valid DriverPointRedemptionRequestDTO request) {
         return ResponseEntity.ok(driverService.redeemPoints(userService.getCurrentUser(), request));
     }
 
-    @PatchMapping("/me/commute-locations")
+    @PatchMapping("/api/drivers/me/commute-locations")
     public ResponseEntity<DriverProfileResponseDTO> updateCommuteLocations(@RequestBody @Valid DriverCommuteLocationRequestDTO request) {
         return ResponseEntity.ok(driverService.updateCommuteLocations(userService.getCurrentUser(), request));
     }

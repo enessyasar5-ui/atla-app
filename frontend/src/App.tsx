@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import { AppShell } from './components/app-shell';
@@ -9,6 +10,9 @@ import { TransportPage } from './pages/transport-page';
 import { useAppStore } from './store/app-store';
 import { TripWatchPage } from './features/trip-safety/trip-safety';
 import { LegalPage } from './features/privacy/privacy';
+
+// Yalnızca yönetici açar; diğer kullanıcılar bu kodu indirmez
+const AdminPage = lazy(() => import('./features/admin/admin-page'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,6 +48,7 @@ export default function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/transport" element={<TransportPage />} />
             <Route path="/events" element={<EventsPage />} />
+            <Route path="/yonetim" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
             <Route path="/events/:eventId" element={<EventDetailPage />} />
           </Route>
         </Routes>

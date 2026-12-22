@@ -2,6 +2,7 @@ import { CORE_EN } from './translations/core';
 import { EVENTS_EN } from './translations/events';
 import { TRANSPORT_VIEWS_EN } from './translations/transport-views';
 import { TRANSPORT_PAGE_EN } from './translations/transport-page';
+import { ADMIN_EN } from './translations/admin';
 
 /**
  * Türkçe kaynak metin -> İngilizce karşılık sözlüğü.
@@ -13,4 +14,5 @@ export const EN: Record<string, string> = {
   ...EVENTS_EN,
   ...TRANSPORT_VIEWS_EN,
   ...TRANSPORT_PAGE_EN,
+  ...ADMIN_EN,
 };

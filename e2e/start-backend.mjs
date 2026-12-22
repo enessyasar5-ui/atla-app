@@ -41,6 +41,7 @@ const env = {
   APP_JPA_DDL_AUTO: 'validate',
   APP_SEED_DEMO_DATA_ENABLED: 'true',
   APP_SEED_TRANSPORT_DEMO_ENABLED: 'true',
+  APP_SEED_DEMO_ADMIN_ENABLED: 'true',
   APP_JWT_SECRET: 'e2e-tests-only-secret-0123456789-abcdefghijklmnopqrstuvwxyz-0123',
   // Dış servisler kapalı: ücretsiz, kotasız, her seferinde aynı sonuç
   APP_GOOGLE_MAPS_API_KEY: '',

@@ -25,6 +25,8 @@ public interface Companies {
 
     // --- yönetici
 
+    List<CompanyView> list();
+
     CompanyView create(String name);
 
     InviteView invite(Long companyId, Integer maxUses, Integer validDays);
