@@ -79,11 +79,12 @@ public class ReferralService {
         if (inviter == null || Boolean.TRUE.equals(passenger.getReferralRewarded())) {
             return;
         }
-        passenger.setReferralRewarded(true);
-        passenger.setBonusPoints(orZero(passenger.getBonusPoints()) + REWARD_POINTS);
-        inviter.setBonusPoints(orZero(inviter.getBonusPoints()) + REWARD_POINTS);
-        userRepository.save(passenger);
-        userRepository.save(inviter);
+        // Toplama veritabanında yapılır: aynı kişinin davetlileri aynı anda inerse puan kaybolmaz, ödül iki kez verilmez.
+        if (userRepository.markReferralRewarded(passenger.getId()) == 0) {
+            return;
+        }
+        userRepository.addBonusPoints(Math.min(passenger.getId(), inviter.getId()), REWARD_POINTS);
+        userRepository.addBonusPoints(Math.max(passenger.getId(), inviter.getId()), REWARD_POINTS);
         LOGGER.info("Referral reward: inviter {} and invitee {} got {} points", inviter.getId(), passenger.getId(), REWARD_POINTS);
     }
 
@@ -104,9 +105,5 @@ public class ReferralService {
             }
         }
         throw new IllegalStateException("Could not generate a unique invite code");
-    }
-
-    private static int orZero(Integer value) {
-        return value == null ? 0 : value;
     }
 }

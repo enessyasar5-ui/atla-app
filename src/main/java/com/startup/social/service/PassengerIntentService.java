@@ -22,6 +22,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -101,55 +102,45 @@ public class PassengerIntentService {
                 .map(this::toResponse);
     }
 
-    /**
-     * Niyeti iptal eder.
-     */
+    /** Niyeti iptal eder. Bir sürücü çoktan aldıysa yolculuk talebi iptal edilmelidir. */
     @Transactional
     public void cancelIntent(User passenger, Long intentId) {
-        PassengerIntent intent = intentRepository.findById(intentId)
-                .orElseThrow(() -> new NotFoundException("Niyet bulunamadı: " + intentId));
+        PassengerIntent intent = lock(intentId);
         if (!intent.getPassenger().getId().equals(passenger.getId())) {
             throw new ForbiddenException("Bu niyet size ait değil");
         }
+        if (intent.getStatus() == PassengerIntentStatus.ACCEPTED) {
+            throw new ConflictException("ALREADY_ACCEPTED", "Bir sürücü seni aldı; yolculuğu iptal edebilirsin");
+        }
         intent.setStatus(PassengerIntentStatus.CANCELLED);
-        intentRepository.save(intent);
     }
 
     /**
-     * Sürücü bir niyeti kabul etmek istediğinde: niyeti ve sürücünün aktif rotasını
-     * doğrular, RideRequest oluşturmak için gereken veriyi döner. RideRequest üretimi
-     * controller'da RideRequests ile yapılır (rota ve sefer modülleri zaten bu servise
-     * bağımlı olduğundan döngüye girmemek için burada üretmiyoruz).
+     * Sürücü bekleyen yolcuyu alır. Niyet kilitlenir ve bir daha kimse alamaz. Çağıranın işlemi (transaction)
+     * içinde çalışır: yolculuk talebi oluşturulamazsa niyet de beklemede kalır (bkz. RideRequests.acceptWaiting).
      */
-    @Transactional(readOnly = true)
-    public AcceptancePlan planDriverAcceptance(User driver, Long intentId) {
-        PassengerIntent intent = intentRepository.findById(intentId)
-                .orElseThrow(() -> new NotFoundException("Niyet bulunamadı: " + intentId));
-        if (intent.getStatus() == PassengerIntentStatus.CANCELLED
-                || intent.getStatus() == PassengerIntentStatus.EXPIRED) {
-            throw new ConflictException("Bu niyet artık aktif değil");
+    @Transactional(propagation = Propagation.MANDATORY)
+    public AcceptancePlan claim(User driver, Long intentId) {
+        PassengerIntent intent = lock(intentId);
+        boolean waiting = intent.getStatus() == PassengerIntentStatus.OPEN || intent.getStatus() == PassengerIntentStatus.MATCHED;
+        if (!waiting || intent.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new ConflictException("NOT_WAITING", "Bu yolcu artık beklemiyor");
         }
         TripSession active = tripSessionRepository
                 .findFirstByDriver_IdAndStatusOrderByStartedAtDesc(driver.getId(), TripSessionStatus.STARTED)
                 .orElseThrow(() -> new ConflictException("NO_ACTIVE_TRIP", "Aktif sürüşünüz yok"));
-        RouteOffer route = active.getRouteOffer();
-        if (route == null) {
-            throw new ConflictException("NO_ACTIVE_TRIP", "Aktif rota bulunamadı");
-        }
+        Long routeOfferId = active.getRouteOffer().getId();
+        intent.setStatus(PassengerIntentStatus.ACCEPTED);
+        intent.setMatchedRouteOfferId(routeOfferId);
         return new AcceptancePlan(
-                intent.getPassenger(), route.getId(),
+                intent.getPassenger(), routeOfferId,
                 intent.getPickupLatitude(), intent.getPickupLongitude(),
                 intent.getDropoffLatitude(), intent.getDropoffLongitude());
     }
 
-    /** Niyeti ACCEPTED işaretler (RideRequest başarıyla oluşturulup onaylandıktan sonra). */
-    @Transactional
-    public void markAccepted(Long intentId, Long routeOfferId) {
-        intentRepository.findById(intentId).ifPresent(intent -> {
-            intent.setStatus(PassengerIntentStatus.ACCEPTED);
-            intent.setMatchedRouteOfferId(routeOfferId);
-            intentRepository.save(intent);
-        });
+    private PassengerIntent lock(Long intentId) {
+        return intentRepository.findByIdForUpdate(intentId)
+                .orElseThrow(() -> new NotFoundException("Niyet bulunamadı: " + intentId));
     }
 
     /** Sürücü kabulü için gereken veri (passenger + aktif rota + ham koordinatlar). */

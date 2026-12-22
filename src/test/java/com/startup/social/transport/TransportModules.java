@@ -12,6 +12,7 @@ import com.startup.social.repository.RouteOfferRepository;
 import com.startup.social.repository.StopSuggestionRepository;
 import com.startup.social.repository.SubscriptionRepository;
 import com.startup.social.repository.TripSessionRepository;
+import com.startup.social.repository.UserRepository;
 import com.startup.social.repository.VirtualStopRepository;
 import com.startup.social.service.DriverPointService;
 import com.startup.social.service.PassengerIntentService;
@@ -61,7 +62,7 @@ class TransportModules {
         FeatureFlags features = mock(FeatureFlags.class);
         lenient().when(features.isEnabled(anyString())).thenReturn(true);
         People people = new People(memberships, driverProfiles);
-        RouteBookings bookings = RequestWiring.bookings(rideRequests, points);
+        RouteBookings bookings = RequestWiring.bookings(rideRequests, points, mock(ReferralService.class));
         RouteTrips routeTrips = TripWiring.routeTrips(tripSessions);
         stops = StopWiring.stops(virtualStops, suggestions, people);
         offers = OfferWiring.offers(routes, events, geometry, bookings, routeTrips, stops, people, intents, features, mock(RoadRules.class), json);
@@ -70,6 +71,6 @@ class TransportModules {
                 mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class),
                 mock(StopObjections.class), features);
         requests = RequestWiring.requests(rideRequests, subscriptions, offers, bookings, trips, matches, stops, people,
-                points, mock(ReferralService.class), mock(PushService.class), features);
+                points, mock(ReferralService.class), mock(PushService.class), features, intents, mock(UserRepository.class));
     }
 }

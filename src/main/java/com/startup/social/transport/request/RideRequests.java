@@ -13,6 +13,9 @@ import java.util.List;
  */
 public interface RideRequests {
 
+    /** Sürücü, yol kenarında bekleyen yolcuyu alır: onaylı talep oluşur ve o yolcuyu başka sürücü alamaz. */
+    RideRequestResponseDTO acceptWaiting(User driver, Long intentId);
+
     RideRequestResponseDTO create(User passenger, RideRequestCreateRequestDTO request);
 
     /** Onaylı sürücüye rotalarına gelen talepler, diğer herkese kendi talepleri. PIN'i yalnızca yolcu görür. */

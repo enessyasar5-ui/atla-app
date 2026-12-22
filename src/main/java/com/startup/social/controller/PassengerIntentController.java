@@ -4,10 +4,7 @@ import jakarta.validation.Valid;
 
 import com.startup.social.dto.PassengerIntentRequestDTO;
 import com.startup.social.dto.PassengerIntentResponseDTO;
-import com.startup.social.dto.RideRequestCreateRequestDTO;
 import com.startup.social.dto.RideRequestResponseDTO;
-import com.startup.social.entity.RideRequestStatus;
-import com.startup.social.entity.User;
 import com.startup.social.service.PassengerIntentService;
 import com.startup.social.transport.request.RideRequests;
 import com.startup.social.service.UserService;
@@ -58,24 +55,6 @@ public class PassengerIntentController {
      */
     @PostMapping("/{id}/accept")
     public ResponseEntity<RideRequestResponseDTO> acceptIntent(@PathVariable Long id) {
-        User driver = userService.getCurrentUser();
-        PassengerIntentService.AcceptancePlan plan = intentService.planDriverAcceptance(driver, id);
-
-        RideRequestCreateRequestDTO dto = new RideRequestCreateRequestDTO();
-        dto.setRouteOfferId(plan.routeOfferId());
-        dto.setRequestedSeats(1);
-        dto.setPickupLatitude(plan.pickupLatitude());
-        dto.setPickupLongitude(plan.pickupLongitude());
-        dto.setDestinationLatitude(plan.dropoffLatitude());
-        dto.setDestinationLongitude(plan.dropoffLongitude());
-        dto.setPickupName("Yakında yolcu binişi");
-        dto.setDestinationName("Yakında yolcu inişi");
-
-        // Yolcu adına PENDING oluştur, sürücü olarak APPROVED'a çek (mevcut mantık yeniden kullanılır).
-        RideRequestResponseDTO created = rideRequests.create(plan.passenger(), dto);
-        RideRequestResponseDTO approved = rideRequests.changeStatus(
-                driver, created.getId(), RideRequestStatus.APPROVED);
-        intentService.markAccepted(id, plan.routeOfferId());
-        return ResponseEntity.ok(approved);
+        return ResponseEntity.ok(rideRequests.acceptWaiting(userService.getCurrentUser(), id));
     }
 }

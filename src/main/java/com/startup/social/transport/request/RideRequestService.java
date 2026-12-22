@@ -24,7 +24,9 @@ import com.startup.social.feature.push.PushService;
 import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.repository.SubscriptionRepository;
+import com.startup.social.repository.UserRepository;
 import com.startup.social.service.DriverPointService;
+import com.startup.social.service.PassengerIntentService;
 import com.startup.social.transport.match.Matches;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
@@ -65,10 +67,13 @@ class RideRequestService implements RideRequests {
     private final ReferralService referrals;
     private final PushService pushes;
     private final FeatureFlags features;
+    private final PassengerIntentService intents;
+    private final UserRepository users;
 
     RideRequestService(RideRequestRepository rideRequests, SubscriptionRepository subscriptions, RouteOffers routes,
                        RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
-                       DriverPointService points, ReferralService referrals, PushService pushes, FeatureFlags features) {
+                       DriverPointService points, ReferralService referrals, PushService pushes, FeatureFlags features,
+                       PassengerIntentService intents, UserRepository users) {
         this.rideRequests = rideRequests;
         this.subscriptions = subscriptions;
         this.routes = routes;
@@ -81,6 +86,8 @@ class RideRequestService implements RideRequests {
         this.referrals = referrals;
         this.pushes = pushes;
         this.features = features;
+        this.intents = intents;
+        this.users = users;
     }
 
     @Transactional
@@ -379,13 +386,30 @@ class RideRequestService implements RideRequests {
         rideRequest.setStatus(RideRequestStatus.CANCELLED);
         rideRequest.setNoShow(true);
         User passenger = rideRequest.getPassenger();
-        passenger.setNoShowCount((passenger.getNoShowCount() == null ? 0 : passenger.getNoShowCount()) + 1);
+        users.addNoShow(passenger.getId());
         RideRequest saved = rideRequests.save(rideRequest);
         routes.redraw(saved.getRouteOffer());
         push(passenger.getId(), "Sürücü seni bulamadı",
                 "Sürücü durakta 3 dakika bekledi ve yoluna devam etti. Tekrarlayan gelmemeler hesabını kısıtlayabilir.",
                 "noshow-" + saved.getId());
         return toRideRequestResponse(saved, driver);
+    }
+
+    @Override
+    @Transactional
+    public RideRequestResponseDTO acceptWaiting(User driver, Long intentId) {
+        PassengerIntentService.AcceptancePlan plan = intents.claim(driver, intentId);
+        RideRequestCreateRequestDTO request = new RideRequestCreateRequestDTO();
+        request.setRouteOfferId(plan.routeOfferId());
+        request.setRequestedSeats(1);
+        request.setPickupLatitude(plan.pickupLatitude());
+        request.setPickupLongitude(plan.pickupLongitude());
+        request.setDestinationLatitude(plan.dropoffLatitude());
+        request.setDestinationLongitude(plan.dropoffLongitude());
+        request.setPickupName("Yakında yolcu binişi");
+        request.setDestinationName("Yakında yolcu inişi");
+        RideRequestResponseDTO created = create(plan.passenger(), request);
+        return changeStatus(driver, created.getId(), RideRequestStatus.APPROVED);
     }
 
     /** Önce rota kilitlenir, talep ondan sonra okunur: aynı anda gelen ikinci istek güncel durumu görür. */

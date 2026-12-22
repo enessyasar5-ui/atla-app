@@ -4,6 +4,7 @@ One short page for each piece of work: what the problem was, what changed, the p
 
 | Date | Report | Result | State |
 |---|---|---|---|
+| 2026-12-22 | [Accept once](2026-12-22-accept-once.md) | The "accept" button for waiting passengers works now, and only one driver can use it | draft |
 | 2026-12-22 | [Invites and own stop](2026-12-22-invites-and-own-stop.md) | Employees join with a code, and passengers can choose their own stop | draft |
 | 2026-12-22 | [Transport modules](2026-12-22-transport-modules.md) | The 2,403-line class is five modules now, and one part was deleted and written again | draft |
 | 2026-12-22 | [Foundation 1](2026-12-22-foundation-1.md) | The PIN limit holds against many guesses at once, and Flyway manages the database | draft |

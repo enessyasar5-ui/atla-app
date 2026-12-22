@@ -4,6 +4,7 @@ import com.startup.social.dto.RouteGeometryPointDTO;
 import com.startup.social.entity.RideRequest;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.repository.RideRequestRepository;
+import com.startup.social.feature.referral.ReferralService;
 import com.startup.social.service.DriverPointService;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.road.NoStopRange;
@@ -22,10 +23,12 @@ class RideBookings implements RouteBookings {
 
     private final RideRequestRepository rideRequests;
     private final DriverPointService points;
+    private final ReferralService referrals;
 
-    RideBookings(RideRequestRepository rideRequests, DriverPointService points) {
+    RideBookings(RideRequestRepository rideRequests, DriverPointService points, ReferralService referrals) {
         this.rideRequests = rideRequests;
         this.points = points;
+        this.referrals = referrals;
     }
 
     @Override
@@ -104,6 +107,7 @@ class RideBookings implements RouteBookings {
             if (r.getStatus() == RideRequestStatus.APPROVED) {
                 r.setStatus(RideRequestStatus.COMPLETED);
                 points.awardPointsForCompletedRide(r);
+                referrals.onRideCompleted(r);
             } else {
                 r.setStatus(RideRequestStatus.CANCELLED);
             }
