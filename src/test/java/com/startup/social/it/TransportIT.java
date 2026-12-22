@@ -170,9 +170,9 @@ class TransportIT extends TransportScenario {
         assertFalse(backwards.path("requestable").asBoolean());
         assertEquals("ROUTE_ORDER_MISMATCH", backwards.path("rejectionReason").asString());
 
-        JsonNode farAway = match(passenger, driver, 38.3000, 26.9000, DROP_LAT, DROP_LNG);
+        JsonNode farAway = match(passenger, driver, 38.6200, 26.9000, DROP_LAT, DROP_LNG);
         assertFalse(farAway.path("requestable").asBoolean());
-        assertEquals("NO_SAFE_STOP_POINT", farAway.path("rejectionReason").asString());
+        assertEquals("PICKUP_TOO_FAR", farAway.path("rejectionReason").asString());
 
         requestSeat(subscribedPassenger(), driver.routeId());
         assertEquals("NO_SEATS", match(passenger, driver, PICKUP_LAT, PICKUP_LNG, DROP_LAT, DROP_LNG).path("rejectionReason").asString());

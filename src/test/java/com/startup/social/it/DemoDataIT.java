@@ -40,6 +40,10 @@ class DemoDataIT extends ApiIT {
 
     @Test
     void startingAgainDoesNotCreateAnythingTwice() {
+        // Paylaşılmış demo yolculuğu: eskiden bu durumda uygulama ikinci kez açılmıyordu
+        long oldRide = approvedRide().path("id").asLong();
+        assertEquals(200, post("/api/safety/share-links", PASSENGER_BAYRAKLI, java.util.Map.of("rideRequestId", oldRide)).status());
+
         List<Long> before = List.of(users.count(), companies.count(), events.count(), stops.count());
 
         demoData.run(null);
@@ -47,7 +51,7 @@ class DemoDataIT extends ApiIT {
         List<Long> after = List.of(users.count(), companies.count(), events.count(), stops.count());
         assertEquals(before.subList(0, 3), after.subList(0, 3));
         assertTrue(after.get(3) <= before.get(3), "durak çoğalmamalı");
-        approvedRide();
+        assertTrue(approvedRide().path("id").asLong() != oldRide, "yeni demo yolculuğu başlamalı");
     }
 
     private JsonNode approvedRide() {

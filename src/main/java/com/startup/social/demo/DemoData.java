@@ -104,7 +104,7 @@ public class DemoData implements ApplicationRunner {
         User bayrakli = user("yolcu.bayrakli", "Bayrakli Test Yolcusu", "05550000084");
         List<User> all = List.of(driver, driver800, koprualti, anadolu, bornova, bayrakli);
 
-        demoRide.removeOld(all);
+        demoRide.closeOld(all);
         member(driver, company, "Operasyon", "Surucu");
         driver(driver, "34DRIVER2026", "35ORN001", 3, true, 8, 64);
         DriverProfile profile = driver(driver800, "35ESHOT800", "35ORN800", 4, false, 12, 120);
