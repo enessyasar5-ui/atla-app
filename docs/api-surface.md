@@ -119,3 +119,35 @@ Active trip fields that remain on route responses:
 5. Initialize payment or subscription checkout.
 6. List stops and routes.
 7. Create ride requests or stop suggestions.
+
+## Error handling (API)
+
+Every error response has the same JSON shape:
+
+```json
+{ "timestamp": "...", "status": 409, "error": "Conflict", "code": "EVENT_FULL", "message": "...", "fieldErrors": {}, "traceId": "a1b2c3d4" }
+```
+
+| Status | Meaning | Example `code` |
+|---|---|---|
+| 400 | Invalid input (missing/invalid field, malformed JSON, unknown value) | `VALIDATION_FAILED` (+ `fieldErrors`), `MALFORMED_REQUEST`, `INVALID_PARAMETER`, `INVALID_CONTEXT`, `BAD_REQUEST` |
+| 401 | Not signed in or token invalid | `UNAUTHORIZED` |
+| 403 | Signed in but not allowed | `FORBIDDEN`, `DRIVER_NOT_APPROVED`, `DRIVER_PROFILE_REQUIRED`, `COMPANY_MEMBERSHIP_REQUIRED`, `OTHER_COMPANY`, `SUBSCRIPTION_REQUIRED` |
+| 404 | Record not found | `NOT_FOUND` |
+| 409 | Valid request that conflicts with the current state | `EVENT_FULL`, `ALREADY_RESERVED`, `EVENT_PAST`, `EMAIL_IN_USE`, `PLATE_IN_USE`, `TRIP_NOT_STARTED`, `NOT_ENOUGH_SEATS`, `ALREADY_REQUESTED`, `CANDIDATE_EXPIRED`, `CONFLICT` |
+| 429 | Too many login attempts | — |
+| 500 | Unexpected error (a bug) | `INTERNAL_ERROR` + `traceId` |
+
+Rules for backend code (package `com.startup.social.exception`):
+
+- Throw `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException` or `ConflictException`.
+  An optional first argument sets the `code`: `new ConflictException("EVENT_FULL", "Event capacity is full")`.
+- Do **not** throw `IllegalStateException` / `IllegalArgumentException` for user errors: any exception that is not one
+  of the classes above is treated as a bug and returns 500.
+- Parse enum values from the client with `EnumParam.parse(Type.class, raw, "field")` (unknown value → 400, not 500).
+- Database unique-key violations return 409 automatically.
+- A 500 response contains only a generic message and a random 8-character `traceId`; no SQL, stack trace, class name,
+  path or user data. Search the server log for `traceId=<id>` to find the details. Raw SQL messages are not logged
+  for unique-key violations (only the constraint name), because they can contain personal data.
+
+Frontend code should branch on `code`, not on the `message` text (see `apiError()` in `frontend/src/lib/api.ts`).

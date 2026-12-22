@@ -1,133 +1,59 @@
-# Social
+# Atla!
 
-Backend-first Spring Boot project for a social, events, and shared transport product. The current codebase already covers auth, events, reservations, subscriptions, driver flows, stops, and route offers. The next milestone is to put a real frontend on top of this API without losing the ability to iterate quickly with AI help.
+**You drive to work anyway. Somebody near you goes the same way.** Atla brings the two together, for people who work in İzmir. It isn't a taxi: the driver makes the trip anyway, and nobody drives for a living here.
 
-## Current state
+Status: working prototype, no real users yet. There is no real payment and no SMS provider, and the app says so where it matters.
 
-- Full-stack demo baseline. Spring Boot backend and a Vite + React frontend now live in the same repository.
-- Database: MySQL
-- Runtime: Java 21
-- Build: Maven
-- Auth: JWT bearer token
-- Demo data: off by default, see "Demo accounts"
+## What it does
 
-## Project layout
+- **Find a ride.** The app compares your way with the drivers on the road, and shows where to get in and how far you walk.
+- **A safe place to get in.** Never on a motorway, a ramp, a bridge or in a tunnel. A bus stop comes first. You can also choose your own place, and the app checks it.
+- **Get into the right car.** You have a PIN, the driver types it in. You can share your trip with somebody you trust.
+- **Companies.** Employees join with an invite code. Company rides are only for colleagues.
+- **Events.** Reserve a place and go there together.
+- **Atla points.** Drivers earn them for passengers and spend them at partner venues. They never become money.
 
-- `src/main/java/com/startup/social`: application code
-- `src/main/resources`: Spring Boot config
-- `frontend`: React investor-demo frontend
-- `AGENTS.md`: short AI map for repo-specific guidance
-- [`ARCHITECTURE.md`](ARCHITECTURE.md): design, code quality, tests and known weak points
-- [`docs/decisions`](docs/decisions/README.md): the big choices and why
-- [`docs/reports`](docs/reports/README.md): what changed, the proof, and what is still open
-- `docs/api-surface.md`: endpoint and flow summary
-- `docs/architecture.md`: system shape and domain map
-- `docs/ai-handoff.md`: rules and context for another AI
-- `docs/design-tokens.md`: UI palette and product tone
-- `docs/roadmap.md`: current phase and next work
-- `docs/task-template.md`: copyable task format for another AI
-- `scripts/maven.ps1`: local Maven wrapper for Windows
-- `scripts/run-backend.ps1`: starts the backend with local settings
+## How it's built
 
-## Environment variables
+Java 21, Spring Boot 4.1, MySQL and Flyway in the backend. React and TypeScript in the frontend. Live positions go over WebSocket.
 
-Copy `.env.example` into your own shell environment or IntelliJ Run Configuration.
+It's one app with clear modules. Each module has one interface, its own tables and a half-page README, and a test checks the borders. The idea: if a module doesn't work, I delete it and write it again, and the tests tell me when it's right.
 
-- `APP_DB_URL`
-- `APP_DB_USERNAME`
-- `APP_DB_PASSWORD`
-- `APP_PORT`
-- `APP_CORS_ALLOWED_ORIGINS`
-- `APP_JWT_SECRET`
-- `APP_JPA_DDL_AUTO`
-- `APP_JPA_SHOW_SQL`
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the code is built, and what is still weak
+- [docs/decisions](docs/decisions/README.md): the big choices and why
+- [docs/reports](docs/reports/README.md): what changed, the proof, and what is still open
+- [docs/testing.md](docs/testing.md): the tests (Turkish)
 
-## Local run
+On every push, CI runs the unit tests, the integration tests with a real MySQL, browser tests and four security scans.
 
-Windows PowerShell:
+## Run it
 
-```powershell
-$env:APP_DB_PASSWORD='your-mysql-password'
-.\scripts\run-backend.ps1
-```
+You need Java 21, Node 24 and MySQL 8.
 
-Build only:
+1. Copy `.env.example` to `.env` and set `APP_DB_PASSWORD` and `APP_JWT_SECRET` (`python scripts/generate-jwt-secret.py` makes one).
+2. For demo data, set `APP_SEED_DEMO_DATA_ENABLED=true` and `APP_SEED_TRANSPORT_DEMO_ENABLED=true`. Only for local use: the password of these accounts is `123456`.
+3. Start the backend (Windows PowerShell):
 
-```powershell
-$env:APP_DB_PASSWORD='your-mysql-password'
-.\scripts\maven.ps1 clean compile
-```
+   ```powershell
+   .\scripts\run-backend.ps1
+   ```
 
-Frontend development server:
+4. Start the frontend:
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-LAN test on another device:
+5. Open `http://localhost:5173` and sign in as `demo@ornek-sirket.example` or `driver800@ornek-sirket.example`.
 
-```powershell
-# Backend
-$env:APP_DB_PASSWORD='your-mysql-password'
-.\scripts\run-backend.ps1
+The app also works without a Google key. The routes are then only a straight line.
 
-# Frontend
-cd frontend
-npm run dev
-```
+With Docker: build the backend jar and the frontend first, then run `docker compose up -d --build` and open `http://localhost:8088`.
 
-Then open `http://<your-computer-ip>:5173` from a phone or another laptop on the same Wi-Fi.
-The frontend will call `http://<your-computer-ip>:8080` automatically unless `VITE_API_BASE_URL` is set.
+## Who made this
 
-## Demo accounts
+Atla is my project. [onurtamer](https://github.com/onurtamer) wrote important parts of the backend security. I work with an AI assistant (Claude Code), and the reports say what it did.
 
-Created only when `APP_SEED_DEMO_DATA_ENABLED=true` (local and test use). The company is made up:
-
-- `demo@ornek-sirket.example` / `123456`
-- `driver@ornek-sirket.example` / `123456`
-
-## Priority next steps
-
-1. Replace direct entity request bodies in some controllers with dedicated request DTOs.
-2. Add a thin automated test layer for auth, event listing, and reservation flow.
-3. Add demo-safe empty states and walkthrough notes for every key screen.
-4. Tighten frontend data refresh and edge-case handling.
-5. Add Swagger/OpenAPI for faster AI onboarding.
-
-## Docker ports
-
-`docker-compose.yml` reads `FRONTEND_PORT` (8088) and `BACKEND_PORT` (8081, bound to 127.0.0.1 only) from `.env`. Run a second copy on the same machine with a different project name, e.g. `docker compose -p social-dev up -d --build`.
-
-## Error handling (API)
-
-Every error response has the same JSON shape:
-
-```json
-{ "timestamp": "...", "status": 409, "error": "Conflict", "code": "EVENT_FULL", "message": "...", "fieldErrors": {}, "traceId": "a1b2c3d4" }
-```
-
-| Status | Meaning | Example `code` |
-|---|---|---|
-| 400 | Invalid input (missing/invalid field, malformed JSON, unknown value) | `VALIDATION_FAILED` (+ `fieldErrors`), `MALFORMED_REQUEST`, `INVALID_PARAMETER`, `INVALID_CONTEXT`, `BAD_REQUEST` |
-| 401 | Not signed in or token invalid | `UNAUTHORIZED` |
-| 403 | Signed in but not allowed | `FORBIDDEN`, `DRIVER_NOT_APPROVED`, `DRIVER_PROFILE_REQUIRED`, `COMPANY_MEMBERSHIP_REQUIRED`, `OTHER_COMPANY`, `SUBSCRIPTION_REQUIRED` |
-| 404 | Record not found | `NOT_FOUND` |
-| 409 | Valid request that conflicts with the current state | `EVENT_FULL`, `ALREADY_RESERVED`, `EVENT_PAST`, `EMAIL_IN_USE`, `PLATE_IN_USE`, `TRIP_NOT_STARTED`, `NOT_ENOUGH_SEATS`, `ALREADY_REQUESTED`, `CANDIDATE_EXPIRED`, `CONFLICT` |
-| 429 | Too many login attempts | — |
-| 500 | Unexpected error (a bug) | `INTERNAL_ERROR` + `traceId` |
-
-Rules for backend code (package `com.startup.social.exception`):
-
-- Throw `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException` or `ConflictException`.
-  An optional first argument sets the `code`: `new ConflictException("EVENT_FULL", "Event capacity is full")`.
-- Do **not** throw `IllegalStateException` / `IllegalArgumentException` for user errors: any exception that is not one
-  of the classes above is treated as a bug and returns 500.
-- Parse enum values from the client with `EnumParam.parse(Type.class, raw, "field")` (unknown value → 400, not 500).
-- Database unique-key violations return 409 automatically.
-- A 500 response contains only a generic message and a random 8-character `traceId`; no SQL, stack trace, class name,
-  path or user data. Search the server log for `traceId=<id>` to find the details. Raw SQL messages are not logged
-  for unique-key violations (only the constraint name), because they can contain personal data.
-
-Frontend code should branch on `code`, not on the `message` text (see `apiError()` in `frontend/src/lib/api.ts`).
+The bus stops come from the open data portal of the İzmir Metropolitan Municipality.
