@@ -12,19 +12,19 @@
 ## Contract
 
 - **Java:** `RouteOffers`. It asks other modules with `RouteBookings` (passengers) and `RouteTrips` (running trips).
-- **HTTP:** `/api/routes` (list, mine, create, seats, preview, candidates), `GET /api/events/{id}/rides`
+- **HTTP:** `GET /api/routes`, `GET /api/routes/mine`, `POST /api/routes`, `PATCH /api/routes/{id}/seats`, `POST /api/routes/preview`, `POST /api/routes/candidates`, `GET /api/events/{id}/rides`
 - **Table:** `route_offers`
 - **Flag:** `event-rides`
 - **Errors:** `CANDIDATE_EXPIRED`, `DRIVER_PROFILE_REQUIRED`, `DRIVER_NOT_APPROVED`
-- **Needs:** `stop`, `road`, `pairing`, `waiting`, `event`, `driver`
+- **Needs:** `account`, `stop`, `road`, `pairing`, `waiting`, `event`, `shared`
 - **Inside:** `RoutePath` (the line), `RouteCandidates` (the choices), `RouteViews` and `HomeArea` (who sees what)
 
 ## Must stay true
 
 - Seats never go below the booked ones: `TransportIT`
 - The home can't be found with any field: not with the line, the distance, the stop number or the offset: `DriverHomeIT`, `HomeAreaTest`
-- The area comes from a fixed grid. A circle around the home would give the home away, because the middle is the home.
-- The saved workplace and the place of an event are not hidden.
+- The area comes from a fixed grid. A circle around the home would give the home away, because the middle is the home: `HomeAreaTest`
+- The saved workplace is not hidden, the passenger gets out there: `DriverHomeIT`. The place of an event is not hidden either (not tested).
 
 ## Delete and rewrite when
 

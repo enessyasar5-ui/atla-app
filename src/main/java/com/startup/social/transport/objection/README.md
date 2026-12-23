@@ -15,7 +15,7 @@
 - **Table:** `stop_objections`
 - **Flag:** `own-stop`
 - **Errors:** `TOO_MANY_OBJECTIONS`, `INVALID_STATUS`
-- **Needs:** `road`, `audit`, `notice`
+- **Needs:** `account`, `road`, `shared`, `audit`, `notice`
 
 ## Must stay true
 

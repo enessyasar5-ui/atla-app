@@ -12,12 +12,12 @@
 - **Java:** `Notices`
 - **HTTP:** `GET /api/notices`, `POST /api/notices/read`
 - **Table:** `user_notices`
-- **Needs:** `feature/push`
+- **Needs:** `account`, `feature/push`
 - **Screen:** `frontend/src/features/notices`
 
 ## Must stay true
 
-- Only fixed texts. Nobody can send free text to a person.
+- Only fixed texts. Nobody can send free text to a person: `NoticesTest`
 - The reported person never gets a message about a report: `DecisionIT`
 
 ## Delete and rewrite when

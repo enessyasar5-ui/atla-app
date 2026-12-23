@@ -21,19 +21,12 @@ import type {
   RouteMatchResponse,
   RouteOfferCreatePayload,
   RouteOfferResponse,
-  RoutePreviewPayload,
-  RoutePreviewResponse,
   RegisterPayload,
   ReservationResponse,
   StopSuggestionPayload,
   TripSessionResponse,
-  VenueResponse,
   VirtualStopResponse,
 } from '../types/api';
-
-interface FetchRoutesOptions {
-  activeOnly?: boolean;
-}
 
 const contextMap: Record<AppMode, 'INDIVIDUAL' | 'COMPANY'> = {
   individual: 'INDIVIDUAL',
@@ -99,11 +92,6 @@ export async function fetchDriverProfile() {
   return data;
 }
 
-export async function updateDriverCommuteLocations(payload: DriverCommuteLocationPayload) {
-  const { data } = await api.patch<DriverProfileResponse>('/api/drivers/me/commute-locations', payload);
-  return data;
-}
-
 export async function updatePassengerCommuteLocations(payload: DriverCommuteLocationPayload) {
   const { data } = await api.patch<ProfileResponse>('/api/me/commute-locations', payload);
   return data;
@@ -146,11 +134,6 @@ export async function fetchEventDetail(eventId: number) {
   return data;
 }
 
-export async function fetchVenues() {
-  const { data } = await api.get<VenueResponse[]>('/api/venues');
-  return data;
-}
-
 export async function fetchReservations() {
   const { data } = await api.get<ReservationResponse[]>('/api/reservations');
   return data;
@@ -166,23 +149,8 @@ export async function createReservation(eventId: number, packageId?: number, byC
   return data;
 }
 
-export async function fetchRoutes(mode: AppMode, options?: FetchRoutesOptions) {
-  const { data } = await api.get<RouteOfferResponse[]>('/api/routes', {
-    params: {
-      context: contextMap[mode],
-      activeOnly: options?.activeOnly,
-    },
-  });
-  return data;
-}
-
 export async function fetchMyRoutes() {
   const { data } = await api.get<RouteOfferResponse[]>('/api/routes/mine');
-  return data;
-}
-
-export async function previewRoute(payload: RoutePreviewPayload) {
-  const { data } = await api.post<RoutePreviewResponse>('/api/routes/preview', payload);
   return data;
 }
 
@@ -243,13 +211,6 @@ export async function confirmBoarding(rideRequestId: number) {
   return data;
 }
 
-export async function fetchStops(mode: AppMode) {
-  const { data } = await api.get<VirtualStopResponse[]>('/api/stops', {
-    params: { context: contextMap[mode] },
-  });
-  return data;
-}
-
 export async function createStopSuggestion(payload: StopSuggestionPayload) {
   const { data } = await api.post<VirtualStopResponse>('/api/stops/suggestions', payload);
   return data;
@@ -259,15 +220,6 @@ export async function createStopSuggestion(payload: StopSuggestionPayload) {
 export async function createIntent(payload: PassengerIntentRequestPayload) {
   const { data } = await api.post<PassengerIntentResponse>('/api/intents', payload);
   return data;
-}
-
-export async function fetchMyIntent() {
-  const { data } = await api.get<PassengerIntentResponse | ''>('/api/intents/me');
-  return data || null; // backend açık niyet yoksa 204 (boş gövde) döner
-}
-
-export async function cancelIntent(intentId: number) {
-  await api.delete(`/api/intents/${intentId}`);
 }
 
 /** Sürücü, yakındaki bir niyeti kabul eder → onaylı RideRequest'e dönüşür. */

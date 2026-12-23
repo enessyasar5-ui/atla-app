@@ -5,7 +5,7 @@ import { apiError, createReservation, fetchEventDetail } from '../lib/api';
 import { useT } from '../lib/i18n';
 import type { TFunction } from '../lib/i18n';
 import { pointsFromTl } from '../lib/points';
-import { getEventImage } from '../mock/events';
+import { eventImage } from '../lib/event-image';
 import type { EventResponse, ReservationResponse } from '../types/api';
 import { ReservationCancelCard } from '../features/reservation-cancel/reservation-cancel';
 import { EventRides } from '../features/event-rides/event-rides';
@@ -150,7 +150,7 @@ export function EventDetailPage() {
       {/* Hero */}
       <section className="overflow-hidden rounded-[18px] border border-[var(--kenar)] bg-[var(--kart)]">
         <div className="relative h-[210px]">
-          <img src={getEventImage(event)} alt={event.title} className="h-full w-full object-cover" />
+          <img src={eventImage(event.id)} alt={event.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(28,26,23,0.85)] via-[rgba(28,26,23,0.2)] to-transparent" />
           <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-[rgba(28,26,23,0.55)] px-3 py-1 text-xs text-white">
             {meta.icon} {t(meta.label)}

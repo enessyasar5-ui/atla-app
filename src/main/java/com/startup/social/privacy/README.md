@@ -20,7 +20,7 @@
 ## Must stay true
 
 - After the deletion, the person is in no table, also not in new ones: `AccountIT`
-- One module that fails doesn't stop the others.
+- One person who can't be deleted doesn't stop the others, and nobody is deleted by half: `PrivacyServiceTest`
 
 ## Delete and rewrite when
 

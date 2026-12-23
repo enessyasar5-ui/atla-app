@@ -134,6 +134,9 @@ class DriverIT extends TransportScenario {
         assertEquals(200, call("PATCH", "/api/routes/" + driver.routeId() + "/end", driver.token(), null).status());
         assertEquals(200, call("POST", "/api/routes/" + driver.routeId() + "/start", driver.token(), null).status());
         assertEquals("MATCHED", sql.queryForObject("select status from passenger_intents where id = ?", String.class, first));
+        // Rotanın geçtiği nokta kayıtlı ama yolcuya söylenmez: sürücünün evinin önü olabilir
+        assertEquals(1, sql.queryForObject("select count(*) from passenger_intents where id = ? and snapped_pickup_latitude is not null", Integer.class, first));
+        assertTrue(call("GET", "/api/intents/me", passenger, null).body().path("snappedPickupLatitude").isNull());
 
         long second = waiting(passenger);
         assertEquals(409, accept(driver, first).status(), "yolcu yeni istek açtı, eskisi alınamaz");

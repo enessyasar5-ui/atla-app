@@ -2,6 +2,7 @@ package com.startup.social.transport.road;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,6 +34,12 @@ class RoadRulesTest {
         assertFalse(isNoStop("MERGE", "İzmir-Çanakkale Yolu/D550 girin"));
         assertFalse(isNoStop("TURN_RIGHT", "Kumru Sk. yönünde sağa dönün"));
         assertFalse(isNoStop("TURN_LEFT", "Yüzbaşı İbrahim Hakkı Cd. yönünde sola dönün"));
+    }
+
+    /** Karar: Altınyol büyük bir yol, bir kısmı hızlı, bir kısmı cadde. Yasak değil, şüpheli. */
+    @Test
+    void altinyol_isUnclearAndNotForbidden() {
+        assertEquals(RoadClass.DOUBTFUL, RULES.classify(new RouteStep(0, 0, "MERGE", "Altınyol Cd. yönünde ilerleyin")));
     }
 
     @Test

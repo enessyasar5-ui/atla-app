@@ -12,7 +12,7 @@
 - **Java:** `Stops`
 - **HTTP:** `GET /api/stops`
 - **Tables:** `virtual_stops`, `stop_suggestions`
-- **Needs:** `shared` (company membership)
+- **Needs:** `account`, `road`, `shared`
 
 ## Must stay true
 

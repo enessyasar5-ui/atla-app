@@ -18,10 +18,11 @@
 - **Error:** `INVALID_SUBSCRIPTION`
 - **Used by:** `request`, `live`, `notice`
 - **Screen:** `frontend/src/features/push`, `frontend/public/sw.js`
+- **Needs:** `account`
 
 ## Must stay true
 
-- An error here never stops a ride.
+- An error here never stops a ride: `PushServiceTest`
 - A device is deleted only by its owner: `RideFeaturesIT`
 - The encryption follows RFC 8291: `WebPushCryptoTest`
 

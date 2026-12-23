@@ -12,11 +12,12 @@
 - **Java:** `Decisions`
 - **HTTP:** `GET /api/admin/decisions`
 - **Table:** `admin_decisions`
+- **Needs:** `account`
 
 ## Must stay true
 
 - The decision and the line are saved together or not at all: `DecisionIT`
-- The code can only add lines, never change or delete them.
+- The code can only add lines, never change or delete them: `DecisionRepositoryTest`
 
 ## Delete and rewrite when
 

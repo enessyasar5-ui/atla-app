@@ -18,7 +18,7 @@
 - **Flag:** `own-stop`
 - **Reasons:** `NO_SEATS`, `PICKUP_TOO_FAR`, `DESTINATION_TOO_FAR`, `ROUTE_ORDER_MISMATCH`, `NO_SAFE_STOP_POINT`, `ROUTE_GEOMETRY_MISSING`
 - **Errors:** `OWN_STOP_FORBIDDEN`, `OWN_STOP_NEEDS_CONFIRMATION`
-- **Needs:** `trip`, `offer`, `stop`, `road`, `objection`, `waiting`, `pairing`, `feature/hazard`
+- **Needs:** `trip`, `offer`, `stop`, `road`, `shared`, `objection`, `waiting`, `pairing`, `feature/hazard`
 
 ## Must stay true
 

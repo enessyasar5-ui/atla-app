@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { fetchEvents } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { pointsFromTl } from '../lib/points';
-import { getEventImage } from '../mock/events';
+import { eventImage } from '../lib/event-image';
 import { useAppStore } from '../store/app-store';
 import { UI_ANIMATIONS_ENABLED } from '../lib/motion';
 import type { TFunction } from '../lib/i18n';
@@ -202,7 +202,7 @@ export function EventsPage() {
           onClick={() => navigate(`/events/${featured.id}`)}
         >
           <div className="relative h-[168px]">
-            <img src={getEventImage(featured)} alt={featured.title} className="h-full w-full object-cover" />
+            <img src={eventImage(featured.id)} alt={featured.title} className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-[rgba(28,26,23,0.8)] to-transparent" />
             <div className="absolute left-4 right-4 top-4 flex items-start justify-between">
               <span className="flex items-center gap-1.5 rounded-full bg-[rgba(28,26,23,0.55)] px-3 py-1 text-xs text-white">
@@ -258,7 +258,7 @@ export function EventsPage() {
               </div>
 
               <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[12px]">
-                <img src={getEventImage(event)} alt={event.title} className="h-full w-full object-cover" />
+                <img src={eventImage(event.id)} alt={event.title} className="h-full w-full object-cover" />
               </div>
 
               <div className="min-w-0 flex-1 space-y-1">

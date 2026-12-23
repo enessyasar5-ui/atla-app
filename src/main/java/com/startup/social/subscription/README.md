@@ -13,7 +13,7 @@
 - **Java:** `Subscriptions`
 - **HTTP:** `GET /api/subscriptions/plans`, `POST /api/subscriptions/checkout/init`
 - **Tables:** `subscription_plans`, `subscriptions`, `subscription_transactions`
-- **Needs:** `payment`
+- **Needs:** `account`, `payment`
 
 ## Must stay true
 

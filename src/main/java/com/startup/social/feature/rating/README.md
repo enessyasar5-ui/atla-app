@@ -15,7 +15,7 @@
 - **Tables:** `trip_ratings`, `user_reports`
 - **Flag:** `trip-rating`
 - **Errors:** `NOT_RATEABLE`, `ALREADY_RATED`, `INVALID_RATING`, `INVALID_REPORT`
-- **Needs:** `transport/request` (`RideLookup`), `driver`, `audit`, `notice`
+- **Needs:** `account`, `transport/request` (read only, with RideLookup), `driver`, `audit`, `notice`
 - **Screen:** `frontend/src/features/trip-rating`
 
 ## Must stay true

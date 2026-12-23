@@ -15,14 +15,14 @@
 - **WebSocket:** `/topic/driver/{id}/passenger-intents`
 - **Table:** `passenger_intents`
 - **Errors:** `NOT_WAITING`, `NO_ACTIVE_TRIP`, `ALREADY_ACCEPTED`
-- **Needs:** `road`, `pairing`, `driver`
+- **Needs:** `account`, `road`, `pairing`, `shared`
 
 ## Must stay true
 
 - A person has one wish at a time: `DriverIT`
 - One driver takes it, also when two press at the same moment: `ConcurrencyIT`
 - The distance is measured to the line, not to the corners, and the direction counts: `RouteFitTest`
-- Before the yes, the passenger doesn't see where the route passes. It could be the driver's home.
+- Before the yes, the passenger doesn't see where the route passes. It could be the driver's home: `DriverIT`
 
 ## Delete and rewrite when
 

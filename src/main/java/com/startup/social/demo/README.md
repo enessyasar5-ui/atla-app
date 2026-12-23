@@ -15,7 +15,7 @@
 
 ## Must stay true
 
-- Off by default, because everybody knows the password `123456`. CI checks this with the container.
+- Off by default, because everybody knows the password `123456`: `DemoDefaultsTest`. CI also tries to log in to a fresh container.
 - A second start changes nothing: `DemoDataIT`
 - The app never uses this package: `ModuleBoundaryTest`
 

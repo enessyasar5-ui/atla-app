@@ -120,7 +120,6 @@ export interface EventResponse {
   id: number;
   title: string;
   description: string;
-  imageUrl?: string;
   eventDate: string;
   capacity: number;
   prepaidAmount: number;
@@ -135,17 +134,8 @@ export interface EventResponse {
   reservedCount?: number;
   remainingCapacity?: number;
   packages?: EventPackage[];
-  highlight?: string;
   chainLabel?: string;
   stages?: EventStage[];
-}
-
-export interface VenueResponse {
-  id: number;
-  name: string;
-  address: string;
-  contactEmail: string;
-  acceptsDriverPoints: boolean;
 }
 
 export interface ReservationResponse {
@@ -317,33 +307,7 @@ export interface PlaceResult {
   longitude: number;
 }
 
-export interface RoutePreviewPayload {
-  context: 'INDIVIDUAL' | 'COMPANY';
-  originStopId: number;
-  destinationStopId: number;
-}
-
 export type RouteOfferCreatePayload = RouteDraftPayload;
-
-export interface RoutePreviewResponse {
-  context?: 'INDIVIDUAL' | 'COMPANY';
-  departureTime?: string;
-  availableSeats?: number;
-  companyOnly?: boolean;
-  originStopId?: number;
-  originStopName?: string;
-  originLatitude?: number;
-  originLongitude?: number;
-  destinationStopId?: number;
-  destinationStopName?: string;
-  destinationLatitude?: number;
-  destinationLongitude?: number;
-  routeEncodedPolyline?: string | null;
-  routePath?: RouteGeometryPoint[];
-  routeDistanceMeters?: number | null;
-  routeDurationSeconds?: number | null;
-  routingProvider?: string | null;
-}
 
 export interface RouteMatchPayload {
   context: 'INDIVIDUAL' | 'COMPANY';
@@ -494,14 +458,6 @@ export interface StopSuggestionPayload {
   longitude: number;
   routeOfferId?: number;
   reason: string;
-}
-
-export interface PackageOption {
-  id: string;
-  name: string;
-  detail: string;
-  price: number;
-  recommended?: boolean;
 }
 
 export interface PassengerIntentRequestPayload {

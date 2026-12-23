@@ -17,7 +17,7 @@
 - **Table:** `ride_requests`
 - **Flag:** `boarding-pin`. When it is off, the passenger confirms the boarding.
 - **Errors:** `TRIP_NOT_STARTED`, `ALREADY_REQUESTED`, `NOT_ENOUGH_SEATS`, `SUBSCRIPTION_REQUIRED`, `MEET_OTHERS`, `NOT_AVAILABLE`, `WRONG_PIN`, `PIN_LOCKED`, `WAIT_NOT_OVER`
-- **Needs:** `match`, `trip`, `offer`, `stop`, `pairing`, `waiting`, `subscription`, `driver`, `feature/referral`, `feature/push`
+- **Needs:** `account`, `match`, `trip`, `offer`, `stop`, `road`, `shared`, `pairing`, `waiting`, `subscription`, `driver`, `feature/referral`, `feature/push`
 
 ## Must stay true
 
@@ -25,7 +25,7 @@
 - Only the passenger sees the PIN. Five wrong PINs lock it: `AccessControlIT`
 - Without boarding there are no points: `TransportIT`
 - Before the yes and after the ride, the passenger sees only the area of the driver's home: `DriverHomeIT`
-- Lock the route first (`RouteOffers.lock`), then read the ride.
+- Lock the route first (`RouteOffers.lock`), then read the ride. The order itself is not tested, `ConcurrencyIT` tests what it protects.
 
 ## Delete and rewrite when
 

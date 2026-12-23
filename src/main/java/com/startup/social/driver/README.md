@@ -15,14 +15,14 @@
 - **HTTP:** `/api/drivers/me`, `/api/drivers/applications`, `GET /api/admin/driver-applications`
 - **Tables:** `driver_profiles`, `vehicle_profiles`, `driver_point_transactions`
 - **Errors:** `PLATE_IN_USE`, `DRIVER_PROFILE_REQUIRED`, `DRIVER_NOT_APPROVED`, `NOT_ENOUGH_POINTS`
-- **Needs:** `transport/road`, `event` (venues), `audit`, `notice`
+- **Needs:** `account`, `transport/road`, `event` (venues), `audit`, `notice`
 
 ## Must stay true
 
 - Only an admin approves: `AccessControlIT`, `AdminIT`
 - Points can't be used twice and don't get lost: `ConcurrencyIT`
 - A person who applies again is marked, so the admin sees it: `DecisionIT`
-- Points never become money. This keeps the app away from being a taxi.
+- Points never become money. This keeps the app away from being a taxi. It is a decision, not tested: don't add an address that pays out.
 
 ## Delete and rewrite when
 

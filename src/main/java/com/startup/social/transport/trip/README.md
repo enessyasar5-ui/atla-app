@@ -14,7 +14,7 @@
 - **HTTP:** `POST /api/routes/{id}/start`, `PATCH /api/routes/{id}/end`
 - **Table:** `trip_sessions`
 - **Errors:** `TRIP_ALREADY_ACTIVE`, `NO_ACTIVE_TRIP`
-- **Needs:** `offer`, `waiting`, `driver`
+- **Needs:** `account`, `offer`, `waiting`, `shared`
 
 ## Must stay true
 

@@ -22,7 +22,7 @@
 
 - If in doubt, the app doesn't stop: `RoadRulesTest`, `RoadRulesFieldTest`
 - Motorway, ramp, bridge, tunnel and junction are always "never": `RoadRulesIzmirTest`
-- Altınyol is unclear, not forbidden. This is a decision of the owner.
+- Altınyol is unclear, not forbidden. This is a decision of the owner: `RoadRulesTest`
 - It knows nothing about drivers and passengers: `ModuleBoundaryTest`
 
 ## Delete and rewrite when

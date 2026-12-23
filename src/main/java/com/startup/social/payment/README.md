@@ -22,7 +22,7 @@
 - The same message counts once, also when it comes 10 times at once: `PaymentWebhookIT`
 - A wrong amount changes nothing: `PaymentWebhookIT`
 - It knows no other module: `ModuleBoundaryTest`
-- A stand-in never says that money was sent.
+- A stand-in never says that money was sent: `RefundGatewayTest`
 
 ## Delete and rewrite when
 

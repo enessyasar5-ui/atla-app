@@ -11,11 +11,11 @@
 ## Contract
 
 - **Java:** `Events`, `Venues`, `Reservations`
-- **HTTP:** `/api/events`, `/api/venues`, `/api/reservations`, `POST /api/payments/checkout/init`
+- **HTTP:** `GET /api/events`, `POST /api/events`, `GET /api/events/{id}`, `/api/venues`, `/api/reservations`, `POST /api/payments/checkout/init`
 - **Tables:** `events`, `event_packages`, `event_stages`, `venues`, `reservations`, `payment_transactions`
 - **Settings:** `APP_RESERVATIONS_PAY_WITHIN_MINUTES`, `APP_RESERVATIONS_FREE_CANCEL_HOURS`
 - **Errors:** `EVENT_FULL`, `EVENT_PAST`, `ALREADY_RESERVED`, `PACKAGE_REQUIRED`, `RESERVATION_EXPIRED`, `NOT_CANCELLABLE`
-- **Needs:** `payment`, company membership
+- **Needs:** `account`, `payment`
 - **Screens:** `frontend/src/pages/event-detail-page.tsx`, `frontend/src/features/reservation-cancel`
 
 ## Must stay true

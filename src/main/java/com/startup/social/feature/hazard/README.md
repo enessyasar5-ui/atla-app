@@ -15,7 +15,7 @@
 - **Table:** `stop_hazard_reports`
 - **Flag:** `stop-hazards`
 - **Errors:** `INVALID_LOCATION`, `INVALID_STATUS`
-- **Needs:** `transport/road`, `driver`, `audit`, `notice`
+- **Needs:** `account`, `transport/road`, `driver`, `audit`, `notice`
 - **Screen:** `frontend/src/features/stop-hazards`
 
 ## Must stay true
