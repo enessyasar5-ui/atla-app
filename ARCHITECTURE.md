@@ -69,7 +69,7 @@ The integration tests act like an attacker. For example, they send a token signe
 
 ## What is still weak
 
-- The screens are not split like the server. `transport-page.tsx` has more than 3,000 lines.
+- The ride screen is split like the server (`frontend/src/features`). The event and profile pages are not split yet.
 - Nobody can pay in the app yet, so every place at a paid event is free again after 30 minutes.
 - Three older classes still read a table of another module.
 - Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.

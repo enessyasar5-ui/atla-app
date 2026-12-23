@@ -29,14 +29,14 @@ Never delete user data, a Flyway file that is on `main`, a test, or the git hist
 
 | Feature | Module | Flag | Screen |
 |---|---|---|---|
-| Ask for a seat, PIN, no-show | `transport/request` | `boarding-pin` | `pages/transport-page.tsx`, `features/boarding-pin` |
-| Find a driver, choose my own stop | `transport/match` | `own-stop` | `pages/transport-page.tsx`, `features/own-stop` |
-| Publish a route, hide the driver's home, drive to an event | `transport/offer` | `event-rides` | `pages/transport/driver-screen.tsx`, `features/event-rides` |
-| Start and end a trip | `transport/trip` | | `pages/transport/driver-screen.tsx` |
-| Live position, "the driver left the route" | `transport/live` | `route-deviation` | `pages/transport-page.tsx` |
+| Ask for a seat, PIN, no-show | `transport/request` | `boarding-pin` | `features/ride-passenger`, `features/ride-driver`, `features/boarding-pin` |
+| Find a driver, choose my own stop | `transport/match` | `own-stop` | `features/ride-passenger`, `features/own-stop` |
+| Publish a route, hide the driver's home, drive to an event | `transport/offer` | `event-rides` | `features/ride-driver`, `features/event-rides` |
+| Start and end a trip | `transport/trip` | | `features/ride-driver` |
+| Live position, "the driver left the route" | `transport/live` | `route-deviation` | `features/live-location` |
 | Safe places to stop, night rule | `transport/road` | `night-rule` | |
 | "This forbidden place is fine" | `transport/objection` | `own-stop` | `features/own-stop` |
-| Wait for a driver who passes | `transport/waiting` | | `pages/transport-page.tsx` |
+| Wait for a driver who passes | `transport/waiting` | | `features/ride-passenger` |
 | Block a person, not always the same two | `transport/pairing` | `user-block`, `repeat-limit` | `features/user-block` |
 | Stops | `transport/stop` | | |
 | Ratings and reports | `feature/rating` | `trip-rating` | `features/trip-rating` |
@@ -48,7 +48,7 @@ Never delete user data, a Flyway file that is on `main`, a test, or the git hist
 | Consent, my data, delete my account | `privacy` | | `features/privacy` |
 | My profile | `profile` | | `pages/profile-page.tsx` |
 | Company and invite codes | `company` | `company-invite` | `features/company-invite` |
-| Driver application, points | `driver` | | `pages/transport-page.tsx`, `pages/profile-page.tsx` |
+| Driver application, points | `driver` | | `features/ride-driver`, `pages/profile-page.tsx` |
 | Events, places, cancellation | `event` | | `pages/events-page.tsx`, `pages/event-detail-page.tsx`, `features/reservation-cancel` |
 | Subscription | `subscription` | | `pages/profile-page.tsx` |
 | Money messages, refunds | `payment` | | |
@@ -58,6 +58,21 @@ Never delete user data, a Flyway file that is on `main`, a test, or the git hist
 
 The admin page (`/yonetim`, `features/admin`) has no rules of its own. The first admin is made by hand in the database: `update users set role = 'ADMIN' where email = '...'`.
 
+## Parts of the ride screen
+
+These folders have a page of their own, in the same form. They belong to no server module, or to several.
+
+| Folder | What |
+|---|---|
+| `features/ride-passenger` | The screen of a passenger |
+| `features/ride-driver` | The screen of a driver |
+| `features/map` | Everything that talks to Google Maps |
+| `features/live-location` | The live lines between driver and passengers |
+| `features/place-picker` | The window to choose a place |
+| `features/commute` | Home and work |
+
+The scenarios in `e2e/screens` say if a new version does the same as the old one.
+
 ## Turn a feature off
 
 Set `APP_FEATURES_<NAME>=false`, for example `APP_FEATURES_TRIP_RATING=false`. A flag that isn't in the settings is on. The server answers `404 FEATURE_DISABLED`, and the screen hides the part (`useFeature('<name>')` in `lib/features.ts`). Turn it off first. Delete it later, when nobody misses it.
@@ -66,7 +81,6 @@ To remove it completely: delete the module and the screen folder, follow the com
 
 ## What is not separate yet
 
-- **`pages/transport-page.tsx` has more than 3,000 lines.** The passenger screen, the map and part of the driver screen are in one file. It can't be deleted and written again in one step like a server module. It has to be split first.
 - `controller/RouteController` and `controller/StopController` serve several modules. They have no rules inside.
 - `service/GoogleApiBudget` and `service/GooglePlacesService` have no contract yet.
 - `TopicSubscriptionGuard`, `WaitingService` and `ReferralService` still read a table of another module. `ModuleBoundaryTest` has the list, and it can only get shorter.

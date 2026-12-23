@@ -2,7 +2,7 @@
 
 The ride screen, played like a person would, with a fake server, a fake map, a fake live connection, a fake position and a clock that stands still. No backend, no database, no Google key. Nothing leaves the computer.
 
-They are the ruler for `frontend/src/pages/transport-page.tsx` and for everything that is cut out of it. If you delete a part of the screen and write it again, these must stay green **without a change**.
+They are the ruler for `ride-passenger`, `ride-driver`, `map`, `live-location`, `place-picker` and `commute` in `frontend/src/features`. If you delete a part of the screen and write it again, these must stay green **without a change**.
 
 | File | What |
 |---|---|

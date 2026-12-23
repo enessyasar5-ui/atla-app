@@ -13,7 +13,6 @@ State: 23 December 2026. Draft.
 ## Next
 
 - Password reset and e-mail check (needs an e-mail service)
-- Split the ride screen (`transport-page.tsx`), so that it can be deleted and written again too
 - An approved driver should also be able to ride as a passenger
 - Mobile app: Capacitor first, Kotlin later ([decision 003](decisions/003-mobile-capacitor-first.md))
 

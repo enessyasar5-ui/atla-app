@@ -5,7 +5,7 @@ import path from 'node:path';
 import { OUT, run, withCopy } from './versions.mjs';
 
 const BREAKS = [
-  { name: 'cancel sends nothing', scenario: '06', find: 'onClick={() => onCancel(request.id)}', put: 'onClick={() => undefined}' },
+  { name: 'cancel sends nothing', scenario: '06', file: 'my-requests.tsx', find: 'onClick={() => onCancel(request.id)}', put: 'onClick={() => undefined}' },
   { name: 'the code for the driver is not shown', scenario: '07a', find: '<PassengerBoardingPin pin={request.boardingPin} />', put: 'null' },
   { name: 'the passenger sees where the driver comes from', scenario: '04a', find: 'cropRouteBetween(fullPath, snappedPickup, snappedDropoff)', put: 'fullPath' },
   { name: 'the position goes out ten times as often', scenario: '17', find: 'lastPublishRef.current > 4000', put: 'lastPublishRef.current > 400' },
@@ -28,9 +28,10 @@ const files = (folder) => readdirSync(folder, { recursive: true, withFileTypes: 
 
 let missed = 0;
 const chosen = BREAKS.filter(({ name }) => name.includes(process.argv[2] ?? ''));
-for (const { name, scenario, find, put } of chosen) {
+for (const { name, scenario, file: only = '', find, put } of chosen) {
   const { ok, text } = withCopy(null, (copy) => {
-    const hits = files(path.join(copy, 'src')).filter((file) => readFileSync(file, 'utf8').includes(find));
+    const hits = files(path.join(copy, 'src'))
+      .filter((file) => file.endsWith(only) && readFileSync(file, 'utf8').includes(find));
     const parts = hits.length === 1 ? readFileSync(hits[0], 'utf8').split(find) : [];
     if (parts.length !== 2) throw new Error(`"${name}": the text to break must be there exactly once, found in ${hits.length} files`);
     writeFileSync(hits[0], parts.join(put));

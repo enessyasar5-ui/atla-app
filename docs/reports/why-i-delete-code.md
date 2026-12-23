@@ -31,4 +31,4 @@ If I had deleted the code, I would have written the same mistake again. So every
 
 - It took days, and users see almost nothing of it.
 - The tests must be good. They are the only thing that stays.
-- The screens are not there yet. The page for rides still has more than 3,000 lines, and I can't delete it in one step. This is the next big one.
+- Not every screen is there yet. The ride screen was one file with more than 3,000 lines, and now it has parts too. The event and profile pages are still in one piece.
