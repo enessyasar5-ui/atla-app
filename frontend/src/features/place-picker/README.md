@@ -13,19 +13,21 @@
 
 - **Door:** `DriverCommuteLocationPicker` in `index.ts`
 - **HTTP:** `GET /api/places/autocomplete`, `GET /api/places/{id}`, `GET /api/places/reverse`
-- **Needs:** `commute`, `map`, `lib/api`, `lib/geo`, `lib/i18n`, `lib/brand`
+- **Needs:** `commute`, `map`, `lib/api`, `lib/geo`, `lib/i18n`
 
 ## Must stay true
 
 - One search and the choice after it have the same session number, the next search gets a new one. Google asks less money this way: `18a`
-- An old address never replaces a newer pin: not tested
+- The last thing the person did wins. A slow answer about an older place is thrown away: `18e`
+- One word is asked once, and the window rests when nobody touches it: `18d`
 - It works without the map and without the search: `18b`, `18c`
 
 The numbers are scenarios in `e2e/screens`.
 
 ## Delete and rewrite when
 
-- now. See the known gap.
+- the same thing goes wrong twice. The window is small and needs only its door, this page and the scenarios.
+- this was already done once, on 23 December 2026. The old one drew itself without end: one word, 47 searches in 15 seconds.
 
 ## Don't delete when
 
@@ -34,4 +36,4 @@ The numbers are scenarios in `e2e/screens`.
 
 ## Known gaps
 
-- **It never rests.** The window draws itself again and again and repeats the same search, about three times a second, until it is closed. Measured on 23 December: one word, 47 searches in 15 seconds.
+- None known.

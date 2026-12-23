@@ -111,6 +111,7 @@
     const places = wanted ? map.live.filter((item) => fits(item, wanted)) : map.maps;
     const target = places.find((item) => item.listeners[event] && (item.element ?? item.map.element).isConnected);
     if (!target) return false;
+    if (event === 'dragend') target.drawn.position = point.map((n) => n.toFixed(5)).join(','); // Google moves the pin itself
     target.listeners[event]({ latLng: point ? latLng(point[0], point[1]) : null });
     return true;
   };

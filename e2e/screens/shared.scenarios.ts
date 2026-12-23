@@ -24,10 +24,12 @@ export const SHARED: Scenario[] = [
       { type: 'k', into: SEARCH },
       { notSent: 'GET /api/places' },
       { type: 'karş', into: SEARCH },
-      { sent: `GET /api/places/autocomplete?q=kar%C5%9F&sessionToken=id-1&lat=${HOME_CHOSEN[0]}&lng=${HOME_CHOSEN[1]}` },
+      { sent: `GET /api/places/autocomplete?q=kar%C5%9F&sessionToken=id-1&lat=${HOME_CHOSEN[0]}&lng=${HOME_CHOSEN[1]}`, times: 1 },
       { tap: 'Karşıyaka İstasyon' },
       { sent: 'GET /api/places/station?sessionToken=id-1', times: 1 },
       { see: ['İstasyon Caddesi 5', 'Adres seçildi.'] },
+      { notSent: 'GET /api/places/autocomplete' }, // the list would open again and cover the map
+      { hidden: 'Karşıyaka İstasyon' },
       { drawn: pin([38.462, 27.119]), times: 1 },
       { mapDid: { do: 'zoom', zoom: 16 } },
       { type: 'karşı', into: SEARCH },
@@ -71,6 +73,38 @@ export const SHARED: Scenario[] = [
       { answer: { 'GET /api/places/autocomplete': { $status: 503 } } },
       { type: 'yok yok', into: SEARCH },
       { see: 'Adres araması şu an çalışmıyor; haritadan pin seç.' },
+    ],
+  },
+  {
+    id: '18d', name: 'place picker: rests, and asks once for one word',
+    answers: server,
+    steps: [
+      { tap: 'Ev konumunu düzenle' },
+      { rests: true },
+      { type: 'karş', into: SEARCH },
+      { wait: 15_000 },
+      { sent: `GET /api/places/autocomplete?q=kar%C5%9F&sessionToken=id-1&lat=${HOME_CHOSEN[0]}&lng=${HOME_CHOSEN[1]}`, times: 0 }, // it was already asked in the step before
+      { rests: true },
+    ],
+  },
+  {
+    id: '18e', name: 'place picker: the last thing the person did wins over a slow answer',
+    answers: { ...server, 'GET /api/places/reverse': { $hold: { placeId: 'old', name: '', address: 'Eski Sokak 1', latitude: 0, longitude: 0 } } },
+    steps: [
+      { tap: 'Ev konumunu düzenle' },
+      { dragMap: { title: 'Ev konumu' }, to: [38.46, 27.12] },
+      { answer: { 'GET /api/places/reverse': server['GET /api/places/reverse'] } },
+      { dragMap: { title: 'Ev konumu' }, to: [38.46001, 27.12001] }, // about one metre away
+      { see: 'Girne Bulvarı 10' },
+      { release: true },
+      { see: 'Girne Bulvarı 10' },
+      { type: 'karş', into: SEARCH },
+      { answer: { 'GET /api/places/station': { $hold: PLACE } } },
+      { tap: 'Karşıyaka İstasyon' },
+      { tapMap: [38.4633, 27.1244] },
+      { release: true },
+      { hidden: PLACE.address },
+      { drawn: pin([38.4633, 27.1244]), times: 1 },
     ],
   },
 ];

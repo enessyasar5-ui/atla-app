@@ -18,9 +18,11 @@ export type Step =
   | { gps: Point }
   | { push: string; body: unknown }
   | { wait: number }
+  | { release: true }
   // what must be true now
   | { see: string | string[] }
   | { hidden: string | string[] }
+  | { rests: true }
   | { disabled: string }
   | { enabled: string }
   // what must have happened since the last action
@@ -51,7 +53,7 @@ export function has(whole: unknown, part: unknown): boolean {
   return Object.entries(part).every(([key, value]) => has((whole as Record<string, unknown>)[key], value));
 }
 
-const ACTIONS = ['tap', 'type', 'check', 'tapMap', 'dragMap', 'reload', 'gps', 'push', 'wait'];
+const ACTIONS = ['tap', 'type', 'check', 'tapMap', 'dragMap', 'reload', 'gps', 'push', 'wait', 'release'];
 
 export async function play(stage: Stage, scenario: Scenario, record: (name: string, look: Look) => Promise<void>) {
   const { page } = stage;
@@ -85,6 +87,8 @@ export async function play(stage: Stage, scenario: Scenario, record: (name: stri
       expect(hit, `${where}\nnothing on the map to touch`).toBe(true);
     } else if ('reload' in step) await page.reload();
     else if ('gps' in step) await page.evaluate((point) => (window as unknown as { __gps(p: unknown): number }).__gps(point), step.gps);
+    else if ('release' in step) await stage.release();
+    else if ('rests' in step) expect(await stage.work(), `${where}\nthe screen draws itself again and again`).toBeLessThan(50);
     else if ('push' in step) stage.push(step.push, step.body);
     else if ('see' in step) for (const text of list(step.see)) await expect(page.getByText(text).first(), where).toBeVisible({ timeout: 2000 });
     else if ('hidden' in step) for (const text of list(step.hidden)) await expect(page.getByText(text), where).toHaveCount(0, { timeout: 500 });

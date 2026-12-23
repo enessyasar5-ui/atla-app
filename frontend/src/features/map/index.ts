@@ -1,4 +1,4 @@
-export { googlePoint, loadGoogleMapsScript } from './google';
+export { PinMap } from './pin-map';
 export { googleMapsRouteUrl } from './route-plan';
 export { DriverLiveMap } from './driver-map';
 export type { DriverLiveMapMarker } from './driver-map';

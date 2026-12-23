@@ -36,6 +36,11 @@ export function coordinateText(point?: LatLng | null) {
   return `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`;
 }
 
+export function isSamePoint(left: LatLng, right: LatLng) {
+  return left.latitude === right.latitude && left.longitude === right.longitude;
+}
+
+/** Aynı yer sayılır: ~30 metreden yakın. */
 export function isSameCoordinate(left: LatLng, right: LatLng) {
   return Math.abs(left.latitude - right.latitude) < 0.0003
     && Math.abs(left.longitude - right.longitude) < 0.0003;

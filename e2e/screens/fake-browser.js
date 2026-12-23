@@ -5,7 +5,7 @@
   const { performance } = window;
   let asked = 0;
   const now = performance.now.bind(performance);
-  performance.now = () => { asked += 0.02; return now() + asked; };
+  performance.now = () => { asked += 0.02; window.__asked = asked; return now() + asked; };
   // "Do it right after this" is not about time. It runs at once, as in a real browser, and doesn't wait for the clock that stands still.
   const { setTimeout: later, clearTimeout: forget } = window;
   const soon = new Map();

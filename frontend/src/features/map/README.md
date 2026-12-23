@@ -11,7 +11,7 @@
 
 ## Contract
 
-- **Door:** `DriverLiveMap`, `PassengerDragMap`, `googleMapsRouteUrl` in `index.ts`
+- **Door:** `DriverLiveMap`, `PassengerDragMap`, `PinMap`, `googleMapsRouteUrl` in `index.ts`
 - **Window event:** `atla:map-focus` with two places. The passenger map zooms to them.
 - **Setting:** `VITE_GOOGLE_MAPS_API_KEY`
 - **Needs:** `lib/geo`, `lib/ride-labels`, `lib/brand`, `lib/i18n`

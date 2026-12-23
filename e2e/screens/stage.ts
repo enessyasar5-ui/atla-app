@@ -4,7 +4,8 @@ import type { Page, WebSocketRoute } from '@playwright/test';
 
 /** One screen with everything around it faked: server, map, live connection, position and clock. Nothing leaves this computer. */
 
-export type Answer = unknown | { $status: number; body?: unknown } | '$offline';
+/** `$hold` keeps the answer back until the step `release`. */
+export type Answer = unknown | { $status: number; body?: unknown } | { $hold: unknown } | '$offline';
 export type Answers = Record<string, Answer>;
 export type Point = [latitude: number, longitude: number, heading?: number];
 export type Request = { call: string; body?: unknown };
@@ -40,6 +41,7 @@ export class Stage {
   private requests: Request[] = [];
   private frames: Frame[] = [];
   private readonly ids: string[] = [];
+  private held: (() => Promise<void>)[] = [];
   private socket: WebSocketRoute | null = null;
   private topics = new Map<string, string>();
   private messages = 0;
@@ -81,6 +83,10 @@ export class Stage {
       const key = [call, `${request.method()} ${url.pathname}`].find((name) => name in this.answers);
       if (!key) this.unanswered.push(call);
       const answer = (key ? this.answers[key] : { $status: 404, body: { code: 'NO_ANSWER' } }) as { $status?: number; body?: unknown } | '$offline';
+      if (answer && typeof answer === 'object' && '$hold' in answer) {
+        this.held.push(() => route.fulfill({ json: answer.$hold }));
+        return undefined;
+      }
       if (answer === '$offline') return route.abort('internetdisconnected');
       if (answer && typeof answer === 'object' && '$status' in answer) return route.fulfill({ status: answer.$status, json: answer.body ?? {} });
       return route.fulfill({ json: answer ?? null });
@@ -122,7 +128,7 @@ export class Stage {
     for (let i = 0; i < 400; i += 1) {
       await pause(8);
       const { server, map } = await this.waiting();
-      if (server === 0 && map === 0) return;
+      if (server === this.held.length && map === 0) return;
     }
     throw new Error('The app never became quiet');
   }
@@ -159,6 +165,21 @@ export class Stage {
         if (command === 'SEND') this.frames.push({ do: 'publish', to: header.destination, body: JSON.parse(body) });
       }
     });
+  }
+
+  /** The slow answers come at last. */
+  async release() {
+    const { held } = this;
+    this.held = [];
+    for (const answer of held) await answer();
+  }
+
+  /** How often React asked for the time while nobody did anything. A screen at rest doesn't ask. */
+  async work() {
+    const asked = () => this.page.evaluate(() => (window as unknown as { __asked?: number }).__asked ?? 0);
+    const before = await asked();
+    await pause(300);
+    return Math.round((await asked() - before) / 0.02);
   }
 
   /** The server says something on a live channel. */

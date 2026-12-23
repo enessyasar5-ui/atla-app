@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useAppStore } from '../store/app-store';
 import type { Language } from '../types/api';
 import { EN } from './translations';
@@ -30,10 +31,10 @@ export function translate(text: string, lang: Language, params?: Params): string
 
 export type TFunction = (text: string, params?: Params) => string;
 
-/** React bileşenleri için: dil değişince yeniden render olur. */
+/** React bileşenleri için: dil değişince yeniden render olur. `t` yalnız dil değişince değişir, etkilerin listesine güvenle yazılır. */
 export function useT(): TFunction {
   const language = useAppStore((state) => state.language);
-  return (text: string, params?: Params) => translate(text, language, params);
+  return useCallback((text: string, params?: Params) => translate(text, language, params), [language]);
 }
 
 /**
