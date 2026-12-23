@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BottomSheet, type SheetState } from '../components/bottom-sheet';
+import { PassengerBoardingPin } from '../features/boarding-pin/boarding-pin';
+import { type OwnStopChoice, OwnStopPicker } from '../features/own-stop/own-stop';
+import { RatingPrompt } from '../features/trip-rating/trip-rating';
+import { SafetyActions } from '../features/trip-safety/trip-safety';
 import {
   acceptIntent,
+  confirmBoarding,
   createIntent,
   createRideRequest,
   createRoute,
@@ -10,39 +16,26 @@ import {
   endRouteTrip,
   fetchDriverProfile,
   fetchMyRoutes,
-  fetchRideRequests,
   fetchPlace,
+  fetchRideRequests,
   fetchRouteCandidates,
+  matchRoutes,
   reverseGeocode,
   searchPlaces,
-  matchRoutes,
   startRouteTrip,
   updatePassengerCommuteLocations,
   updateRideRequestStatus,
-  confirmBoarding,
   updateRouteSeats,
 } from '../lib/api';
-import { getStompClient } from '../lib/websocket';
-import { OwnStopPicker, type OwnStopChoice } from '../features/own-stop/own-stop';
-import { PassengerBoardingPin } from '../features/boarding-pin/boarding-pin';
-import { RatingPrompt } from '../features/trip-rating/trip-rating';
-import { SafetyActions } from '../features/trip-safety/trip-safety';
 import { BRAND } from '../lib/brand';
+import { clamp, coordinateText, cropRouteBetween, decodePolyline, dedupeRouteWaypoints, distanceBetweenMeters, isSameCoordinate, type LatLng, offsetDisplayPoint, pathWithRequiredWaypoints } from '../lib/geo';
 import { t, useT } from '../lib/i18n';
-import type { PlaceSuggestion } from '../types/api';
+import { cssColorFor, metersLabel, minutesLabel, qualityLabel, rejectionLabel, stopDistanceLabel, stopPointLabel } from '../lib/ride-labels';
+import { getStompClient } from '../lib/websocket';
 import { useAppStore } from '../store/app-store';
-import {
-  DriverIdleScreen,
-  DriverRouteSelectionScreen,
-  DriverActiveTripScreen,
-  TripSummaryScreen,
-} from './transport/driver-screen';
-import type { DriverPassengerIntent } from './transport/driver-screen';
-import { BottomSheet, type SheetState } from '../components/bottom-sheet';
 import type {
   AppMode,
-  DriverCommuteLocationPayload,
-  ProfileResponse,
+  DriverCommuteLocationPayload, PlaceSuggestion, ProfileResponse,
   RideRequestResponse,
   RouteCandidatePayload,
   RouteCandidateResponse,
@@ -50,18 +43,21 @@ import type {
   RouteMatchResponse,
   RouteOfferCreatePayload,
   RouteOfferResponse,
-  VirtualStopResponse,
+  VirtualStopResponse
 } from '../types/api';
+import type { DriverPassengerIntent } from './transport/driver-screen';
+
+import {
+  DriverActiveTripScreen,
+  DriverIdleScreen,
+  DriverRouteSelectionScreen,
+  TripSummaryScreen,
+} from './transport/driver-screen';
 
 type PassengerPin = 'pickup' | 'destination';
 type DriverPanelState = 'request' | 'stops' | 'trip';
 type DriverCommuteTarget = 'home' | 'work';
 type DriverCommuteDirection = 'toWork' | 'toHome';
-
-type LatLng = {
-  latitude: number;
-  longitude: number;
-};
 
 type DriverCommuteLocation = LatLng & {
   address: string;
@@ -206,129 +202,8 @@ function localDateTimeValue(minutesFromNow = 5) {
   return local.toISOString().slice(0, 19);
 }
 
-function metersLabel(value?: number | null) {
-  if (value === null || value === undefined) {
-    return t('Olculmedi');
-  }
-
-  if (value >= 1000) {
-    return `${(value / 1000).toFixed(1)} km`;
-  }
-
-  return `${Math.round(value)} m`;
-}
-
-function minutesLabel(seconds?: number | null) {
-  if (!seconds) {
-    return t('Sure yok');
-  }
-
-  return t('{count} dk', { count: Math.max(1, Math.round(seconds / 60)) });
-}
-
-/** Türkçe araç rengi adını CSS rengine eşler (kabul kartındaki renk noktası için). */
-function cssColorFor(name?: string | null): string {
-  const map: Record<string, string> = {
-    beyaz: '#F4F4F4', siyah: '#1C1C1C', gri: '#9CA3AF', gumus: '#C7CCD1', 'gümüş': '#C7CCD1',
-    kirmizi: '#DC2626', 'kırmızı': '#DC2626', mavi: '#2563EB', lacivert: '#1E3A8A',
-    yesil: '#16A34A', 'yeşil': '#16A34A', sari: '#EAB308', 'sarı': '#EAB308',
-    turuncu: '#EA580C', kahverengi: '#92400E', bordo: '#7F1D1D',
-  };
-  return map[(name ?? '').trim().toLowerCase()] ?? '#AFA79C';
-}
-
-function qualityLabel(quality?: string | null) {
-  switch (quality) {
-    case 'EXCELLENT':
-      return t('Cok uygun');
-    case 'GOOD':
-      return t('Uygun');
-    case 'FAIR':
-      return t('Yurunebilir');
-    case 'FAR':
-      return t('Uzak');
-    case 'WRONG_DIRECTION':
-      return t('Ters yon');
-    default:
-      return quality ?? t('Bekliyor');
-  }
-}
-
-function rejectionLabel(reason?: string | null) {
-  switch (reason) {
-    case 'NO_SEATS':
-      return t('Uygun yer yok');
-    case 'ROUTE_ORDER_MISMATCH':
-      return t('Bu rota hedef yonune gitmiyor');
-    case 'PICKUP_TOO_FAR':
-      return t('Binis noktasi rotaya uzak');
-    case 'DESTINATION_TOO_FAR':
-      return t('Hedef rota bitisine uzak');
-    case 'ROUTE_GEOMETRY_MISSING':
-      return t('Rota geometrisi hazir degil');
-    case 'NO_SAFE_STOP_POINT':
-      return t('Yakında aracın güvenle durabileceği nokta yok');
-    default:
-      return reason ?? null;
-  }
-}
-
-/** Biniş/iniş noktasının türü: ESHOT durağı adıyla, yoksa cadde/sokak. */
-function stopPointLabel(type?: string | null, name?: string | null) {
-  switch (type) {
-    case 'BUS_STOP':
-      return name ? t('ESHOT durağı: {name}', { name }) : t('ESHOT durağı');
-    case 'MAIN_STREET':
-      return t('Ana cadde üzeri');
-    case 'SIDE_STREET':
-      return t('Ara sokak');
-    default:
-      return null;
-  }
-}
-
-/** Google encoded polyline → koordinatlar (yaya rotasını haritada çizmek için). */
-function decodePolyline(encoded: string): LatLng[] {
-  const points: LatLng[] = [];
-  let index = 0;
-  let lat = 0;
-  let lng = 0;
-  while (index < encoded.length) {
-    for (const axis of [0, 1]) {
-      let result = 0;
-      let shift = 0;
-      let byte: number;
-      do {
-        byte = encoded.charCodeAt(index++) - 63;
-        result |= (byte & 0x1f) << shift;
-        shift += 5;
-      } while (byte >= 0x20 && index < encoded.length);
-      const delta = result & 1 ? ~(result >> 1) : result >> 1;
-      if (axis === 0) lat += delta; else lng += delta;
-    }
-    points.push({ latitude: lat / 1e5, longitude: lng / 1e5 });
-  }
-  return points;
-}
-
 function canCancelRideRequest(request: RideRequestResponse) {
   return request.status === 'PENDING' || request.status === 'APPROVED';
-}
-
-function coordinateText(point?: LatLng | null) {
-  if (point == null || typeof point.latitude !== 'number' || typeof point.longitude !== 'number') {
-    return '—';
-  }
-  return `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`;
-}
-
-function isSameCoordinate(left: LatLng, right: LatLng) {
-  return Math.abs(left.latitude - right.latitude) < 0.0003
-    && Math.abs(left.longitude - right.longitude) < 0.0003;
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, value));
 }
 
 function passengerPointToSvg(point: LatLng) {
@@ -377,37 +252,6 @@ function projectRoutePoint(point: RouteGeometryPoint, bounds: ReturnType<typeof 
   };
 }
 
-/** Yol dizisinde verilen noktaya en yakın indeks (basit karesel mesafe). */
-function nearestIndexOnPath(path: Array<{ latitude: number; longitude: number }>, target: { latitude: number; longitude: number }): number {
-  let best = 0;
-  let bestDist = Infinity;
-  for (let i = 0; i < path.length; i++) {
-    const dLat = path[i].latitude - target.latitude;
-    const dLng = path[i].longitude - target.longitude;
-    const dist = dLat * dLat + dLng * dLng;
-    if (dist < bestDist) { bestDist = dist; best = i; }
-  }
-  return best;
-}
-
-/**
- * Sürücünün tam rotasını yolcunun YALNIZ kendi ayağına kırp: biniş→iniş dilimi.
- * Sürücü konum gizliliği — yolcu, biniş durağından öncesini (sürücünün nereden geldiğini) görmez.
- */
-function cropRouteBetween<T extends { latitude: number; longitude: number }>(
-  path: T[],
-  from: { latitude: number; longitude: number },
-  to: { latitude: number; longitude: number },
-): Array<{ latitude: number; longitude: number }> {
-  if (path.length < 2) return [from, to];
-  let i = nearestIndexOnPath(path, from);
-  let j = nearestIndexOnPath(path, to);
-  if (i > j) { const t = i; i = j; j = t; } // rota yönünü koru
-  const slice = path.slice(i, j + 1);
-  // Uçları tam biniş/iniş noktalarına sabitle (temiz başlangıç/bitiş)
-  return [from, ...slice, to];
-}
-
 function routePolyline(points: RouteGeometryPoint[]) {
   if (points.length < 2) {
     return '';
@@ -431,84 +275,6 @@ function googlePoint(point: LatLng) {
   return {
     lat: point.latitude,
     lng: point.longitude,
-  };
-}
-
-function distanceBetweenMeters(left: LatLng, right: LatLng) {
-  const latitudeMeters = (left.latitude - right.latitude) * 111_320;
-  const averageLatitude = ((left.latitude + right.latitude) / 2) * (Math.PI / 180);
-  const longitudeMeters = (left.longitude - right.longitude) * 111_320 * Math.cos(averageLatitude);
-  return Math.sqrt(latitudeMeters ** 2 + longitudeMeters ** 2);
-}
-
-function pointToSegmentDistanceMeters(point: LatLng, start: LatLng, end: LatLng) {
-  const averageLatitude = ((point.latitude + start.latitude + end.latitude) / 3) * (Math.PI / 180);
-  const toXY = (candidate: LatLng) => ({
-    x: candidate.longitude * 111_320 * Math.cos(averageLatitude),
-    y: candidate.latitude * 111_320,
-  });
-  const p = toXY(point);
-  const a = toXY(start);
-  const b = toXY(end);
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const lengthSquared = dx * dx + dy * dy;
-
-  if (lengthSquared === 0) {
-    return distanceBetweenMeters(point, start);
-  }
-
-  const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared, 0, 1);
-  const projected = {
-    x: a.x + t * dx,
-    y: a.y + t * dy,
-  };
-
-  return Math.sqrt((p.x - projected.x) ** 2 + (p.y - projected.y) ** 2);
-}
-
-function distanceToRoutePathMeters(point: LatLng, path: LatLng[]) {
-  if (path.length < 2) {
-    return Number.POSITIVE_INFINITY;
-  }
-
-  return path.slice(0, -1).reduce((minimumDistance, start, index) => Math.min(
-    minimumDistance,
-    pointToSegmentDistanceMeters(point, start, path[index + 1]),
-  ), Number.POSITIVE_INFINITY);
-}
-
-function pathWithRequiredWaypoints(path: RouteGeometryPoint[] | undefined, origin: LatLng, waypoints: LatLng[], destination: LatLng) {
-  const basePath = path && path.length >= 2 ? path : [origin, destination];
-  if (waypoints.length === 0) {
-    return basePath;
-  }
-
-  const missesWaypoint = waypoints.some((waypoint) => distanceToRoutePathMeters(waypoint, basePath) > 250);
-  return missesWaypoint ? [origin, ...waypoints, destination] : basePath;
-}
-
-function stopDistanceLabel(value?: number | null) {
-  if (value !== null && value !== undefined && value <= 15) {
-    return t('rota uzeri');
-  }
-  return metersLabel(value);
-}
-
-function offsetDisplayPoint(point: LatLng, index: number, count: number) {
-  if (count <= 1) {
-    return point;
-  }
-
-  const angle = (index / count) * Math.PI * 2;
-  const radiusMeters = 22 + count * 4;
-  const latitudeOffset = (Math.sin(angle) * radiusMeters) / 111_320;
-  const longitudeOffset = (Math.cos(angle) * radiusMeters)
-    / (111_320 * Math.cos(point.latitude * (Math.PI / 180)));
-
-  return {
-    latitude: point.latitude + latitudeOffset,
-    longitude: point.longitude + longitudeOffset,
   };
 }
 
@@ -576,21 +342,6 @@ function buildRouteStopMarkers(requests: RideRequestResponse[], destination: Lat
       displayPoint: offsetDisplayPoint(marker.point, index, group.length),
     }));
   });
-}
-
-function dedupeRouteWaypoints(points: Array<LatLng & { offset: number }>, destination: LatLng) {
-  const seenWaypoints = new Set<string>();
-  return points
-    .sort((left, right) => left.offset - right.offset)
-    .filter((point) => !isSameCoordinate(point, destination))
-    .filter((point) => {
-      const key = `${point.latitude.toFixed(5)},${point.longitude.toFixed(5)}`;
-      if (seenWaypoints.has(key)) {
-        return false;
-      }
-      seenWaypoints.add(key);
-      return true;
-    });
 }
 
 function pickupRouteWaypoints(requests: RideRequestResponse[], destination: LatLng) {

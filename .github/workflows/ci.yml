@@ -100,6 +100,8 @@ jobs:
       - run: npm ci
       - name: Tip kontrolü (tsc)
         run: npx tsc -b --force
+      - name: Birim testleri (vitest)
+        run: npm test
       - name: Derleme (vite build)
         run: npx vite build
       - name: Lint (bilgi amaçlı; eski uyarılar temizlenene kadar kırmaz)
