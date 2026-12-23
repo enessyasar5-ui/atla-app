@@ -49,6 +49,28 @@ class ModulePagesTest {
         }
     }
 
+    /** Taşınan ya da silinen bir belgenin adresi başka bir sayfada kalmasın. */
+    @Test
+    void everyLinkBetweenThePagesWorks() throws IOException {
+        List<Path> pages = new ArrayList<>(List.of(Path.of("README.md"), Path.of("AGENTS.md"), Path.of("ARCHITECTURE.md"), Path.of("frontend/README.md")));
+        for (Path folder : List.of(Path.of("docs"), MAIN, Path.of("frontend/src"), Path.of("e2e/screens"))) {
+            try (Stream<Path> files = Files.walk(folder)) {
+                files.filter(file -> file.toString().endsWith(".md")).filter(file -> !file.startsWith(Path.of("docs/archive"))).forEach(pages::add);
+            }
+        }
+        List<String> broken = new ArrayList<>();
+        for (Path page : pages) {
+            Matcher link = Pattern.compile("]\\(([^)#\\s]+)[^)]*\\)").matcher(Files.readString(page));
+            while (link.find()) {
+                String target = link.group(1);
+                if (!target.contains(":") && !Files.exists(page.toAbsolutePath().getParent().resolve(target).normalize())) {
+                    broken.add(page + " -> " + target);
+                }
+            }
+        }
+        assertEquals(List.of(), broken);
+    }
+
     /** Tek seferde silinip yeniden yazılabilecek kadar küçük. Büyüyen dosyayı satırdan değil, sorumluluktan böl. */
     @Test
     void noFileIsTooLongToWriteAgainInOneGo() throws IOException {
