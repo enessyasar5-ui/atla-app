@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login } from './helpers';
+import { login, savePlaces } from './helpers';
 
 /**
  * Yolcu kendi biniş noktasını seçer. Haritada nokta aramak yerine eşleşme ve denetim yanıtları sabitlenir;
@@ -29,6 +29,7 @@ test('yasak yer nedenini yazar ve itiraz alır; belirsiz yolda uyarı onaylanmad
   });
 
   await login(page, 'yolcu.koprualti@ornek-sirket.example');
+  await savePlaces(page);
   await page.goto('/transport');
   await page.getByRole('button', { name: 'Sürücüleri bul' }).click();
   await page.getByRole('button', { name: 'Rotayı göster' }).click();

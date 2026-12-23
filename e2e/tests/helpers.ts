@@ -24,3 +24,13 @@ export async function acceptUpdatedTermsIfAsked(page: Page) {
     await expect(accept).toBeHidden();
   }
 }
+
+/** Ev ve iş kaydı olan bir yolcu. Bu yerler yoksa uygulama yolculuk aramaz, önce onları sorar. */
+export async function savePlaces(page: Page) {
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('social-mobile-store') ?? '{}').state?.token as string);
+  const saved = await page.request.patch('/api/me/commute-locations', {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { homeAddress: 'Ev', homeLatitude: 38.5, homeLongitude: 27.1, workAddress: 'İş', workLatitude: 38.45, workLongitude: 27.2 },
+  });
+  expect(saved.status()).toBe(200);
+}
