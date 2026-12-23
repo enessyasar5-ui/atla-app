@@ -26,6 +26,9 @@ public final class MatchWiring {
                                   RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
                                   StopHazards hazards, SimpMessagingTemplate messages,
                                   StopObjections objections, WaitingPassengers waiting, Pairing pairing, NightRule night, FeatureFlags features) {
-        return new MatchService(routes, bookings, trips, stops, people, roads, busStops, walking, hazards, messages, objections, waiting, pairing, night, features);
+        StopRules rules = new StopRules(routes, hazards, objections, night, features);
+        RouteFinder finder = new RouteFinder(routes, bookings, busStops, walking, rules);
+        NearbyDrivers nearby = new NearbyDrivers(routes, trips, people, pairing, waiting, messages);
+        return new MatchService(routes, trips, stops, people, roads, pairing, night, features, rules, finder, nearby);
     }
 }

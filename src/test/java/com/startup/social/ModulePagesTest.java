@@ -49,6 +49,21 @@ class ModulePagesTest {
         }
     }
 
+    /** Tek seferde silinip yeniden yazılabilecek kadar küçük. Büyüyen dosyayı satırdan değil, sorumluluktan böl. */
+    @Test
+    void noFileIsTooLongToWriteAgainInOneGo() throws IOException {
+        List<String> tooLong = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(MAIN)) {
+            for (Path file : files.filter(file -> file.toString().endsWith(".java")).toList()) {
+                long lines = Files.readString(file).lines().count();
+                if (lines > 400) {
+                    tooLong.add(file.getFileName() + ": " + lines);
+                }
+            }
+        }
+        assertEquals(List.of(), tooLong);
+    }
+
     @Test
     void theMapListsEveryModuleAndNothingElse() throws IOException {
         Set<String> listed = new TreeSet<>();

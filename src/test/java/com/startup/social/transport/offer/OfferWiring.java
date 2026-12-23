@@ -23,6 +23,8 @@ public final class OfferWiring {
                                      WaitingPassengers intents, Pairing pairing, FeatureFlags features, RoadRules roadRules, BusStopIndex busStops, ObjectMapper json) {
         RouteCandidates candidates = new RouteCandidates(geometry, stops);
         RoutePath path = new RoutePath(routes, geometry, candidates, bookings, people, roadRules, json);
-        return new RouteOfferService(routes, events, path, new RouteViews(path, people, busStops), candidates, geometry, bookings, trips, stops, people, intents, pairing, features);
+        RouteViews views = new RouteViews(path, people, busStops);
+        return new RouteOfferService(routes, events, path, views, candidates, geometry, bookings, trips, stops, people, intents, pairing,
+                features, new RouteResponses(path, views, people));
     }
 }

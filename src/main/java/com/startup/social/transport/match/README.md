@@ -19,6 +19,7 @@
 - **Reasons:** `NO_SEATS`, `PICKUP_TOO_FAR`, `DESTINATION_TOO_FAR`, `ROUTE_ORDER_MISMATCH`, `NO_SAFE_STOP_POINT`, `ROUTE_GEOMETRY_MISSING`
 - **Errors:** `OWN_STOP_FORBIDDEN`, `OWN_STOP_NEEDS_CONFIRMATION`
 - **Needs:** `trip`, `offer`, `stop`, `road`, `shared`, `objection`, `waiting`, `pairing`, `feature/hazard`
+- **Inside:** `MatchService` (which drivers), `RouteFinder` (does one route fit), `StopRules` (where a car may stop), `NearbyDrivers` (tell drivers who pass)
 
 ## Must stay true
 

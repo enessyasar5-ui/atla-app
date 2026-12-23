@@ -18,6 +18,7 @@
 - **Flag:** `boarding-pin`. When it is off, the passenger confirms the boarding.
 - **Errors:** `TRIP_NOT_STARTED`, `ALREADY_REQUESTED`, `NOT_ENOUGH_SEATS`, `SUBSCRIPTION_REQUIRED`, `MEET_OTHERS`, `NOT_AVAILABLE`, `WRONG_PIN`, `PIN_LOCKED`, `WAIT_NOT_OVER`
 - **Needs:** `account`, `match`, `trip`, `offer`, `stop`, `road`, `shared`, `pairing`, `waiting`, `subscription`, `driver`, `feature/referral`, `feature/push`
+- **Inside:** `RideRequestService` (ask, answer, finish), `RideStops` (where the passenger gets in and out), `Boarding` (PIN, waiting, no-show), `RideViews` (who sees what), `Rides` (the only way to lock a request)
 
 ## Must stay true
 

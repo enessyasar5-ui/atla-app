@@ -17,7 +17,7 @@
 - **Flag:** `event-rides`
 - **Errors:** `CANDIDATE_EXPIRED`, `DRIVER_PROFILE_REQUIRED`, `DRIVER_NOT_APPROVED`
 - **Needs:** `account`, `stop`, `road`, `pairing`, `waiting`, `event`, `shared`
-- **Inside:** `RoutePath` (the line), `RouteCandidates` (the choices), `RouteViews` and `HomeArea` (who sees what)
+- **Inside:** `RoutePath` (the line), `RouteCandidates` (the choices), `RouteViews` and `HomeArea` (who sees what), `RouteResponses` (the answer for the screen)
 
 ## Must stay true
 

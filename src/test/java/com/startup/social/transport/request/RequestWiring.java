@@ -30,7 +30,10 @@ public final class RequestWiring {
                                         RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
                                         DriverPoints points, Referrals referrals, Pushes pushes, FeatureFlags features,
                                         WaitingPassengers intents, Accounts accounts, Pairing pairing) {
-        return new RideRequestService(rideRequests, subscriptions, routes, bookings, trips, matches, stops, people,
-                points, referrals, pushes, features, intents, accounts, pairing);
+        Rides rides = new Rides(rideRequests, routes, pushes);
+        RideViews views = new RideViews(routes, trips, people, features);
+        Boarding boarding = new Boarding(rides, views, routes, trips, accounts, features);
+        return new RideRequestService(rideRequests, subscriptions, routes, bookings, trips, stops, people,
+                points, referrals, intents, pairing, new RideStops(matches, stops), rides, views, boarding);
     }
 }
