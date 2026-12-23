@@ -127,6 +127,9 @@ jobs:
       - name: Senaryolar (e2e/screens/README.md)
         working-directory: e2e
         run: npx playwright test -c screens
+      - name: Kasıtlı bozma listesi koda uyuyor mu
+        working-directory: e2e
+        run: node screens/break.mjs --check
       - name: Rapor
         if: failure()
         uses: actions/upload-artifact@v4

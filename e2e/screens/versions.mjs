@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.join(HERE, '../..');
 export const OUT = path.join(HERE, '.out');
-const FRONTEND = path.join(REPO, 'frontend');
+export const FRONTEND = path.join(REPO, 'frontend');
 
 export function git(...args) {
   const result = spawnSync('git', args, { cwd: REPO, encoding: 'utf8' });

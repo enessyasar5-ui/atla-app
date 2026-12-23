@@ -9,7 +9,7 @@ export type Answer = unknown | { $status: number; body?: unknown } | { $hold: un
 export type Answers = Record<string, Answer>;
 export type Point = [latitude: number, longitude: number, heading?: number];
 export type Request = { call: string; body?: unknown };
-export type Frame = { do: 'subscribe' | 'unsubscribe' | 'publish'; to: string; body?: unknown };
+export type Frame = { do: 'connect' | 'subscribe' | 'unsubscribe' | 'publish'; to: string; body?: unknown };
 export type Drawn = Record<string, unknown>;
 export type Look = {
   requests: Request[];
@@ -28,6 +28,8 @@ export type StageOptions = {
   savedStop?: unknown;
   maps?: 'ok' | 'broken';
   mapsSettings?: { zoom?: number; directions?: boolean };
+  /** `refused`: like Chrome on Android, where a page can't make a notification itself */
+  phone?: { notifications?: 'refused' };
 };
 
 const START = new Date('2026-12-23T08:00:00+03:00');
@@ -54,8 +56,8 @@ export class Stage {
     const { page, options } = this;
     await page.clock.install({ time: START });
     await page.clock.pauseAt(new Date(START.getTime() + 1000));
-    await page.addInitScript(({ store, savedStop, mapsSettings }) => {
-      Object.assign(window, { __mapsSettings: mapsSettings });
+    await page.addInitScript(({ store, savedStop, mapsSettings, phone }) => {
+      Object.assign(window, { __mapsSettings: mapsSettings, __phone: phone });
       if (sessionStorage.getItem('stage')) return; // a reload keeps what the app saved
       sessionStorage.setItem('stage', 'set');
       localStorage.setItem('social-mobile-store', JSON.stringify({ state: store, version: 0 }));
@@ -64,6 +66,7 @@ export class Stage {
       store: { mode: 'individual', token: 'test-only', theme: 'light', language: 'TR', notificationsEnabled: true, ...options.store },
       savedStop: options.savedStop,
       mapsSettings: options.mapsSettings ?? {},
+      phone: options.phone ?? {},
     });
     await page.addInitScript(file('./fake-browser.js'));
     page.on('pageerror', (error) => this.crashes.push(error.message));
@@ -106,7 +109,7 @@ export class Stage {
     }
     await this.page.goto('/events');
     await this.settle();
-    await this.page.getByRole('link', { name: 'Ulaşım' }).click();
+    await this.page.locator('nav a[href="/transport"]').click();
     await this.settle();
   }
 
@@ -153,7 +156,10 @@ export class Stage {
         const [command, ...lines] = head.trim().split('\n');
         const header = Object.fromEntries(lines.map((line) => [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 1)]));
         const body = rest.join('\n\n');
-        if (command === 'CONNECT' || command === 'STOMP') send('CONNECTED\nversion:1.2\nheart-beat:0,0\n\n\0');
+        if (command === 'CONNECT' || command === 'STOMP') {
+          this.frames.push({ do: 'connect', to: header.Authorization });
+          send('CONNECTED\nversion:1.2\nheart-beat:0,0\n\n\0');
+        }
         if (command === 'SUBSCRIBE') {
           this.topics.set(header.id, header.destination);
           this.frames.push({ do: 'subscribe', to: header.destination });

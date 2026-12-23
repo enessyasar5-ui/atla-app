@@ -35,9 +35,9 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
   const t = useT();
   const queryClient = useQueryClient();
   const [eventPlace] = useState(placeInAddress);
-  const { pickup, destination, savedVirtualStop, movePickup, setDestination, keepStop } = useRidePlaces(eventPlace);
+  const { startDirection, fillEmpty, pickup, destination, savedVirtualStop, movePickup, setDestination, keepStop } = useRidePlaces(eventPlace);
   // Son seçilen yön: ev/iş düzenlenince hangi pinin taşınacağını belirler (İşe: ev=biniş, Eve: ev=hedef)
-  const [tripDirection, setTripDirection] = useState<DriverCommuteDirection>('toWork');
+  const [tripDirection, setTripDirection] = useState<DriverCommuteDirection>(startDirection);
   const [activePin, setActivePin] = useState<PassengerPin>('pickup');
   const [selectedRouteOfferId, setSelectedRouteOfferId] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(() => (eventPlace && !pickup ? t('Önce ev ve iş konumunu ekle.') : null));
@@ -83,6 +83,8 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
         } else {
           setDestination(point);
         }
+        const [home, work] = [passengerCommuteLocation(updatedProfile, 'home'), passengerCommuteLocation(updatedProfile, 'work')];
+        if (tripDirection === 'toWork') fillEmpty(home, work); else fillEmpty(work, home);
         setConfirmMatch(null);
         setSelectedRouteOfferId(null);
       }

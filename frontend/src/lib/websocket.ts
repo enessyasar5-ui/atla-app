@@ -3,6 +3,13 @@ import SockJS from 'sockjs-client';
 import { useAppStore } from '../store/app-store';
 
 let stompClient: Client | null = null;
+const whenConnected = new Set<() => void>();
+
+/** Her bağlanışta (kopup yeniden bağlanınca da) çalışır. Dönen işlev bunu bitirir. */
+export function onEveryConnect(run: () => void): () => void {
+  whenConnected.add(run);
+  return () => { whenConnected.delete(run); };
+}
 
 function getBaseUrl(): string {
   const configured = import.meta.env.VITE_API_BASE_URL as string | undefined;
@@ -27,6 +34,7 @@ export function getStompClient(): Client {
   client.beforeConnect = () => {
     client.connectHeaders = { Authorization: `Bearer ${useAppStore.getState().token ?? ''}` };
   };
+  client.onConnect = () => whenConnected.forEach((run) => run());
   stompClient = client;
 
   return stompClient;
@@ -34,7 +42,12 @@ export function getStompClient(): Client {
 
 export function disconnectStomp() {
   if (stompClient?.active) {
-    stompClient.deactivate();
+    void stompClient.deactivate();
   }
   stompClient = null;
 }
+
+// Sunucu kim olduğunu yalnız bağlanırken sorar. Hesap değişince eski hattı kapat, yoksa yeni kişi eskisinin hattında kalır.
+useAppStore.subscribe((state, before) => {
+  if (state.token !== before.token) disconnectStomp();
+});

@@ -1,4 +1,4 @@
-import { getStompClient } from '../../lib/websocket';
+import { getStompClient, onEveryConnect } from '../../lib/websocket';
 
 /** Bağlantı kurulunca konuyu dinler, koparsa yeniden bağlanınca yine dinler. Dönen işlev dinlemeyi bitirir. */
 export function listen<T>(topic: string, onMessage: (body: T) => void): () => void {
@@ -6,7 +6,7 @@ export function listen<T>(topic: string, onMessage: (body: T) => void): () => vo
   let subscription: { unsubscribe: () => void } | undefined;
   let ended = false;
 
-  // Bağlantı hazır değilken subscribe hata fırlatır; yakalanmazsa bütün ekranı çökertir. onConnect yeniden dener.
+  // Bağlantı hazır değilken subscribe hata fırlatır; yakalanmazsa bütün ekranı çökertir. Bağlanınca yeniden denenir.
   const subscribe = () => {
     if (ended) return;
     try {
@@ -18,17 +18,13 @@ export function listen<T>(topic: string, onMessage: (body: T) => void): () => vo
     } catch { /* bağlantı henüz yok */ }
   };
 
-  const before = client.onConnect;
-  client.onConnect = (frame) => {
-    before?.(frame);
-    subscribe();
-  };
+  const forget = onEveryConnect(subscribe);
   if (client.connected) subscribe();
   else if (!client.active) client.activate();
 
   return () => {
     ended = true;
-    client.onConnect = before ?? (() => {});
+    forget();
     try { subscription?.unsubscribe(); } catch { /* bağlantı zaten yok */ }
   };
 }

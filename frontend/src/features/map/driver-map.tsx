@@ -29,9 +29,8 @@ export function DriverLiveMap({
   pendingPickup = null,
   intents = EMPTY_INTENTS,
   markers = [],
-  liveLocation = false,
+  ownPosition = null,
   fallbackCenter,
-  onPosition,
   alternatives = EMPTY_CANDIDATES,
   onSelectCandidate,
 }: {
@@ -44,10 +43,9 @@ export function DriverLiveMap({
   pendingPickup?: LatLng | null;
   intents?: DriverPassengerIntent[];
   markers?: DriverLiveMapMarker[];
-  liveLocation?: boolean;
+  /** Sürücünün kendi konumu; null ise çizilmez */
+  ownPosition?: LatLng | null;
   fallbackCenter?: LatLng;
-  /** Sürücünün her yeni konumu (canlı konum yayını için) */
-  onPosition?: (position: { latitude: number; longitude: number; heading: number | null }) => void;
 }) {
   const t = useT();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -305,40 +303,32 @@ export function DriverLiveMap({
     }
   }, [pendingPickup, status, t]);
 
-  // Canlı konum — sürücünün GPS'i (görsel "buradasın")
+  // Sürücünün kendi konumu ("buradasın"). Haritada başka hiçbir şey yoksa ilk konumda oraya gider.
+  const nothingElse = !plan && markers.length === 0;
   useEffect(() => {
-    if (!liveLocation || status !== 'ready' || !navigator.geolocation || !window.google?.maps) return;
+    const map = mapRef.current;
+    if (!ownPosition || status !== 'ready' || !map || !window.google?.maps) return;
     const g = window.google.maps;
-    const watchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        if (!liveMarkerRef.current) {
-          liveMarkerRef.current = new g.Marker({
-            map: mapRef.current,
-            title: t('Konumun'),
-            zIndex: 9999,
-            icon: {
-              path: g.SymbolPath.CIRCLE,
-              fillColor: BRAND.ikincil,
-              fillOpacity: 1,
-              strokeColor: '#ffffff',
-              strokeWeight: 3,
-              scale: 7,
-            },
-          });
-        }
-        liveMarkerRef.current.setPosition(p);
-        onPosition?.(pos.coords);
-        if (!liveCenteredRef.current && !plan && markers.length === 0) {
-          mapRef.current?.panTo(p);
-          liveCenteredRef.current = true;
-        }
+    const p = googlePoint(ownPosition);
+    liveMarkerRef.current ??= new g.Marker({
+      map,
+      title: t('Konumun'),
+      zIndex: 9999,
+      icon: {
+        path: g.SymbolPath.CIRCLE,
+        fillColor: BRAND.ikincil,
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 3,
+        scale: 7,
       },
-      () => { /* izin yok / hata — sessiz geç */ },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 },
-    );
-    return () => navigator.geolocation.clearWatch(watchId);
-  }, [liveLocation, status]); // eslint-disable-line react-hooks/exhaustive-deps
+    });
+    liveMarkerRef.current.setPosition(p);
+    if (!liveCenteredRef.current && nothingElse) {
+      map.panTo(p);
+      liveCenteredRef.current = true;
+    }
+  }, [ownPosition, status, nothingElse, t]);
 
   if (status === 'fallback') {
     return (

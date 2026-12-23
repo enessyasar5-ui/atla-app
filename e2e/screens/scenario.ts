@@ -8,6 +8,7 @@ import type { Answers, Drawn, Frame, Look, Point, Stage, StageOptions } from './
 export type Step =
   // what a person does
   | { tap: string; nth?: number }
+  | { go: string }
   | { type: string; into: string }
   | { check: string }
   | { tapMap: Drawn | Point }
@@ -22,7 +23,7 @@ export type Step =
   | { drop: true }
   // what must be true now
   | { see: string | string[] }
-  /** Like `see`, and nothing lies over it. */
+  /** Like `see`, but it is really on the screen and nothing lies over it. */
   | { readable: string }
   | { hidden: string | string[] }
   | { rests: true }
@@ -56,7 +57,7 @@ export function has(whole: unknown, part: unknown): boolean {
   return Object.entries(part).every(([key, value]) => has((whole as Record<string, unknown>)[key], value));
 }
 
-const ACTIONS = ['tap', 'type', 'check', 'tapMap', 'dragMap', 'reload', 'gps', 'push', 'wait', 'release', 'drop'];
+const ACTIONS = ['tap', 'go', 'type', 'check', 'tapMap', 'dragMap', 'reload', 'gps', 'push', 'wait', 'release', 'drop'];
 
 export async function play(stage: Stage, scenario: Scenario, record: (name: string, look: Look) => Promise<void>) {
   const { page } = stage;
@@ -78,6 +79,7 @@ export async function play(stage: Stage, scenario: Scenario, record: (name: stri
       const button = await exact.count() > 0 ? exact : page.getByRole('button', { name: step.tap });
       await button.nth(step.nth ?? 0).click({ timeout: 5000 });
     }
+    else if ('go' in step) await page.getByRole('link', { name: step.go }).click({ timeout: 5000 });
     else if ('type' in step) await page.getByPlaceholder(step.into).fill(step.type);
     else if ('check' in step) await page.getByLabel(step.check).click({ timeout: 5000 });
     else if ('tapMap' in step || 'dragMap' in step) {
@@ -98,11 +100,10 @@ export async function play(stage: Stage, scenario: Scenario, record: (name: stri
     else if ('readable' in step) {
       const text = page.getByText(step.readable).first();
       await expect(text, where).toBeVisible({ timeout: 2000 });
-      const free = await text.evaluate((element) => {
+      await expect.poll(() => text.evaluate((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
         return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
-      });
-      expect(free, `${where}\nsomething lies over it`).toBe(true);
+      }), { message: `${where}\nsomething lies over it, or it is outside the screen`, timeout: 2000 }).toBe(true);
     } else if ('hidden' in step) for (const text of list(step.hidden)) await expect(page.getByText(text), where).toHaveCount(0, { timeout: 500 });
     else if ('disabled' in step) await expect(page.getByRole('button', { name: step.disabled }).first(), where).toBeDisabled({ timeout: 500 });
     else if ('enabled' in step) await expect(page.getByRole('button', { name: step.enabled }).first(), where).toBeEnabled({ timeout: 500 });

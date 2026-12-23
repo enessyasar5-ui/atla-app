@@ -19,6 +19,8 @@
 
 - One search and the choice after it have the same session number, the next search gets a new one. Google asks less money this way: `18a`
 - The last thing the person did wins. A slow answer about an older place is thrown away: `18e`
+- Only a chosen place can be saved: not the middle of the city, and not while a new address is on its way: `02c`, `18f`
+- The list stays closed after a choice: `18a`, `18g`
 - One word is asked once, and the window rests when nobody touches it: `18d`
 - It works without the map and without the search: `18b`, `18c`
 

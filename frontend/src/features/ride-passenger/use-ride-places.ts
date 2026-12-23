@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import { isSamePoint, type LatLng } from '../../lib/geo';
+import { isSameCoordinate, isSamePoint, type LatLng } from '../../lib/geo';
 import { useAppStore } from '../../store/app-store';
 import type { VirtualStopResponse } from '../../types/api';
-import { passengerCommuteLocation } from '../commute';
+import { type DriverCommuteDirection, passengerCommuteLocation } from '../commute';
 
 const STOP = 'savedVirtualStop';
 
@@ -29,7 +29,12 @@ export function useRidePlaces(eventPlace: LatLng | null) {
   const [pickup, setPickup] = useState<LatLng | null>(() => (
     savedVirtualStop ? { latitude: savedVirtualStop.latitude, longitude: savedVirtualStop.longitude } : savedPlace('home')
   ));
-  const [destination, setDestination] = useState<LatLng | null>(() => eventPlace ?? savedPlace('work'));
+  // Saklanan durak iş yerindeyse yolculuk eve doğrudur (sayfa yenilenince yön kaybolmasın)
+  const [startDirection] = useState<DriverCommuteDirection>(() => {
+    const work = savedPlace('work');
+    return pickup && work && isSameCoordinate(pickup, work) ? 'toHome' : 'toWork';
+  });
+  const [destination, setDestination] = useState<LatLng | null>(() => eventPlace ?? savedPlace(startDirection === 'toHome' ? 'home' : 'work'));
 
   const movePickup = useCallback((point: LatLng) => {
     setPickup(point);
@@ -44,5 +49,11 @@ export function useRidePlaces(eventPlace: LatLng | null) {
     setPickup((prev) => (prev && isSamePoint(prev, stop) ? prev : { latitude: stop.latitude, longitude: stop.longitude }));
   }, []);
 
-  return { pickup, destination, savedVirtualStop, movePickup, setDestination, keepStop };
+  /** Boş kalan ucu kayıtlı yerle doldurur, dolu olana dokunmaz (etkinlikten gelen hedef gibi). */
+  const fillEmpty = useCallback((from: LatLng | null, to: LatLng | null) => {
+    setPickup((prev) => prev ?? from);
+    setDestination((prev) => prev ?? to);
+  }, []);
+
+  return { startDirection, fillEmpty, pickup, destination, savedVirtualStop, movePickup, setDestination, keepStop };
 }

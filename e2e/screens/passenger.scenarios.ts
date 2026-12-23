@@ -1,4 +1,4 @@
-import { ACCEPTED, at, DROPOFF, HOME, MATCH, PASSENGER_SERVER, PICKUP, PROFILE, PROFILE_WITHOUT_PLACES, REQUEST, WORK } from './data';
+import { ACCEPTED, at, DRIVER_START, DROPOFF, HOME, HOME_CHOSEN, MATCH, PASSENGER_SERVER, PICKUP, PROFILE, PROFILE_WITHOUT_PLACES, REQUEST, STOP, WORK, WORK_CHOSEN } from './data';
 import type { Scenario, Step } from './scenario';
 
 const HOME_ONLY = { ...PROFILE_WITHOUT_PLACES, homeAddress: PROFILE.homeAddress, homeLatitude: PROFILE.homeLatitude, homeLongitude: PROFILE.homeLongitude, homeSnappedLatitude: HOME[0], homeSnappedLongitude: HOME[1] };
@@ -47,9 +47,24 @@ export const PASSENGER: Scenario[] = [
     ],
   },
   {
-    id: '02b', name: 'after a reload the ride still goes from home to work',
+    id: '02b', name: 'after a reload the ride goes the same way as before',
     answers: PASSENGER_SERVER,
-    steps: [{ reload: true }, ...pins(HOME, WORK), { tap: FIND }, { sent: 'POST /api/routes/matches', body: search(HOME, WORK), times: 1 }],
+    steps: [
+      { reload: true },
+      ...pins(HOME, WORK),
+      { tap: FIND },
+      { sent: 'POST /api/routes/matches', body: search(HOME, WORK), times: 1 },
+      { reload: true }, // now with a saved stop
+      ...pins(HOME, WORK),
+      { answer: { 'POST /api/stops/suggestions': { ...STOP, latitude: WORK[0], longitude: WORK[1] } } },
+      { tap: 'Eve' },
+      { tap: FIND },
+      { sent: 'POST /api/routes/matches', body: search(WORK, HOME), times: 1 },
+      { reload: true },
+      ...pins(WORK, HOME),
+      { tap: FIND },
+      { sent: 'POST /api/routes/matches', body: search(WORK, HOME), times: 1 },
+    ],
   },
   {
     id: '02c', name: 'the first day: no place is made up, the app asks',
@@ -60,13 +75,17 @@ export const PASSENGER: Scenario[] = [
       { notSent: 'POST /api/' },
       { see: ['Evinin konumunu seç', 'Önce ev ve iş konumunu ekle.'] },
       { answer: { 'PATCH /api/me/commute-locations': HOME_ONLY, 'GET /api/me': HOME_ONLY } },
+      { disabled: 'Kaydet' }, // the pin stands in the middle of the city, and nobody chose that
+      { tapMap: HOME_CHOSEN },
       { tap: 'Kaydet' },
+      { sent: 'PATCH /api/me/commute-locations', body: { homeLatitude: HOME_CHOSEN[0], homeLongitude: HOME_CHOSEN[1] }, times: 1 },
       { drawn: { kind: 'marker', title: 'Biniş', position: at(HOME) }, times: 1 },
       { notDrawn: { title: 'Hedef' } },
       { tap: FIND },
       { notSent: 'POST /api/' },
       { see: 'İşinin konumunu seç' },
       { answer: { 'PATCH /api/me/commute-locations': PROFILE, 'GET /api/me': PROFILE } },
+      { tapMap: WORK_CHOSEN },
       { tap: 'Kaydet' },
       ...pins(HOME, WORK),
       { tap: FIND },
@@ -122,6 +141,7 @@ export const PASSENGER: Scenario[] = [
       ...SHOW_ROUTE,
       { see: ['Durağı onayla', 'ESHOT durağı: Bostanlı İskele', 'Ana cadde üzeri', 'Binişe yürüyüş', '1.2 km'] },
       { drawn: RIDE_LINE, times: 1 },
+      { notDrawn: { position: at(DRIVER_START) } },
       { drawn: { kind: 'line' }, times: 3 },
       { drawn: { kind: 'line', path: [at(HOME), at([38.4706, 27.1115]), at(PICKUP)] }, times: 1 },
       { drawn: { kind: 'line', path: [at(DROPOFF), at(WORK)] }, times: 1 },
@@ -213,7 +233,8 @@ export const PASSENGER: Scenario[] = [
     id: '06', name: 'take back a request that waits',
     answers: { ...PASSENGER_SERVER, [REQUESTS]: [REQUEST, { ...REQUEST, id: 30, status: 'REJECTED', driverName: 'Eski Kayıt' }], 'PATCH /api/routes/requests/31/status': { ...REQUEST, status: 'CANCELLED' } },
     steps: [
-      { see: ['Taleplerim · 1', 'Biniş 150 m · Hedef 1.2 km'] },
+      { tap: FIND },
+      { see: ['Aktif sürücüler · 2', 'Taleplerim · 1', 'Biniş 150 m · Hedef 1.2 km'] },
       { hidden: ['Eski Kayıt', 'PENDING'] },
       { see: 'Onay bekliyor' },
       { answer: { 'PATCH /api/routes/requests/31/status': { $status: 500 } } },
@@ -224,6 +245,7 @@ export const PASSENGER: Scenario[] = [
       { tap: 'Talebi iptal et' },
       { sent: 'PATCH /api/routes/requests/31/status?status=CANCELLED', times: 1 },
       { see: ['Talep iptal edildi.', 'Henüz gönderdiğin talep yok.'] },
+      { hidden: 'Aktif sürücüler' }, // the road of the driver may be new now
     ],
   },
   {
@@ -314,6 +336,7 @@ export const PASSENGER: Scenario[] = [
       { see: 'Evinin konumunu seç' },
       { drawn: { kind: 'marker', title: 'Hedef', position: at([38.43, 27.14]) }, times: 1 },
       { answer: { 'GET /api/me': HOME_ONLY } },
+      { tapMap: HOME_CHOSEN },
       { tap: 'Kaydet' },
       ...pins(HOME, [38.43, 27.14]),
       { tap: FIND },
@@ -329,6 +352,60 @@ export const PASSENGER: Scenario[] = [
       { live: { do: 'subscribe', to: '/topic/trip/70/location' }, times: 1 },
       { push: '/topic/trip/70/location', body: { latitude: 38.5, longitude: 27.1 } },
       { drawn: { kind: 'marker', title: 'Sürücü', position: at([38.5, 27.1]) }, times: 1 },
+    ],
+  },
+  {
+    id: '02d', name: 'only home is saved, and the person wants to go home',
+    answers: { ...PASSENGER_SERVER, 'GET /api/me': HOME_ONLY, 'PATCH /api/me/commute-locations': PROFILE, 'POST /api/stops/suggestions': { ...STOP, latitude: WORK[0], longitude: WORK[1] } },
+    steps: [
+      { tap: 'Eve' },
+      { see: 'İşinin konumunu seç' },
+      { answer: { 'GET /api/me': PROFILE } },
+      { tapMap: WORK_CHOSEN },
+      { tap: 'Kaydet' },
+      ...pins(WORK, HOME),
+      { tap: FIND },
+      { sent: 'POST /api/routes/matches', body: search(WORK, HOME), times: 1 },
+    ],
+  },
+  {
+    id: '20', name: 'another person logs in on the same phone',
+    answers: {
+      ...PASSENGER_SERVER, [REQUESTS]: [ACCEPTED], 'POST /api/auth/login': { token: 'test-only-2' },
+      'GET /api/notices': [], 'GET /api/referrals/me': { $status: 404 }, 'GET /api/blocks': [], 'GET /api/ratings/users/1': { userId: 1, average: null, count: 0 },
+      'GET /api/safety/emergency-contact': {},
+    },
+    steps: [
+      { go: 'Profil' },
+      { tap: 'Çıkış yap' },
+      { type: 'ece@example.test', into: 'Email' },
+      { type: 'test-only', into: 'Şifre' },
+      { tap: 'Giriş yap' },
+      { go: 'Ulaşım' },
+      { live: { do: 'connect', to: 'Bearer test-only-2' }, times: 1 }, // not the line of the person before
+      { live: { do: 'subscribe', to: '/topic/trip/70/location' }, times: 1 },
+    ],
+  },
+  {
+    id: '21', name: 'company mode: only rides of the company',
+    answers: { ...PASSENGER_SERVER, 'GET /api/me': { ...PROFILE, activeContext: 'COMPANY', companyId: 3, companyName: 'Örnek AŞ' } },
+    steps: [
+      { see: 'Örnek AŞ kilitli' },
+      { tap: FIND },
+      { sent: 'POST /api/routes/matches', body: { ...search(HOME, WORK), context: 'COMPANY' }, times: 1 },
+      { sent: 'POST /api/intents', body: { context: 'COMPANY' }, times: 1 },
+    ],
+  },
+  {
+    id: '22', name: 'in English',
+    store: { language: 'EN' },
+    answers: PASSENGER_SERVER,
+    steps: [
+      { see: 'Where to, Deniz?' },
+      { drawn: { kind: 'marker', title: 'Pickup', position: at(HOME) }, times: 1 },
+      { tap: 'Find drivers' },
+      { see: 'Excellent' },
+      { hidden: ['Çok uygun', 'Sürücüleri bul'] },
     ],
   },
 ];

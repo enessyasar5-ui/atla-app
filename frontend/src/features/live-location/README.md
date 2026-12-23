@@ -11,15 +11,17 @@
 
 ## Contract
 
-- **Door:** `useTripPublisher`, `useDriverLocation`, `useNearbyPassengers` in `index.ts`
+- **Door:** `useOwnPosition`, `useTripPublisher`, `useDriverLocation`, `useNearbyPassengers` in `index.ts`
 - **WebSocket:** sends to `/app/trip/{id}/location`, listens to `/topic/trip/{id}/location` and `/topic/driver/{id}/passenger-intents`
 - **Needs:** `lib/websocket`, `lib/geo`
 
 ## Must stay true
 
 - Nothing is sent without an active trip: `10a`, `17`
+- The position goes out also when the map doesn't load: `09c`
 - Not more often than every four seconds: `17`
-- After the ride nobody listens any more: `07a`
+- After the ride nobody listens any more: `07a`, `16`
+- After a logout the line is closed. The next person gets their own: `20`
 - After a broken connection the listening starts again by itself: `07c`, `14b`
 - The same waiting passenger is shown once: `14`
 

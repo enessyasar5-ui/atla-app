@@ -16,6 +16,7 @@ export function useAddressSearch({ near, onNothing, onError }: { near: LatLng; o
   const [found, setFound] = useState<{ query: string; items: PlaceSuggestion[] }>({ query: '', items: [] });
   const session = useRef<string | null>(null);
   const chosen = useRef(''); // the name of a chosen address stands in the field, it is no new search
+  const stopSearch = useRef(() => {});
   const latest = useRef({ near, onNothing, onError });
   const text = query.trim();
 
@@ -36,10 +37,11 @@ export function useAddressSearch({ near, onNothing, onError }: { near: LatLng; o
         })
         .catch(() => { if (!old) latest.current.onError(); });
     }, 300);
-    return () => {
+    stopSearch.current = () => {
       old = true;
       window.clearTimeout(timer);
     };
+    return stopSearch.current;
   }, [text]);
 
   function type(next: string) {
@@ -49,6 +51,7 @@ export function useAddressSearch({ near, onNothing, onError }: { near: LatLng; o
 
   async function choose(suggestion: PlaceSuggestion) {
     setFound({ query: '', items: [] });
+    stopSearch.current(); // the text may stay the same, then nothing else would stop it
     chosen.current = suggestion.primaryText.trim();
     setQuery(suggestion.primaryText);
     session.current ??= newSession();

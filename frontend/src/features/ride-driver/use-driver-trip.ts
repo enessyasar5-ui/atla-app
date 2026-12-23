@@ -5,6 +5,7 @@ import { useT } from '../../lib/i18n';
 import { metersLabel } from '../../lib/ride-labels';
 import { useAppStore } from '../../store/app-store';
 import type { RideRequestResponse, RouteOfferResponse } from '../../types/api';
+import { notify } from './notify';
 
 const NO_REQUESTS: RideRequestResponse[] = [];
 
@@ -98,17 +99,9 @@ export function useDriverTrip({ onNewRequest, onMessage }: {
 
     const notificationTitle = t('Yeni yolcu talebi');
     const notificationBody = t('{passenger} - {meters} binişe', { passenger: newRequest.passengerName, meters: metersLabel(newRequest.pickupWalkMeters) });
-    if (typeof window !== 'undefined'
-      && 'Notification' in window
-      && Notification.permission === 'granted') {
-      new Notification(notificationTitle, {
-        body: notificationBody,
-        tag: `ride-request-${newRequest.id}`,
-      });
-    }
-
     onNewRequest();
     onMessage(`${notificationTitle}: ${notificationBody}.`);
+    void notify(notificationTitle, { body: notificationBody, tag: `ride-request-${newRequest.id}` });
   }, [pendingRequests, onNewRequest, onMessage, t]);
 
   const endMutation = useMutation({

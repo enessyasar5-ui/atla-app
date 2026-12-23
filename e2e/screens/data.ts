@@ -64,6 +64,8 @@ export const MATCH_FULL = {
   ...MATCH, routeOfferId: 8, activeTripId: 80, driverId: 3, driverName: 'Can Dolu', requestable: false, rejectionReason: 'NO_SEATS', remainingSeats: 0, matchQuality: 'GOOD', meetOthers: true,
 };
 
+export const STOP = { id: 55, name: 'Yolcu sanal durağı', latitude: HOME[0], longitude: HOME[1], stopType: 'VIRTUAL', radiusMeters: 100, active: true };
+
 export const REQUEST = {
   id: 31, routeOfferId: 7, routeContext: 'INDIVIDUAL', status: 'PENDING', driverId: 2, driverName: 'Ada Sürücü', passengerId: 1, passengerName: 'Deniz Yolcu',
   passengerBoarded: false, boardingPin: null, boardingPinRequired: false, activeTripId: null, ownPickup: null,
@@ -114,8 +116,9 @@ export const PASSENGER_SERVER: Answers = {
   'GET /api/routes/requests?scope=passenger': [],
   'POST /api/routes/matches': [MATCH, MATCH_FULL],
   'POST /api/intents': { id: 1 },
-  'POST /api/stops/suggestions': { id: 55, name: 'Yolcu sanal durağı', latitude: HOME[0], longitude: HOME[1], stopType: 'VIRTUAL', radiusMeters: 100, active: true },
+  'POST /api/stops/suggestions': STOP,
   'POST /api/routes/requests': REQUEST,
+  'GET /api/places/reverse': { placeId: 'street', name: '', address: 'Bir Sokak 7', latitude: 0, longitude: 0 },
 };
 export const DRIVER_SERVER: Answers = {
   ...COMMON,

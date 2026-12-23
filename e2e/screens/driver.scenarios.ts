@@ -6,6 +6,7 @@ const ROUTES = 'GET /api/routes/mine';
 const TOPIC = '/topic/driver/5/passenger-intents';
 const APPROVED = { ...REQUEST, status: 'APPROVED' };
 const DRIVING = { ...DRIVER_SERVER, [ROUTES]: [ACTIVE_ROUTE], [REQUESTS]: [] };
+const MAPS = `https://www.google.com/maps/dir/?api=1&origin=${HOME[0]}%2C${HOME[1]}&destination=${WORK[0]}%2C${WORK[1]}&travelmode=driving&waypoints=`;
 const START = 'Sürüşü Başlat';
 const asked = (from: typeof HOME, to: typeof WORK, names: [string, string]) => ({
   context: 'INDIVIDUAL', originLatitude: from[0], originLongitude: from[1], originName: names[0],
@@ -110,6 +111,8 @@ export const DRIVER: Scenario[] = [
     steps: [
       { answer: { [REQUESTS]: [REQUEST] } },
       { wait: 4000 },
+      { readable: 'Çok uygun eşleşme' }, // the panel opened by itself
+      { readable: 'Yeni yolcu talebi: Deniz Yolcu - 150 m binişe.' },
       { see: ['Bekleyen talepler', 'Deniz Yolcu', 'Çok uygun eşleşme', '150m yürüme', '+12'] },
       { did: { notification: 'Yeni yolcu talebi', body: 'Deniz Yolcu - 150 m binişe', tag: 'ride-request-31' } },
       { drawn: { kind: 'marker', title: 'Bekleyen biniş', position: at(PICKUP) }, times: 1 },
@@ -129,12 +132,14 @@ export const DRIVER: Scenario[] = [
       { see: '🪑 2/3' },
       stop('1', PICKUP),
       stop('2', [38.46, 27.15]),
+      { tap: "Google Maps'te yol tarifini aç" },
+      { did: { open: `${MAPS}${PICKUP[0]}%2C${PICKUP[1]}%7C38.46%2C27.15` } },
       { answer: { [REQUESTS]: [second] } },
       { tap: 'İptal' },
       { sent: 'PATCH /api/routes/requests/31/status?status=CANCELLED', times: 1 },
       stop('1', [38.46, 27.15]),
       { tap: "Google Maps'te yol tarifini aç" },
-      { did: { open: `https://www.google.com/maps/dir/?api=1&origin=${HOME[0]}%2C${HOME[1]}&destination=${WORK[0]}%2C${WORK[1]}&travelmode=driving&waypoints=38.46%2C27.15` } },
+      { did: { open: `${MAPS}38.46%2C27.15` } },
     ],
   },
   {
@@ -182,6 +187,7 @@ export const DRIVER: Scenario[] = [
       { answer: { [ROUTES]: [], [REQUESTS]: [] } },
       { tap: 'Sürüşü bitir' },
       { sent: 'PATCH /api/routes/7/end', times: 1 },
+      { live: { do: 'unsubscribe', to: TOPIC }, times: 1 },
       { see: ['Sürüş tamamlandı', '+24', '12.3km'] },
       { tap: 'Tamam' },
       { see: 'Sürücü paneli' },
@@ -243,5 +249,51 @@ export const DRIVER: Scenario[] = [
     id: '14b', name: 'driver: the live connection breaks and comes back',
     answers: DRIVING,
     steps: [{ drop: true }, { wait: 8000 }, { live: { do: 'subscribe', to: TOPIC }, times: 1 }, { push: TOPIC, body: INTENT }, { see: 'Ece Yakın' }],
+  },
+  {
+    id: '13b', name: 'a phone that refuses notifications does not lose the screen',
+    phone: { notifications: 'refused' },
+    answers: DRIVING,
+    steps: [
+      { answer: { [REQUESTS]: [REQUEST] } },
+      { wait: 4000 },
+      { readable: 'Çok uygun eşleşme' },
+      { readable: 'Yeni yolcu talebi: Deniz Yolcu - 150 m binişe.' },
+    ],
+  },
+  {
+    id: '13c', name: 'at the stop: the code of the passenger is never shown to the driver',
+    answers: {
+      ...DRIVING, [REQUESTS]: [{ ...APPROVED, boardingPinRequired: true, boardingPin: '4821' }],
+      'POST /api/routes/requests/31/boarding-pin': { $status: 400, body: { message: 'Kod yanlış' } },
+    },
+    steps: [
+      { see: 'Bostanlı İskele · Sıradaki' },
+      { hidden: '4821' },
+      { type: '1111', into: 'PIN' },
+      { tap: 'Bindi' },
+      { sent: 'POST /api/routes/requests/31/boarding-pin', body: { pin: '1111' }, times: 1 },
+      { see: 'Kod yanlış' },
+      { hidden: '4821' },
+    ],
+  },
+  {
+    id: '09c', name: 'driver: the map does not load, and passengers still see the car',
+    maps: 'broken',
+    answers: DRIVING,
+    steps: [
+      { gps: [38.47, 27.111, 90] },
+      { live: { do: 'publish', to: '/app/trip/70/location', body: { latitude: 38.47, longitude: 27.111, heading: 90 } }, times: 1 },
+    ],
+  },
+  {
+    id: '21b', name: 'company mode: the road is only for the company',
+    answers: { ...DRIVER_SERVER, 'GET /api/me': { ...DRIVER_PROFILE, activeContext: 'COMPANY', companyId: 3, companyName: 'Örnek AŞ' } },
+    steps: [
+      { tap: 'İşe Git' },
+      { sent: 'POST /api/routes/candidates', body: { context: 'COMPANY', companyOnly: true }, times: 1 },
+      { tap: START },
+      { sent: 'POST /api/routes', body: { context: 'COMPANY', companyOnly: true }, times: 1 },
+    ],
   },
 ];

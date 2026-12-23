@@ -8,7 +8,7 @@ import { useT } from '../../lib/i18n';
 import { useAppStore } from '../../store/app-store';
 import type { AppMode } from '../../types/api';
 import { commutePayload, commutePickerLocation, defaultCommutePickerCenter, type DriverCommuteTarget, passengerCommuteLocation } from '../commute';
-import { useNearbyPassengers, useTripPublisher } from '../live-location';
+import { useNearbyPassengers, useOwnPosition, useTripPublisher } from '../live-location';
 import { DriverLiveMap, type DriverLiveMapMarker, googleMapsRouteUrl } from '../map';
 import { DriverCommuteLocationPicker } from '../place-picker';
 import { DriverActiveTripScreen } from './active-trip-screen';
@@ -45,7 +45,8 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
   const choice = useRouteChoice({ mode, homeLocation, workLocation, selectedRoute, driverProfile, onCreated: selectRoute, onMessage: setMessage });
 
   const { intents, removeIntent } = useNearbyPassengers(driverId, hasActiveTrip, openSheet);
-  const publishPosition = useTripPublisher(selectedRoute?.activeTripId ?? undefined);
+  const ownPosition = useOwnPosition();
+  useTripPublisher(hasActiveTrip ? selectedRoute?.activeTripId ?? undefined : undefined, ownPosition);
 
   const commuteLocationMutation = useMutation({
     // Tek kaynak: yolcu profili (/api/me). Sürücü tarafı da aynı kaydı günceller.
@@ -140,8 +141,7 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
               requests={approvedRequests}
               pendingPickup={pendingPickupPoint}
               intents={intents}
-              liveLocation
-              onPosition={publishPosition}
+              ownPosition={ownPosition}
             />
           )}
           route={selectedRoute}
@@ -199,7 +199,7 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
             <DriverLiveMap
               markers={homeWorkMarkers}
               fallbackCenter={idleCenter}
-              liveLocation
+              ownPosition={ownPosition}
             />
           )}
           homeLocation={homeLocation}

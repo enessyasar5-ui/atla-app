@@ -21,6 +21,8 @@ export function DriverCommuteLocationPicker({ target, initialLocation, onCancel,
   const title = target === 'home' ? t('Ev konumu') : t('İş konumu');
   const [place, setPlace] = useState<DriverCommuteLocation>(() => initialLocation ?? { ...defaultCommutePickerCenter, address: title });
   const [status, setStatus] = useState(t('Adres ara ya da haritada pini sürükle.'));
+  // Can it be saved? A pin in the middle of the city was chosen by nobody, and the place of a new address comes a moment later.
+  const [ready, setReady] = useState(initialLocation !== null);
   const [closeUp, setCloseUp] = useState<{ zoom: number } | null>(null);
   // Every choice gets a number. An answer that comes late belongs to an old number and is thrown away.
   const choice = useRef(0);
@@ -33,6 +35,7 @@ export function DriverCommuteLocationPicker({ target, initialLocation, onCancel,
   function movePin(point: LatLng, how: 'tap' | 'drag') {
     choice.current += 1;
     const mine = choice.current;
+    setReady(true);
     setPlace({ ...point, address: coordinateText(point) }); // the address comes later, saving works without it
     setStatus(how === 'tap' ? t('Konum seçildi. Kaydedince en yakın yola oturtulur.') : t('Pin taşındı. Kaydedince en yakın yola oturtulur.'));
     reverseGeocode(point.latitude, point.longitude)
@@ -45,15 +48,20 @@ export function DriverCommuteLocationPicker({ target, initialLocation, onCancel,
   function chooseAddress(suggestion: PlaceSuggestion) {
     choice.current += 1;
     const mine = choice.current;
+    const before = ready;
+    setReady(false);
     search.choose(suggestion)
       .then((found) => {
         if (mine !== choice.current) return;
         setPlace({ latitude: found.latitude, longitude: found.longitude, address: found.address || found.name, placeId: found.placeId });
+        setReady(true);
         setCloseUp({ zoom: 16 });
         setStatus(t('Adres seçildi. Gerekirse pini ince ayar için sürükle.'));
       })
       .catch(() => {
-        if (mine === choice.current) setStatus(t('Adresin konumu alınamadı; haritadan pin seç.'));
+        if (mine !== choice.current) return;
+        setReady(before);
+        setStatus(t('Adresin konumu alınamadı; haritadan pin seç.'));
       });
   }
 
@@ -104,7 +112,7 @@ export function DriverCommuteLocationPicker({ target, initialLocation, onCancel,
             <button type="button" onClick={onCancel} className="rounded-[16px] border border-[var(--kenar)] bg-white/35 px-4 py-3 text-sm font-semibold text-[var(--altmetin)]">
               {t('Vazgeç')}
             </button>
-            <button type="button" disabled={saving} onClick={() => onSave(place)} className="rounded-[16px] bg-[var(--ana)] px-4 py-3 text-sm font-semibold text-[var(--ana-yazi)] disabled:opacity-45">
+            <button type="button" disabled={saving || !ready} onClick={() => onSave(place)} className="rounded-[16px] bg-[var(--ana)] px-4 py-3 text-sm font-semibold text-[var(--ana-yazi)] disabled:opacity-45">
               {saving ? t('Kaydediliyor') : t('Kaydet')}
             </button>
           </div>

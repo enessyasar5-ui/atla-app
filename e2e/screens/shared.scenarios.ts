@@ -108,4 +108,31 @@ export const SHARED: Scenario[] = [
       { drawn: pin([38.4633, 27.1244]), times: 1 },
     ],
   },
+  {
+    id: '18f', name: 'place picker: a place that is still on its way can not be saved',
+    answers: { ...server, 'GET /api/places/station': { $hold: PLACE } },
+    steps: [
+      { tap: 'Ev konumunu düzenle' },
+      { enabled: 'Kaydet' },
+      { type: 'karş', into: SEARCH },
+      { tap: 'Karşıyaka İstasyon' },
+      { disabled: 'Kaydet' },
+      { release: true },
+      { tap: 'Kaydet' },
+      { sent: SAVE, body: { homePlaceId: 'station' }, times: 1 },
+    ],
+  },
+  {
+    id: '18g', name: 'place picker: the list stays closed after a choice, also when a search is still on its way',
+    answers: server,
+    steps: [
+      { tap: 'Ev konumunu düzenle' },
+      { type: 'karş', into: SEARCH },
+      { answer: { 'GET /api/places/autocomplete': { $hold: server['GET /api/places/autocomplete'] } } },
+      { type: 'Karşıyaka İstasyon', into: SEARCH },
+      { tap: 'Karşıyaka İstasyon' },
+      { release: true },
+      { hidden: 'Karşıyaka İstasyon' },
+    ],
+  },
 ];

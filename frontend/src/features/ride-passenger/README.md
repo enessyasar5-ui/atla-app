@@ -31,7 +31,8 @@
 ## Must stay true
 
 - No place is made up. If home or work is missing, the app asks: `01`, `02c`, `08b`
-- After a reload the ride still goes between the saved places: `02b`
+- After a reload the ride goes the same way as before: `02b`
+- The app never asks for a place it already has: `02d`
 - "No connection" never looks like "no drivers": `03c`
 - No second request to the same driver while the first one waits: `05a`
 - The code is shown until the passenger is in the car, and then it goes away: `07a`

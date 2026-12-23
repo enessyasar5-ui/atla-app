@@ -69,7 +69,10 @@
   window.Notification = class {
     static permission = 'granted';
     static requestPermission() { return Promise.resolve('granted'); }
-    constructor(title, options) { did.push({ notification: title, ...options }); }
+    constructor(title, options) {
+      if (window.__phone?.notifications === 'refused') throw new TypeError('Illegal constructor'); // Chrome on Android
+      did.push({ notification: title, ...options });
+    }
   };
   window.open = (url) => { did.push({ open: String(url) }); return null; };
   let ids = 0;
