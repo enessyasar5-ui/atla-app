@@ -12,6 +12,7 @@ They are the ruler for `ride-passenger`, `ride-driver`, `map`, `live-location`, 
 | `scenario.ts` | Plays a scenario |
 | `compare.mjs` | Old version against the files as they are now |
 | `break.mjs` | Breaks the app on purpose |
+| `pictures.mjs` | Makes the pictures of the main README. Run it when these screens change |
 
 ## Run
 

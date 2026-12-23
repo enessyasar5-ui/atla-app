@@ -4,6 +4,12 @@
 
 Status: working prototype, no real users yet. There is no real payment and no SMS provider, and the app says so where it matters.
 
+| Find a driver | In the car: plate and PIN | The driver chooses a road |
+|---|---|---|
+| ![A list of drivers, with the walk to each](docs/images/find-a-driver.png) | ![The accepted ride with the car, the plate and the PIN](docs/images/accepted-ride.png) | ![Three roads to work, one is recommended](docs/images/driver-chooses-a-road.png) |
+
+The people and the plate are made up. The pictures come from the automatic tests, where the map is empty.
+
 ## What it does
 
 - **Find a ride.** The app compares your way with the drivers on the road, and shows where to get in and how far you walk.
@@ -24,8 +30,9 @@ It's one app with clear modules. Each module has one interface, its own tables a
 - [docs/reports](docs/reports/README.md): four short pages for people: safety, mistakes I closed, and what is still missing
 - [docs/features](docs/features/README.md): every feature on one page, with its contract
 - [docs/testing.md](docs/testing.md): the tests (Turkish)
+- [AGENTS.md](AGENTS.md): the rules for AI assistants, in one file
 
-On every push, CI runs the unit tests, the integration tests with a real MySQL, browser tests and four security scans.
+On every push, CI runs the unit tests, the integration tests with a real MySQL, 55 scenarios of the screens, browser tests and four security scans. Once a week it breaks the code on purpose, to see if the tests notice.
 
 ## Run it
 

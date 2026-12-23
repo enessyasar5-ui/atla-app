@@ -13,6 +13,7 @@
 - **Java:** `PaymentTarget`, `RefundGateway`, `PaymentWebhookVerifier`, `PaymentMessage`
 - **HTTP:** `POST /api/payments/webhooks/iyzico`
 - **Table:** none. Every module keeps its own payments.
+- **Message:** `conversationId`, `status` (`SUCCEEDED` or `FAILED`), `paidPrice`, `providerPaymentId`, signed with HMAC-SHA256
 - **Settings:** `APP_PAYMENT_WEBHOOK_SECRET`. Empty means that all messages are refused.
 - **Error:** `PAYMENT_AMOUNT_MISMATCH`
 - **Used by:** `event`, `subscription`
@@ -35,4 +36,4 @@
 
 ## Known gaps
 
-- iyzico is not connected.
+- iyzico is not connected. Its own message has no price in it, so the new code must first ask iyzico for the payment.
