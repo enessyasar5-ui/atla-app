@@ -75,6 +75,13 @@ jobs:
         with:
           name: failsafe-reports
           path: target/failsafe-reports/
+      - name: Sunucunun verdiği API (docs/openapi.json ile karşılaştırılır)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: target/openapi.json
+          if-no-files-found: ignore
 
   frontend:
     name: Ön yüz derleme
