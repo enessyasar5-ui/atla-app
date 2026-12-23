@@ -1,10 +1,34 @@
 # notice
 
-A message of the app to one person, for example "your application was approved".
+**Purpose.** A person hears about a decision, also when the phone was off.
 
-- **Contract:** `Notices`. Every message has a fixed kind, so nobody can send free text.
-- **Table:** `user_notices`.
-- **Needs:** push messages. If push doesn't work, the message is still in the profile.
-- **Rules that must stay:** a complaint is private. Only the person who complained gets a message, never the other one.
-- **To replace it:** delete the classes, keep `Notices`, and write until `DecisionIT` is green.
-- **Weak:** the text on the phone is always Turkish.
+## How it should work
+
+1. A module sends one of the fixed messages.
+2. It is saved and shown in the profile. Then `push` tries to send it to the phone.
+
+## Contract
+
+- **Java:** `Notices`
+- **HTTP:** `GET /api/notices`, `POST /api/notices/read`
+- **Table:** `user_notices`
+- **Needs:** `feature/push`
+- **Screen:** `frontend/src/features/notices`
+
+## Must stay true
+
+- Only fixed texts. Nobody can send free text to a person.
+- The reported person never gets a message about a report: `DecisionIT`
+
+## Delete and rewrite when
+
+- messages need an e-mail or a second language on the phone.
+
+## Don't delete when
+
+- "The message is in the profile but not on the phone": see `feature/push`.
+- "A new message is needed": add one line to `Kind`.
+
+## Known gaps
+
+- The text on the phone is always Turkish.

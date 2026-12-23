@@ -16,7 +16,7 @@ React app --HTTP / WebSocket--> controller --> service --> repository --> MySQL
 - **Controllers** handle HTTP. The business rules are in the **services**.
 - **DTOs** keep the database entities separate from the API.
 - The **transport** code is split into [modules](src/main/java/com/startup/social/transport/README.md). Each has one interface, and a test checks the borders.
-- Newer features have their own package under `feature/` (safety, rating, push, privacy, referral, hazard), so one feature is in one place.
+- Everything else is split the same way. [The map](docs/features/README.md) lists all 26 modules, and each one has a page: how it should work, its contract, and when to delete it.
 
 ## Object-oriented design, with examples
 
@@ -56,8 +56,8 @@ From the CI runs of 23 December 2026:
 
 | Check | Result |
 |---|---|
-| Unit tests | 118 passed |
-| Integration and security tests, with a real MySQL | 132 passed |
+| Unit tests | 126 passed |
+| Integration and security tests, with a real MySQL | 142 passed |
 | Browser tests (Playwright) | 15 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
@@ -69,9 +69,9 @@ The integration tests act like an attacker. For example, they send a token signe
 
 ## What is still weak
 
-- A few small parts are not modules yet: ratings, safety, push and referrals are in `feature/`.
+- The screens are not split like the server. `transport-page.tsx` has more than 3,000 lines.
 - Nobody can pay in the app yet, so every place at a paid event is free again after 30 minutes.
-- Four older classes still read the ride and trip tables directly.
+- Three older classes still read a table of another module.
 - Payments, refunds and SMS are not real yet. The stand-ins say so: a refund is shown as waiting.
 - The login limit and the Google limit are kept in memory, so they only work with one server.
 

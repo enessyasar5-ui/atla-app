@@ -21,7 +21,8 @@ It's one app with clear modules. Each module has one interface, its own tables a
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the code is built, and what is still weak
 - [docs/decisions](docs/decisions/README.md): the big choices and why
-- [docs/reports](docs/reports/README.md): what changed, the proof, and what is still open
+- [docs/reports](docs/reports/README.md): four short pages for people: safety, mistakes I closed, and what is still missing
+- [docs/features](docs/features/README.md): every feature on one page, with its contract
 - [docs/testing.md](docs/testing.md): the tests (Turkish)
 
 On every push, CI runs the unit tests, the integration tests with a real MySQL, browser tests and four security scans.

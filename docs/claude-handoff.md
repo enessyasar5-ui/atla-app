@@ -21,11 +21,11 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 11. **Schema**: only through a new Flyway file; never edit one that is on `main`.
 12. **API**: `docs/openapi.json` is the contract (`ApiContractIT`). Add a new field first and remove the old one later: phones keep old versions.
 13. **Personal data**: a module that keeps it implements `account/PersonalData`; `AccountIT` looks for a deleted person in every table.
-14. **Places people choose are private**: a temporary stop is visible only to its creator.
+14. **Places people choose are private**: a temporary stop is visible only to its creator. A driver's home is shown as an area until the driver accepts: every answer to a passenger uses `RouteOffers.viewForOthers`, and live position and share links need an `APPROVED` ride (`DriverHomeIT`).
 
 ## Where things live
-- Feature flags: `config/FeatureFlags.java` (`app.features.<name>=false` disables; unlisted = on), `GET /api/features`, frontend `lib/features.ts` → `useFeature('<name>')`. Catalog with removal instructions: `docs/features/README.md`.
-- Optional features are self-contained: backend `src/main/java/com/startup/social/feature/<name>/`, frontend `frontend/src/features/<name>/`. Hooks into existing code are small and commented with the feature name.
+- Feature flags: `config/FeatureFlags.java` (`app.features.<name>=false` disables; unlisted = on), `GET /api/features`, frontend `lib/features.ts` → `useFeature('<name>')`. Map of all features: `docs/features/README.md`.
+- Every module has a `README.md` next to its code with the same parts (purpose, how it should work, contract, what must stay true, when to delete, when not). `ModulePagesTest` fails if a page names something that doesn't exist. Frontend parts of optional features: `frontend/src/features/<name>/`.
 - Transport is split into modules: read `src/main/java/com/startup/social/transport/README.md` first. Use a module only through its interface; `ModuleBoundaryTest` fails otherwise. Do not extend its list of older readers.
 - Stop rules: `transport/road/RoadRules`, `StopPointSelector`, `BusStopIndex` (ESHOT CSV `src/main/resources/data/eshot-duraklar.csv`, refresh with `scripts/update-eshot-stops.py`), `WalkingDistanceService`. Docs: `docs/transport-stop-rules.md`.
 - Security config: `security/SecurityConfig.java` (`/api/admin/**` = ROLE_ADMIN; public: `/api/auth/**`, `GET /api/features`, `POST /api/client-errors`, `GET /api/public/trip-share/*`).
