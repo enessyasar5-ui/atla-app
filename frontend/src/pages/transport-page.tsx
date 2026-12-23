@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomSheet, type SheetState } from '../components/bottom-sheet';
 import { PassengerBoardingPin } from '../features/boarding-pin/boarding-pin';
 import { commutePayload, commutePickerLocation, defaultCommutePickerCenter, type DriverCommuteDirection, type DriverCommuteTarget, passengerCommuteLocation } from '../features/commute';
+import { useDriverLocation, useNearbyPassengers, useTripPublisher } from '../features/live-location';
 import { DriverLiveMap, type DriverLiveMapMarker, googleMapsRouteUrl, PassengerDragMap, type PassengerPin } from '../features/map';
 import { type OwnStopChoice, OwnStopPicker } from '../features/own-stop/own-stop';
 import { DriverCommuteLocationPicker } from '../features/place-picker';
@@ -30,12 +31,10 @@ import { BRAND } from '../lib/brand';
 import { isSameCoordinate, type LatLng } from '../lib/geo';
 import { useT } from '../lib/i18n';
 import { cssColorFor, metersLabel, minutesLabel, qualityLabel, rejectionLabel, stopPointLabel } from '../lib/ride-labels';
-import { getStompClient } from '../lib/websocket';
 import { useAppStore } from '../store/app-store';
 
 import type {
   AppMode,
-  DriverPassengerIntent,
   RideRequestResponse,
   RouteCandidatePayload,
   RouteCandidateResponse,
@@ -124,7 +123,6 @@ function DriverTransportView({ mode }: { mode: AppMode }) {
   const knownPendingRequestIdsRef = useRef<Set<number> | null>(null);
   const [tripSummary, setTripSummary] = useState<{ passengers: number; points: number; km: number } | null>(null);
   const [tripSeats, setTripSeats] = useState<number | null>(null);
-  const [intents, setIntents] = useState<DriverPassengerIntent[]>([]);
   const [sheetState, setSheetState] = useState<SheetState>('peek');
 
   const routesQuery = useQuery({
@@ -254,59 +252,9 @@ function DriverTransportView({ mode }: { mode: AppMode }) {
     setMessage(`${notificationTitle}: ${notificationBody}.`);
   }, [pendingRequests]);
 
-  // Dinamik eşleşme — rotaya uyan yakın yolcuları WebSocket ile dinle (yalnızca aktif sürüşte)
-  useEffect(() => {
-    if (!driverId || !hasActiveTrip) {
-      setIntents([]);
-      return;
-    }
-    const client = getStompClient();
-    let sub: { unsubscribe: () => void } | undefined;
-    let cancelled = false;
-
-    // Bağlantı gerçekten kurulmadan subscribe çağırmak @stomp/stompjs'te
-    // "There is no underlying STOMP connection" fırlatır; try/catch ile sararak
-    // WebSocket hatasının tüm uygulamayı çökertmesini engelliyoruz.
-    const doSubscribe = () => {
-      if (cancelled || sub) return;
-      try {
-        sub = client.subscribe(`/topic/driver/${driverId}/passenger-intents`, (frame) => {
-          try {
-            const intent = JSON.parse(frame.body) as DriverPassengerIntent;
-            navigator.vibrate?.([40, 70, 40]);
-            setSheetState('half'); // yakında yolcu → alt sheet'i yarıya aç
-            setIntents((prev) => (
-              prev.some((p) => p.intentId === intent.intentId)
-                ? prev
-                : [intent, ...prev].slice(0, 6)
-            ));
-          } catch {
-            /* gövde parse edilemedi — yoksay */
-          }
-        });
-      } catch {
-        /* bağlantı henüz hazır değil — onConnect ile tekrar denenecek */
-      }
-    };
-
-    const prevOnConnect = client.onConnect;
-    client.onConnect = (frame) => {
-      prevOnConnect?.(frame);
-      doSubscribe();
-    };
-
-    if (client.connected) {
-      doSubscribe();
-    } else if (!client.active) {
-      client.activate();
-    }
-
-    return () => {
-      cancelled = true;
-      client.onConnect = prevOnConnect ?? (() => {});
-      try { sub?.unsubscribe(); } catch { /* bağlantı yoksa yoksay */ }
-    };
-  }, [driverId, hasActiveTrip]);
+  const openSheet = useCallback(() => setSheetState('half'), []); // yakında yolcu → alt sheet'i yarıya aç
+  const { intents, removeIntent } = useNearbyPassengers(driverId, hasActiveTrip, openSheet);
+  const publishPosition = useTripPublisher(selectedRoute?.activeTripId ?? undefined);
 
   const routeCandidatesMutation = useMutation({
     mutationFn: fetchRouteCandidates,
@@ -407,7 +355,7 @@ function DriverTransportView({ mode }: { mode: AppMode }) {
   const acceptIntentMutation = useMutation({
     mutationFn: acceptIntent,
     onSuccess: async (_data, intentId) => {
-      setIntents((prev) => prev.filter((i) => i.intentId !== intentId));
+      removeIntent(intentId);
       setMessage(t('Yolcu kabul edildi, rotaya eklendi.'));
       await queryClient.invalidateQueries({ queryKey: ['transport'] });
     },
@@ -562,7 +510,7 @@ function DriverTransportView({ mode }: { mode: AppMode }) {
               pendingPickup={pendingPickupPoint}
               intents={intents}
               liveLocation
-              publishTripId={selectedRoute.activeTripId ?? undefined}
+              onPosition={publishPosition}
             />
           )}
           route={selectedRoute}
@@ -581,7 +529,7 @@ function DriverTransportView({ mode }: { mode: AppMode }) {
           onReject={(id) => { statusMutation.mutate({ requestId: id, status: 'REJECTED' }); setSheetState('peek'); }}
           onCancelStop={(id) => statusMutation.mutate({ requestId: id, status: 'CANCELLED' })}
           onAcceptIntent={(intentId) => acceptIntentMutation.mutate(intentId)}
-          onDismissIntent={(intentId) => setIntents((prev) => prev.filter((i) => i.intentId !== intentId))}
+          onDismissIntent={(intentId) => removeIntent(intentId)}
           onSeatChange={(n) => { if (selectedRoute) seatsMutation.mutate({ routeOfferId: selectedRoute.id, availableSeats: n }); }}
           onNavigate={handleGoogleOpen}
           onEndTrip={() => selectedRoute && endMutation.mutate(selectedRoute.id)}
@@ -965,37 +913,10 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
   // Sürücünün canlı konumu yalnızca bu yolcunun o yolculukta canlı (bekleyen/onaylı) talebi
   // varken dinlenir; hangi yolculuk olduğunu sunucu söyler (activeTripId). Sunucu da
   // aboneliği aynı kurala göre yetkilendirir.
-  const [driverLocation, setDriverLocation] = useState<LatLng | null>(null);
-  const [driverOffRoute, setDriverOffRoute] = useState(false);
   const trackedTripId = passengerRequests.find(
     (r) => r.status === 'APPROVED' && r.activeTripId,
   )?.activeTripId ?? null;
-  useEffect(() => {
-    if (!trackedTripId) { setDriverLocation(null); setDriverOffRoute(false); return; }
-    const client = getStompClient();
-    let sub: { unsubscribe: () => void } | undefined;
-    let cancelled = false;
-    const doSub = () => {
-      if (cancelled || sub) return;
-      try {
-        sub = client.subscribe(`/topic/trip/${trackedTripId}/location`, (frame) => {
-          try {
-            const loc = JSON.parse(frame.body) as { latitude: number; longitude: number; offRoute?: boolean };
-            setDriverLocation({ latitude: loc.latitude, longitude: loc.longitude });
-            setDriverOffRoute(loc.offRoute === true);
-          } catch { /* gövde parse edilemedi */ }
-        });
-      } catch { /* henüz bağlı değil — onConnect ile denenecek */ }
-    };
-    const prevOnConnect = client.onConnect;
-    client.onConnect = (f) => { prevOnConnect?.(f); doSub(); };
-    if (client.connected) doSub(); else if (!client.active) client.activate();
-    return () => {
-      cancelled = true;
-      client.onConnect = prevOnConnect ?? (() => {});
-      try { sub?.unsubscribe(); } catch { /* yoksay */ }
-    };
-  }, [trackedTripId]);
+  const { driverLocation, driverOffRoute } = useDriverLocation(trackedTripId);
 
   const acceptedRequest = passengerRequests.find((r) => r.status === 'APPROVED' || r.status === 'IN_PROGRESS') ?? null;
   // Sadece canlı (bekleyen) talepler — iptal/ret/tamamlanan ölü kayıtlar gizli

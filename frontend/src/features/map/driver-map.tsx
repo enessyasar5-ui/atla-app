@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BRAND } from '../../lib/brand';
 import { type LatLng } from '../../lib/geo';
 import { useT } from '../../lib/i18n';
-import { getStompClient } from '../../lib/websocket';
 import { type DriverPassengerIntent, type RideRequestResponse, type RouteCandidateResponse, type RouteOfferResponse } from '../../types/api';
 import { FallbackRouteMap } from './fallback-route-map';
 import { googlePoint, loadGoogleMapsScript } from './google';
@@ -32,7 +31,7 @@ export function DriverLiveMap({
   markers = [],
   liveLocation = false,
   fallbackCenter,
-  publishTripId,
+  onPosition,
   alternatives = EMPTY_CANDIDATES,
   onSelectCandidate,
 }: {
@@ -47,7 +46,8 @@ export function DriverLiveMap({
   markers?: DriverLiveMapMarker[];
   liveLocation?: boolean;
   fallbackCenter?: LatLng;
-  publishTripId?: number;
+  /** Sürücünün her yeni konumu (canlı konum yayını için) */
+  onPosition?: (position: { latitude: number; longitude: number; heading: number | null }) => void;
 }) {
   const t = useT();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -62,7 +62,6 @@ export function DriverLiveMap({
   const pendingMarkerRef = useRef<any>(null);
   const liveMarkerRef = useRef<any>(null);
   const liveCenteredRef = useRef(false);
-  const lastPublishRef = useRef(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
 
   const plan = useMemo(
@@ -329,19 +328,7 @@ export function DriverLiveMap({
           });
         }
         liveMarkerRef.current.setPosition(p);
-        // Canlı konumu yolculara yayınla (throttle ~4 sn)
-        if (publishTripId && Date.now() - lastPublishRef.current > 4000) {
-          lastPublishRef.current = Date.now();
-          try {
-            const client = getStompClient();
-            if (client.connected) {
-              client.publish({
-                destination: `/app/trip/${publishTripId}/location`,
-                body: JSON.stringify({ latitude: p.lat, longitude: p.lng, heading: pos.coords.heading ?? null }),
-              });
-            }
-          } catch { /* bağlantı yok — yoksay */ }
-        }
+        onPosition?.(pos.coords);
         if (!liveCenteredRef.current && !plan && markers.length === 0) {
           mapRef.current.panTo(p);
           liveCenteredRef.current = true;
