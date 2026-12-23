@@ -39,6 +39,12 @@ public interface RouteOffers {
 
     // --- diğer ulaşım modülleri için
 
+    /** Henüz kabul edilmemiş yolcunun gördüğü hâl: sürücünün evi yerine semti. Arama ve durak seçimi bununla hesaplanır. */
+    RouteView viewForOthers(RouteOffer route);
+
+    /** {@link #viewForOthers} içindeki iki uç; yolun çizgisi gerekmeyen yerler için. */
+    RouteView.Ends publicEnds(RouteOffer route);
+
     RouteOffer find(Long routeOfferId);
 
     /**

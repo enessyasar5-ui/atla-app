@@ -32,7 +32,11 @@ public class BusStopIndex {
     /** Izgara hücresi ≈ 550 m (enlem). Sorgu yarıçapı birkaç hücreyi kapsar. */
     private static final double CELL_DEGREES = 0.005;
 
-    public record BusStop(long code, String name, double latitude, double longitude, String roadName) {
+    public record BusStop(long code, String name, double latitude, double longitude, String roadName, String district) {
+
+        public BusStop(long code, String name, double latitude, double longitude, String roadName) {
+            this(code, name, latitude, longitude, roadName, "");
+        }
     }
 
     private final Map<Long, List<BusStop>> cells = new HashMap<>();
@@ -112,7 +116,8 @@ public class BusStopIndex {
                             parts[1].trim(),
                             Double.parseDouble(parts[2].trim()),
                             Double.parseDouble(parts[3].trim()),
-                            parts[4].trim()));
+                            parts[4].trim(),
+                            parts.length > 5 ? parts[5].trim() : ""));
                 } catch (NumberFormatException ignored) {
                     // bozuk satır: atla
                 }

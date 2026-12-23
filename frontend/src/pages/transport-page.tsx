@@ -2778,7 +2778,7 @@ function PassengerTransportView({ mode }: { mode: AppMode }) {
   const [driverLocation, setDriverLocation] = useState<LatLng | null>(null);
   const [driverOffRoute, setDriverOffRoute] = useState(false);
   const trackedTripId = passengerRequests.find(
-    (r) => (r.status === 'APPROVED' || r.status === 'PENDING') && r.activeTripId,
+    (r) => r.status === 'APPROVED' && r.activeTripId,
   )?.activeTripId ?? null;
   useEffect(() => {
     if (!trackedTripId) { setDriverLocation(null); setDriverOffRoute(false); return; }

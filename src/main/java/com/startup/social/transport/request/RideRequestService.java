@@ -5,6 +5,7 @@ import com.startup.social.account.Accounts;
 import com.startup.social.config.FeatureFlags;
 import com.startup.social.dto.RideRequestCreateRequestDTO;
 import com.startup.social.dto.RideRequestResponseDTO;
+import com.startup.social.dto.RouteMatchRequestDTO;
 import com.startup.social.dto.RouteMatchResponseDTO;
 import com.startup.social.entity.CompanyMembership;
 import com.startup.social.entity.ContextType;
@@ -30,6 +31,7 @@ import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.match.Matches;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
+import com.startup.social.transport.offer.RouteView;
 import com.startup.social.transport.shared.Inputs;
 import com.startup.social.transport.shared.People;
 import com.startup.social.transport.stop.Stops;
@@ -108,7 +110,11 @@ class RideRequestService implements RideRequests {
             throw new ConflictException("This driver is not currently accepting passengers");
         }
 
-        checkPair(user.getId(), routeOffer.getDriver().getId());
+        // Askıya alınmış sürücüyle aynı yanıt: engellenen kişi engellendiğini anlamasın.
+        Pairing.Fit pair = pairing.between(user.getId(), routeOffer.getDriver().getId());
+        if (pair == Pairing.Fit.BLOCKED) {
+            throw new ConflictException("This driver is not currently accepting passengers");
+        }
 
         TripSession activeTrip = trips.active(routeOffer.getId())
                 .orElseThrow(() -> new ConflictException("TRIP_NOT_STARTED", "Ride requests can only be created for active trips"));
@@ -140,6 +146,10 @@ class RideRequestService implements RideRequests {
             throw new ConflictException("NOT_ENOUGH_SEATS", "Not enough seats left on this route");
         }
 
+        if (pair == Pairing.Fit.TOO_OFTEN && !stillSuggested(user, routeOffer, request, requestedSeats)) {
+            throw new ConflictException("MEET_OTHERS", "Bu sürücüyle son günlerde çok yolculuk yaptın; şimdi başka bir sürücü dene");
+        }
+
         RouteMatchResponseDTO routeMatch = null;
         VirtualStop selectedOriginStop;
         VirtualStop selectedDestinationStop;
@@ -166,11 +176,13 @@ class RideRequestService implements RideRequests {
             );
         } else {
             selectedOriginStop = resolveRideRequestStop(
+                    user,
                     request.getOriginStopId(),
                     routeOffer.getOriginStop(),
                     "origin"
             );
             selectedDestinationStop = resolveRideRequestStop(
+                    user,
                     request.getDestinationStopId(),
                     routeOffer.getDestinationStop(),
                     "destination"
@@ -193,7 +205,7 @@ class RideRequestService implements RideRequests {
         RideRequest savedRequest = rideRequests.save(rideRequest);
         push(routeOffer.getDriver().getId(), "Yeni yolcu talebi",
                 user.getFullName() + " rotana katılmak istiyor.", "request-" + savedRequest.getId());
-        return toRideRequestResponse(savedRequest);
+        return toRideRequestResponse(savedRequest, user);
     }
 
     @Transactional(readOnly = true)
@@ -428,13 +440,25 @@ class RideRequestService implements RideRequests {
                 .toList();
     }
 
-    private void checkPair(Long passengerId, Long driverId) {
-        switch (pairing.between(passengerId, driverId)) {
-            // Askıya alınmış sürücüyle aynı yanıt: engellenen kişi engellendiğini anlamasın.
-            case BLOCKED -> throw new ConflictException("This driver is not currently accepting passengers");
-            case TOO_OFTEN -> throw new ConflictException("MEET_OTHERS", "Bu sürücüyle son günlerde çok yolculuk yaptın; şimdi başka bir sürücü dene");
-            default -> { }
+    /** Arama bu sürücüyü gösteriyorsa (başka uygun sürücü yoksa) talep de kabul edilir; iki ekran çelişmez. */
+    private boolean stillSuggested(User passenger, RouteOffer route, RideRequestCreateRequestDTO request, int seats) {
+        RouteMatchRequestDTO search = new RouteMatchRequestDTO();
+        search.setContext(route.getContext().name());
+        search.setRequestedSeats(seats);
+        if (hasCoordinateRideRequest(request)) {
+            search.setPickupLatitude(request.getPickupLatitude());
+            search.setPickupLongitude(request.getPickupLongitude());
+            search.setDestinationLatitude(request.getDestinationLatitude());
+            search.setDestinationLongitude(request.getDestinationLongitude());
+            search.setMaxPickupWalkMeters(request.getMaxPickupWalkMeters());
+            search.setMaxDestinationWalkMeters(request.getMaxDestinationWalkMeters());
+        } else {
+            search.setPickupLatitude(route.getOriginStop().getLatitude());
+            search.setPickupLongitude(route.getOriginStop().getLongitude());
+            search.setDestinationLatitude(route.getDestinationStop().getLatitude());
+            search.setDestinationLongitude(route.getDestinationStop().getLongitude());
         }
+        return matches.find(passenger, search).stream().anyMatch(match -> match.getRouteOfferId().equals(route.getId()));
     }
 
     /** Önce rota kilitlenir, talep ondan sonra okunur: aynı anda gelen ikinci istek güncel durumu görür. */
@@ -485,13 +509,14 @@ class RideRequestService implements RideRequests {
         Inputs.checkCoordinate(request.getDestinationLatitude(), request.getDestinationLongitude(), "destination");
     }
 
-    private VirtualStop resolveRideRequestStop(Long requestedStopId,
+    private VirtualStop resolveRideRequestStop(User user,
+                                               Long requestedStopId,
                                                VirtualStop defaultStop,
                                                String label) {
         if (requestedStopId == null) {
             return defaultStop;
         }
-        return stops.find(requestedStopId, label);
+        return stops.find(user, requestedStopId, label);
     }
 
     private static String safeStopName(String requestedName, String fallback) {
@@ -531,7 +556,46 @@ class RideRequestService implements RideRequests {
                 && rideRequest.getPassengerBoardedAt() == null) {
             dto.setBoardingPin(rideRequest.getBoardingPin());
         }
+        boolean isDriver = viewer != null && rideRequest.getRouteOffer().getDriver().getId().equals(viewer.getId());
+        if (!isDriver && rideRequest.getStatus() != RideRequestStatus.APPROVED) {
+            showOnlyTheArea(dto, rideRequest);
+        }
         return dto;
+    }
+
+    /** Sürücü kabul etmeden önce (ve yolculuk bittikten sonra) yolcu, sürücünün evi yerine semtini görür. */
+    private void showOnlyTheArea(RideRequestResponseDTO dto, RideRequest rideRequest) {
+        RouteOffer route = rideRequest.getRouteOffer();
+        RouteView.Ends ends = routes.publicEnds(route);
+        if (!ends.hidden()) {
+            return;
+        }
+        RouteView.Place origin = ends.origin();
+        RouteView.Place destination = ends.destination();
+        dto.setRouteOriginStopId(origin.stopId());
+        dto.setRouteOriginStopName(origin.name());
+        dto.setRouteOriginLatitude(origin.latitude());
+        dto.setRouteOriginLongitude(origin.longitude());
+        dto.setRouteDestinationStopId(destination.stopId());
+        dto.setRouteDestinationStopName(destination.name());
+        dto.setRouteDestinationLatitude(destination.latitude());
+        dto.setRouteDestinationLongitude(destination.longitude());
+        // Yolcu nokta seçmediyse biniş yeri rotanın başıdır, yani yine ev olabilir
+        if (Stops.same(rideRequest.getOriginStop(), route.getOriginStop())) {
+            dto.setOriginStopId(origin.stopId());
+            dto.setOriginStopName(origin.name());
+            dto.setOriginLatitude(origin.latitude());
+            dto.setOriginLongitude(origin.longitude());
+        }
+        if (Stops.same(rideRequest.getDestinationStop(), route.getDestinationStop())) {
+            dto.setDestinationStopId(destination.stopId());
+            dto.setDestinationStopName(destination.name());
+            dto.setDestinationLatitude(destination.latitude());
+            dto.setDestinationLongitude(destination.longitude());
+        }
+        // Onaydan sonra gerçek başlangıçtan ölçülmüş olabilir
+        dto.setPickupRouteOffsetMeters(null);
+        dto.setDropoffRouteOffsetMeters(null);
     }
 
     private RideRequestResponseDTO toRideRequestResponse(RideRequest rideRequest) {

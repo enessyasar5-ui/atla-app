@@ -5,6 +5,7 @@ import com.startup.social.entity.VirtualStop;
 import com.startup.social.transport.road.NoStopRange;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Rota ilanının, üzerindeki yolcular hakkında bilmesi gerekenler. Bunu talep modülü sağlar;
@@ -21,6 +22,9 @@ public interface RouteBookings {
 
     /** Onaylı yolcuların biniş durakları, yol sırasıyla. */
     List<ApprovedPickup> approvedPickups(Long routeOfferId);
+
+    /** Bu kişinin onaylı yolcusu olduğu rotalar: tam kalkış yerini görebilir. */
+    Set<Long> approvedRoutes(Long passengerId);
 
     /** Rota yeniden çizildi: onaylı yolcuların mesafeleri yeni yola göre güncellensin. */
     void routeRedrawn(Long routeOfferId, List<RouteGeometryPointDTO> path, List<NoStopRange> noStopRanges);

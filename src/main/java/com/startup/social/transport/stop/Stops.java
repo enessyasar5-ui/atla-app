@@ -25,7 +25,8 @@ public interface Stops {
 
     VirtualStopResponseDTO describe(VirtualStop stop);
 
-    VirtualStop find(Long stopId, String label);
+    /** Ortak durak ya da kişinin kendi noktası. Başkasının noktası "bulunamadı" sayılır: numara deneyerek ev bulunmasın. */
+    VirtualStop find(User user, Long stopId, String label);
 
     /** Rota ucu için durak; haritadan seçildiyse geçici durak olarak kaydedilir. */
     VirtualStop saveForRoute(User user, ContextType context, Optional<CompanyMembership> membership, StopChoice choice);

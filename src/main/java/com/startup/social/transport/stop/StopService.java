@@ -103,8 +103,7 @@ class StopService implements Stops {
         return dto;
     }
 
-    @Override
-    public VirtualStop find(Long stopId, String label) {
+    private VirtualStop find(Long stopId, String label) {
         if (stopId == null) {
             throw new BadRequestException("Selected " + label + " stop is required");
         }
@@ -113,10 +112,11 @@ class StopService implements Stops {
     }
 
     /** Geçici durak çoğu zaman birinin evidir: listede görünmez, kimliği tahmin edilerek de alınamaz. */
-    private VirtualStop findFor(User user, StopChoice choice) {
-        VirtualStop stop = find(choice.stopId(), choice.label());
+    @Override
+    public VirtualStop find(User user, Long stopId, String label) {
+        VirtualStop stop = find(stopId, label);
         if (stop.isTemporaryStop() && !ownedBy(stop, user)) {
-            throw new NotFoundException(Inputs.capitalize(choice.label()) + " stop not found");
+            throw new NotFoundException(Inputs.capitalize(label) + " stop not found");
         }
         return stop;
     }
@@ -128,7 +128,7 @@ class StopService implements Stops {
     @Override
     public VirtualStop saveForRoute(User user, ContextType context, Optional<CompanyMembership> membership, StopChoice choice) {
         if (choice.stopId() != null) {
-            return findFor(user, choice);
+            return find(user, choice.stopId(), choice.label());
         }
         Inputs.checkCoordinate(choice.latitude(), choice.longitude(), choice.label());
         VirtualStop stop = stops.findFirstByCreatedBy_IdAndTemporaryStopTrueAndLatitudeBetweenAndLongitudeBetween(
@@ -144,7 +144,7 @@ class StopService implements Stops {
     @Override
     public VirtualStop draftForRoute(User user, ContextType context, Optional<CompanyMembership> membership, StopChoice choice) {
         if (choice.stopId() != null) {
-            return findFor(user, choice);
+            return find(user, choice.stopId(), choice.label());
         }
         Inputs.checkCoordinate(choice.latitude(), choice.longitude(), choice.label());
         return fill(new VirtualStop(), user, context, membership, choice);

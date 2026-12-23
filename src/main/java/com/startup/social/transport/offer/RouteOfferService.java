@@ -49,6 +49,7 @@ class RouteOfferService implements RouteOffers {
     private final RouteOfferRepository routes;
     private final Events events;
     private final RoutePath path;
+    private final RouteViews views;
     private final RouteCandidates options;
     private final RouteGeometryService geometry;
     private final RouteBookings bookings;
@@ -59,12 +60,13 @@ class RouteOfferService implements RouteOffers {
     private final Pairing pairing;
     private final FeatureFlags features;
 
-    RouteOfferService(RouteOfferRepository routes, Events events, RoutePath path, RouteCandidates options,
+    RouteOfferService(RouteOfferRepository routes, Events events, RoutePath path, RouteViews views, RouteCandidates options,
                       RouteGeometryService geometry, RouteBookings bookings, RouteTrips trips, Stops stops,
                       People people, WaitingPassengers waiting, Pairing pairing, FeatureFlags features) {
         this.routes = routes;
         this.events = events;
         this.path = path;
+        this.views = views;
         this.options = options;
         this.geometry = geometry;
         this.bookings = bookings;
@@ -84,6 +86,7 @@ class RouteOfferService implements RouteOffers {
         Optional<CompanyMembership> membership =
                 people.membership(user);
 
+        Set<Long> approvedFor = bookings.approvedRoutes(user.getId());
         Set<Long> blocked = pairing.blockedWith(user.getId());
         List<RouteOffer> scopedRoutes = routes.findAllByOrderByDepartureTimeAsc().stream()
                 .filter(route -> route.getContext() == context)
@@ -102,7 +105,9 @@ class RouteOfferService implements RouteOffers {
                         .comparing(ListedRoute::activeTrip, Comparator.nullsLast(Comparator.comparing(TripSession::getStartedAt).reversed()))
                         .thenComparing(candidate -> candidate.route().getDepartureTime()))
                 .peek(candidate -> path.ensure(candidate.route()))
-                .map(candidate -> toRouteResponse(candidate.route(), candidate.activeTrip()))
+                .map(candidate -> toRouteResponse(candidate.route(), candidate.activeTrip(),
+                        candidate.route().getDriver().getId().equals(user.getId()) || approvedFor.contains(candidate.route().getId())
+                                ? views.exact(candidate.route()) : views.forOthers(candidate.route())))
                 .collect(Collectors.toList());
     }
 
@@ -150,7 +155,7 @@ class RouteOfferService implements RouteOffers {
             String fullName = route.getDriver().getFullName();
             return new EventRide(route.getId(), fullName == null ? null : fullName.trim().split("\\s+")[0],
                     route.getDepartureTime(), remaining,
-                    route.getOriginStop() == null ? null : route.getOriginStop().getName(), active,
+                    route.getOriginStop() == null ? null : views.publicEnds(route).origin().name(), active,
                     route.getDestinationStop() == null ? null : route.getDestinationStop().getLatitude(),
                     route.getDestinationStop() == null ? null : route.getDestinationStop().getLongitude());
         }).filter(view -> view.remainingSeats() > 0).toList();
@@ -164,8 +169,8 @@ class RouteOfferService implements RouteOffers {
         ContextType context = Inputs.context(request.getContext());
         Optional<CompanyMembership> membership =
                 people.membership(user);
-        VirtualStop originStop = stops.find(request.getOriginStopId(), "origin");
-        VirtualStop destinationStop = stops.find(request.getDestinationStopId(), "destination");
+        VirtualStop originStop = stops.find(user, request.getOriginStopId(), "origin");
+        VirtualStop destinationStop = stops.find(user, request.getDestinationStopId(), "destination");
 
         stops.checkPair(context, membership, originStop, destinationStop);
 
@@ -325,6 +330,16 @@ class RouteOfferService implements RouteOffers {
     }
 
     @Override
+    public RouteView viewForOthers(RouteOffer route) {
+        return views.forOthers(route);
+    }
+
+    @Override
+    public RouteView.Ends publicEnds(RouteOffer route) {
+        return views.publicEnds(route);
+    }
+
+    @Override
     public void ensurePath(RouteOffer route) {
         path.ensure(route);
     }
@@ -369,29 +384,38 @@ class RouteOfferService implements RouteOffers {
         return toRouteResponse(routeOffer, null);
     }
 
+    /** Sürücünün kendi ekranı: her şey tam görünür. */
     private RouteOfferResponseDTO toRouteResponse(RouteOffer routeOffer,
                                                   TripSession activeTrip) {
+        return toRouteResponse(routeOffer, activeTrip, views.exact(routeOffer));
+    }
+
+    private RouteOfferResponseDTO toRouteResponse(RouteOffer routeOffer,
+                                                  TripSession activeTrip,
+                                                  RouteView view) {
         RouteOfferResponseDTO dto = new RouteOfferResponseDTO();
         dto.setId(routeOffer.getId());
         dto.setDriverId(routeOffer.getDriver().getId());
         dto.setContext(routeOffer.getContext().name());
         dto.setDriverName(routeOffer.getDriver().getFullName());
         dto.setCompanyName(routeOffer.getCompany() != null ? routeOffer.getCompany().getName() : null);
-        dto.setOriginStopId(routeOffer.getOriginStop().getId());
-        dto.setOriginStopName(routeOffer.getOriginStop().getName());
-        dto.setOriginLatitude(routeOffer.getOriginStop().getLatitude());
-        dto.setOriginLongitude(routeOffer.getOriginStop().getLongitude());
-        dto.setDestinationStopId(routeOffer.getDestinationStop().getId());
-        dto.setDestinationStopName(routeOffer.getDestinationStop().getName());
-        dto.setDestinationLatitude(routeOffer.getDestinationStop().getLatitude());
-        dto.setDestinationLongitude(routeOffer.getDestinationStop().getLongitude());
+        RouteView.Place origin = view.ends().origin();
+        RouteView.Place destination = view.ends().destination();
+        dto.setOriginStopId(origin.stopId());
+        dto.setOriginStopName(origin.name());
+        dto.setOriginLatitude(origin.latitude());
+        dto.setOriginLongitude(origin.longitude());
+        dto.setDestinationStopId(destination.stopId());
+        dto.setDestinationStopName(destination.name());
+        dto.setDestinationLatitude(destination.latitude());
+        dto.setDestinationLongitude(destination.longitude());
         dto.setDepartureTime(routeOffer.getDepartureTime());
         dto.setAvailableSeats(routeOffer.getAvailableSeats());
         dto.setCompanyOnly(routeOffer.isCompanyOnly());
-        dto.setRouteEncodedPolyline(routeOffer.getRouteEncodedPolyline());
-        dto.setRoutePath(path(routeOffer));
-        dto.setRouteDistanceMeters(routeOffer.getRouteDistanceMeters());
-        dto.setRouteDurationSeconds(routeOffer.getRouteDurationSeconds());
+        dto.setRouteEncodedPolyline(view.encodedPolyline());
+        dto.setRoutePath(view.path());
+        dto.setRouteDistanceMeters(view.distanceMeters());
+        dto.setRouteDurationSeconds(view.durationSeconds());
         dto.setRoutingProvider(routeOffer.getRoutingProvider());
         dto.setRoutingComputedAt(routeOffer.getRoutingComputedAt());
         dto.setCoveredStopCount(routeOffer.getCoveredStopCount());

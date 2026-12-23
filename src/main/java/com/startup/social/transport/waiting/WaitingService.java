@@ -80,9 +80,10 @@ class WaitingService implements WaitingPassengers {
         intent.setContext("COMPANY".equalsIgnoreCase(request.getContext()) ? ContextType.COMPANY : ContextType.INDIVIDUAL);
         PassengerIntent saved = intents.save(intent);
 
+        boolean someoneElse = someoneElsePasses(saved);
         for (TripSession trip : trips.findAllByStatusOrderByStartedAtDesc(TripSessionStatus.STARTED)) {
             RouteOffer route = trip.getRouteOffer();
-            if (reachable(passenger, saved.getContext(), route)) {
+            if (reachable(passenger, saved.getContext(), route, someoneElse)) {
                 fit(saved, path(route), NEAR_ROUTE_METERS).ifPresent(fit -> tellDriver(saved, route, fit));
             }
         }
@@ -133,7 +134,8 @@ class WaitingService implements WaitingPassengers {
         RouteOffer route = trip.getRouteOffer();
         List<RouteGeometryPointDTO> path = path(route);
         for (PassengerIntent intent : open(route.getContext())) {
-            if (!reachable(intent.getPassenger(), intent.getContext(), route)) {
+            if (!reachable(intent.getPassenger(), intent.getContext(), route, false)
+                    || (!reachable(intent.getPassenger(), intent.getContext(), route, true) && someoneElsePasses(intent))) {
                 continue;
             }
             fit(intent, path, NEAR_ROUTE_METERS).ifPresent(fit -> {
@@ -181,12 +183,24 @@ class WaitingService implements WaitingPassengers {
         return name == null || name.isBlank() ? "Yolcu" : name.trim().split("\\s+")[0];
     }
 
-    /** Aynı mod ve (şirket yolculuğunda) aynı şirket; kişi kendi rotasının yolcusu olamaz. */
-    private boolean reachable(User passenger, ContextType context, RouteOffer route) {
+    /** Yolda, bu yolcuyla çok sık gitmemiş uygun bir sürücü var mı? */
+    private boolean someoneElsePasses(PassengerIntent intent) {
+        return trips.findAllByStatusOrderByStartedAtDesc(TripSessionStatus.STARTED).stream()
+                .map(TripSession::getRouteOffer)
+                .filter(route -> reachable(intent.getPassenger(), intent.getContext(), route, true))
+                .anyMatch(route -> fit(intent, path(route), NEAR_ROUTE_METERS).isPresent());
+    }
+
+    /**
+     * Aynı mod ve (şirket yolculuğunda) aynı şirket; kişi kendi rotasının yolcusu olamaz.
+     * @param skipUsualDriver çok sık gidilen sürücü de elensin mi (başka sürücü varsa evet)
+     */
+    private boolean reachable(User passenger, ContextType context, RouteOffer route, boolean skipUsualDriver) {
         if (route.getContext() != context || route.getDriver().getId().equals(passenger.getId())) {
             return false;
         }
-        if (!pairing.between(passenger.getId(), route.getDriver().getId()).allowed()) {
+        Pairing.Fit pair = pairing.between(passenger.getId(), route.getDriver().getId());
+        if (pair == Pairing.Fit.BLOCKED || (skipUsualDriver && !pair.allowed())) {
             return false;
         }
         if (context != ContextType.COMPANY) {
@@ -233,10 +247,13 @@ class WaitingService implements WaitingPassengers {
         dto.setPickupLongitude(intent.getPickupLongitude());
         dto.setDropoffLatitude(intent.getDropoffLatitude());
         dto.setDropoffLongitude(intent.getDropoffLongitude());
-        dto.setSnappedPickupLatitude(intent.getSnappedPickupLatitude());
-        dto.setSnappedPickupLongitude(intent.getSnappedPickupLongitude());
-        dto.setSnappedDropoffLatitude(intent.getSnappedDropoffLatitude());
-        dto.setSnappedDropoffLongitude(intent.getSnappedDropoffLongitude());
+        // Yolun en yakın noktası sürücünün evinin önü olabilir: kabul edilmeden yolcuya gitmez.
+        if (intent.getStatus() == PassengerIntentStatus.ACCEPTED) {
+            dto.setSnappedPickupLatitude(intent.getSnappedPickupLatitude());
+            dto.setSnappedPickupLongitude(intent.getSnappedPickupLongitude());
+            dto.setSnappedDropoffLatitude(intent.getSnappedDropoffLatitude());
+            dto.setSnappedDropoffLongitude(intent.getSnappedDropoffLongitude());
+        }
         dto.setMatchedRouteOfferId(intent.getMatchedRouteOfferId());
         dto.setStatus(intent.getStatus().name());
         dto.setContext(intent.getContext().name());

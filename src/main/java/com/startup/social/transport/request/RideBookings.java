@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /** İlan modülünün yolcu sorularına cevap ({@link RouteBookings}). */
 @Component
@@ -45,6 +46,11 @@ class RideBookings implements RouteBookings {
                 .map(request -> new ApprovedPickup(request.getOriginStop(), request.getPickupRouteOffsetMeters(),
                         request.getOwnPickup() != null))
                 .toList();
+    }
+
+    @Override
+    public Set<Long> approvedRoutes(Long passengerId) {
+        return Set.copyOf(rideRequests.findApprovedRouteIds(passengerId));
     }
 
     @Override

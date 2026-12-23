@@ -61,9 +61,9 @@ class TopicSubscriptionGuardTest {
     }
 
     @Test
-    void passengerWithLiveRequestCanWatchTrip() {
+    void onlyAnAcceptedPassengerCanWatchTheTrip() {
         when(tripSessionRepository.findById(9L)).thenReturn(Optional.of(activeTrip("driver@x.com")));
-        when(rideRequestRepository.existsByRouteOffer_IdAndPassenger_EmailIgnoreCaseAndStatusIn(eq(5L), eq("p@x.com"), any()))
+        when(rideRequestRepository.existsByRouteOffer_IdAndPassenger_EmailIgnoreCaseAndStatusIn(eq(5L), eq("p@x.com"), eq(java.util.EnumSet.of(com.startup.social.entity.RideRequestStatus.APPROVED))))
                 .thenReturn(true);
         assertTrue(guard.canSubscribe("p@x.com", "/topic/trip/9/location"));
     }

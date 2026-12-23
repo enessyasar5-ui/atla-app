@@ -17,7 +17,7 @@ public interface Pairing {
         OK,
         /** Son günlerde birkaç kez birlikte gittiler: öneride en sona düşer. */
         OFTEN,
-        /** Çok sık birlikte gittiler: bir süre önerilmez. */
+        /** Çok sık birlikte gittiler: yalnızca başka uygun sürücü yoksa önerilir. */
         TOO_OFTEN,
         /** Biri diğerini engelledi (hangisi olduğu kimseye söylenmez). */
         BLOCKED;

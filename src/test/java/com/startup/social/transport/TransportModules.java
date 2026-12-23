@@ -84,7 +84,7 @@ class TransportModules {
         RouteBookings bookings = RequestWiring.bookings(rideRequests, points, mock(ReferralService.class));
         RouteTrips routeTrips = TripWiring.routeTrips(tripSessions);
         stops = StopWiring.stops(virtualStops, suggestions, people);
-        offers = OfferWiring.offers(routes, EventWiring.events(events), geometry, bookings, routeTrips, stops, people, intents, pairing, features, mock(RoadRules.class), json);
+        offers = OfferWiring.offers(routes, EventWiring.events(events), geometry, bookings, routeTrips, stops, people, intents, pairing, features, mock(RoadRules.class), mock(BusStopIndex.class), json);
         trips = TripWiring.trips(tripSessions, routeTrips, offers, bookings, people, intents);
         matches = MatchWiring.matches(offers, bookings, trips, stops, people, roads, mock(BusStopIndex.class),
                 mock(WalkingDistanceService.class), mock(StopHazardService.class), mock(SimpMessagingTemplate.class),

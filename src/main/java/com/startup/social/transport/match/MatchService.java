@@ -26,6 +26,7 @@ import com.startup.social.feature.hazard.StopHazardService;
 import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
+import com.startup.social.transport.offer.RouteView;
 import com.startup.social.transport.road.BusStopIndex;
 import com.startup.social.transport.road.NoStopRange;
 import com.startup.social.transport.road.RoadSnapResult;
@@ -127,13 +128,13 @@ class MatchService implements Matches {
 
         Map<Long, Pairing.Fit> fits = pairing.withDrivers(user.getId(), approvedDriverIds);
 
-        return activeSessions
+        List<RouteMatchResponseDTO> found = activeSessions
                 .stream()
                 .filter(tripSession -> approvedDriverIds.contains(tripSession.getRouteOffer().getDriver().getId()))
                 .filter(tripSession -> tripSession.getRouteOffer().getContext() == context)
                 .filter(tripSession -> !tripSession.getRouteOffer().getDriver().getId().equals(user.getId()))
                 .filter(tripSession -> routes.visibleTo(tripSession.getRouteOffer(), context, membership))
-                .filter(tripSession -> fits.get(tripSession.getRouteOffer().getDriver().getId()).allowed())
+                .filter(tripSession -> fits.get(tripSession.getRouteOffer().getDriver().getId()) != Pairing.Fit.BLOCKED)
                 .map(tripSession -> buildRouteMatchResponse(
                         tripSession.getRouteOffer(),
                         tripSession,
@@ -146,7 +147,14 @@ class MatchService implements Matches {
                         null
                 ))
                 .filter(Objects::nonNull)
-                .peek(candidate -> candidate.setMeetOthers(fits.get(candidate.getDriverId()) == Pairing.Fit.OFTEN))
+                .toList();
+
+        // Çok sık gidilen sürücü yalnızca başka uygun sürücü yoksa önerilir: yolcu yolda kalmasın.
+        boolean someoneElse = found.stream()
+                .anyMatch(candidate -> candidate.isRequestable() && fits.get(candidate.getDriverId()).allowed());
+        return found.stream()
+                .filter(candidate -> !someoneElse || fits.get(candidate.getDriverId()).allowed())
+                .peek(candidate -> candidate.setMeetOthers(fits.get(candidate.getDriverId()) != Pairing.Fit.OK))
                 .sorted(Comparator
                         .comparing((RouteMatchResponseDTO candidate) -> !candidate.isRequestable())
                         .thenComparing(RouteMatchResponseDTO::isMeetOthers)
@@ -225,18 +233,19 @@ class MatchService implements Matches {
     }
 
     private OwnStop ownStop(RouteOffer route, double latitude, double longitude) {
-        List<RouteGeometryPointDTO> path = routes.pathForMatching(route);
+        RouteView view = routes.viewForOthers(route);
+        List<RouteGeometryPointDTO> path = view.path();
         if (path.size() < 2) {
             throw new ConflictException("ROUTE_GEOMETRY_MISSING", "Rotanın yolu henüz hesaplanmadı");
         }
-        OwnStop spot = OwnStop.check(path, allNoStopRanges(route, path), latitude, longitude);
+        OwnStop spot = OwnStop.check(path, allNoStopRanges(view), latitude, longitude);
         return spot.disputable() && objections.approvedNear(latitude, longitude) ? spot.approved() : spot;
     }
 
     /** Yol kuralları ve sürücülerin "burada durulmaz" bildirimleri birlikte. */
-    private List<NoStopRange> allNoStopRanges(RouteOffer route, List<RouteGeometryPointDTO> path) {
-        List<NoStopRange> ranges = new ArrayList<>(routes.noStopRanges(route));
-        ranges.addAll(hazards.rangesFor(path));
+    private List<NoStopRange> allNoStopRanges(RouteView view) {
+        List<NoStopRange> ranges = new ArrayList<>(view.noStopRanges());
+        ranges.addAll(hazards.rangesFor(view.path()));
         return night.ranges(ranges);
     }
 
@@ -275,8 +284,10 @@ class MatchService implements Matches {
                                                           int maxPickupWalkMeters,
                                                           int maxDestinationWalkMeters,
                                                           StopPointSelector.StopPoint ownPickup) {
-        List<RouteGeometryPointDTO> routePath = routes.pathForMatching(routeOffer);
-        RouteMatchResponseDTO dto = baseRouteMatchResponse(routeOffer, activeTrip, request, pickupSnap, destinationSnap, requestedSeats, routePath);
+        // Biniş yeri yalnızca görünen yoldan seçilir: evin önüne iğne koyup tam yerini öğrenmek mümkün olmasın.
+        RouteView view = routes.viewForOthers(routeOffer);
+        List<RouteGeometryPointDTO> routePath = view.path();
+        RouteMatchResponseDTO dto = baseRouteMatchResponse(routeOffer, activeTrip, request, pickupSnap, destinationSnap, requestedSeats, view);
         if (routePath.size() < 2) {
             dto.setRequestable(false);
             dto.setRejectionReason("ROUTE_GEOMETRY_MISSING");
@@ -286,7 +297,7 @@ class MatchService implements Matches {
 
         // Biniş/iniş noktası: önce rotadaki ESHOT durağı, sonra ana cadde, son çare ara sokak.
         // Otoyol/rampa/kavşak/köprü/tünel kesin yasak; hızlı yollarda yalnızca durak cebi (bkz. StopPointSelector).
-        List<NoStopRange> noStopRanges = allNoStopRanges(routeOffer, routePath);
+        List<NoStopRange> noStopRanges = allNoStopRanges(view);
         Optional<StopPointSelector.StopPoint> pickupPoint = ownPickup != null ? Optional.of(ownPickup) : StopPointSelector.select(
                 routePath, noStopRanges,
                 busStops.within(request.getPickupLatitude(), request.getPickupLongitude(), maxPickupWalkMeters),
@@ -396,7 +407,7 @@ class MatchService implements Matches {
                                                          RoadSnapResult pickupSnap,
                                                          RoadSnapResult destinationSnap,
                                                          int requestedSeats,
-                                                         List<RouteGeometryPointDTO> routePath) {
+                                                         RouteView view) {
         RouteMatchResponseDTO dto = new RouteMatchResponseDTO();
         dto.setRouteOfferId(routeOffer.getId());
         dto.setActiveTripId(activeTrip.getId());
@@ -404,14 +415,16 @@ class MatchService implements Matches {
         dto.setDriverName(routeOffer.getDriver().getFullName());
         dto.setContext(routeOffer.getContext().name());
         dto.setActiveTripStartedAt(activeTrip.getStartedAt());
-        dto.setRouteOriginStopId(routeOffer.getOriginStop().getId());
-        dto.setRouteOriginStopName(routeOffer.getOriginStop().getName());
-        dto.setRouteOriginLatitude(routeOffer.getOriginStop().getLatitude());
-        dto.setRouteOriginLongitude(routeOffer.getOriginStop().getLongitude());
-        dto.setRouteDestinationStopId(routeOffer.getDestinationStop().getId());
-        dto.setRouteDestinationStopName(routeOffer.getDestinationStop().getName());
-        dto.setRouteDestinationLatitude(routeOffer.getDestinationStop().getLatitude());
-        dto.setRouteDestinationLongitude(routeOffer.getDestinationStop().getLongitude());
+        RouteView.Place origin = view.ends().origin();
+        RouteView.Place destination = view.ends().destination();
+        dto.setRouteOriginStopId(origin.stopId());
+        dto.setRouteOriginStopName(origin.name());
+        dto.setRouteOriginLatitude(origin.latitude());
+        dto.setRouteOriginLongitude(origin.longitude());
+        dto.setRouteDestinationStopId(destination.stopId());
+        dto.setRouteDestinationStopName(destination.name());
+        dto.setRouteDestinationLatitude(destination.latitude());
+        dto.setRouteDestinationLongitude(destination.longitude());
         dto.setAvailableSeats(routeOffer.getAvailableSeats());
         dto.setRequestedSeats(requestedSeats);
         dto.setRequestedPickupLatitude(request.getPickupLatitude());
@@ -422,11 +435,11 @@ class MatchService implements Matches {
         dto.setDestinationSnapProvider(destinationSnap.provider());
         dto.setPickupSnappedToRoad(pickupSnap.snappedToRoad());
         dto.setDestinationSnappedToRoad(destinationSnap.snappedToRoad());
-        dto.setRouteDistanceMeters(routeOffer.getRouteDistanceMeters());
-        dto.setRouteDurationSeconds(routeOffer.getRouteDurationSeconds());
+        dto.setRouteDistanceMeters(view.distanceMeters());
+        dto.setRouteDurationSeconds(view.durationSeconds());
         dto.setRoutingProvider(routeOffer.getRoutingProvider());
-        dto.setRouteEncodedPolyline(routeOffer.getRouteEncodedPolyline());
-        dto.setRoutePath(routePath);
+        dto.setRouteEncodedPolyline(view.encodedPolyline());
+        dto.setRoutePath(view.path());
         return dto;
     }
 
