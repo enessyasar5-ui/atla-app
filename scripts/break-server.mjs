@@ -19,7 +19,7 @@ const BREAKS = [
   { name: 'the last place of an event is sold twice', test: 'ConcurrencyIT', file: 'event/ReservationService', find: 'eventRepository.findByIdForUpdate(eventId)', put: 'eventRepository.findById(eventId)' },
   { name: 'the invite reward comes for everybody again and again', test: 'ConcurrencyIT', file: 'feature/referral/', find: 'if (userRepository.markReferralRewarded(passenger.getId()) == 0) {', put: 'if (userRepository.markReferralRewarded(passenger.getId()) < 0) {' },
   // privacy
-  { name: 'the driver sees the PIN', test: 'AccessControlIT', file: REQUEST, find: '&& rideRequest.getPassenger().getId().equals(viewer.getId())', put: '' },
+  { name: 'the driver sees the PIN', test: 'TransportIT', file: REQUEST, find: '&& rideRequest.getPassenger().getId().equals(viewer.getId())', put: '' },
   { name: 'everybody sees where the driver lives', test: 'DriverHomeIT', file: 'transport/offer/RouteOfferService', find: 'return views.forOthers(route);', put: 'return views.exact(route);' },
   { name: 'a request shows where the driver lives', test: 'DriverHomeIT', file: REQUEST, find: 'if (!isDriver && rideRequest.getStatus() != RideRequestStatus.APPROVED) {', put: 'if (false) {' },
   { name: 'the shared link shows the full name', test: 'AccessControlIT', file: 'feature/safety/', find: 'firstName(driver.getFullName()),', put: 'driver.getFullName(),' },

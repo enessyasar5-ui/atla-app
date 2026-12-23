@@ -231,6 +231,30 @@ class TransportIT extends TransportScenario {
         assertEquals(409, call("PATCH", "/api/routes/requests/" + id + "/status?status=CANCELLED", passenger, null).status());
     }
 
+    /** PIN gerçekten varken bakılır: PIN'i olmayan bir yolculukta "görünmüyor" demek hiçbir şey göstermez. */
+    @Test
+    void onlyThePassengerEverGetsTheCode() {
+        Driver driver = driverWithActiveTrip(1);
+        String passenger = subscribedPassenger();
+        long ride = requestSeat(passenger, driver.routeId()).body().path("id").asLong();
+        String path = "/api/routes/requests/" + ride;
+        Response yes = send("PATCH", path + "/status?status=APPROVED", driver.token(), null, Map.of());
+        String pin = rideRequests.findById(ride).orElseThrow().getBoardingPin();
+        assertEquals(4, pin.length());
+        String code = "\"boardingPin\":\"" + pin + "\"";
+        assertTrue(send("GET", "/api/routes/requests", passenger, null, Map.of()).raw().contains(code), "yolcu kodunu görür");
+
+        List<Response> forTheDriver = List.of(yes,
+                send("GET", "/api/routes/requests", driver.token(), null, Map.of()),
+                send("POST", path + "/wait", driver.token(), null, Map.of()),
+                send("POST", path + "/boarding-pin", driver.token(), Map.of("pin", pin.equals("0000") ? "1111" : "0000"), Map.of()),
+                send("POST", path + "/boarding-pin", driver.token(), Map.of("pin", pin), Map.of()),
+                send("PATCH", path + "/status?status=COMPLETED", driver.token(), null, Map.of()));
+        for (Response answer : forTheDriver) {
+            assertFalse(answer.raw().contains(code), "sürücüye giden yanıtta yolcunun kodu var: " + answer.raw());
+        }
+    }
+
     @Test
     void withoutBoardingThereAreNoPoints() {
         Driver driver = driverWithActiveTrip(1);

@@ -78,6 +78,18 @@ class EventIT extends ApiIT {
         assertFalse(listed("INDIVIDUAL", user, id));
     }
 
+    /** Bir şirketin üyesi olmak, başka şirketin etkinliğini açmaz. */
+    @Test
+    void theEventOfAnotherCompanyIsClosedForColleaguesToo() {
+        long company = call("POST", "/api/admin/companies", admin(), Map.of("name", "Baska " + System.nanoTime())).body().path("id").asLong();
+        long id = event(EventPaymentMode.COMPANY_SPONSORED, 5, LocalDateTime.now().plusDays(3), false);
+        sql.update("update events set context = 'COMPANY', company_id = ? where id = ?", company, id);
+
+        assertProblem(403, "OTHER_COMPANY", get("/api/events/" + id, DEMO));
+        assertProblem(403, "OTHER_COMPANY", post("/api/reservations/events/" + id, DEMO, null));
+        assertFalse(listed("COMPANY", token(DEMO), id));
+    }
+
     @Test
     void anAdminCreatesVenuesAndEvents() {
         String admin = admin();

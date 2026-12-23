@@ -22,7 +22,8 @@
 ## Must stay true
 
 - The last seat goes to one person, and points are given once: `ConcurrencyIT`
-- Only the passenger sees the PIN. Five wrong PINs lock it: `AccessControlIT`
+- Only the passenger sees the PIN: `TransportIT`
+- Five wrong PINs lock it: `AccessControlIT`
 - Without boarding there are no points: `TransportIT`
 - Before the yes and after the ride, the passenger sees only the area of the driver's home: `DriverHomeIT`
 - Lock the route first (`RouteOffers.lock`), then read the ride. The order itself is not tested, `ConcurrencyIT` tests what it protects.

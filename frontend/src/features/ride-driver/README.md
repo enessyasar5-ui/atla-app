@@ -31,7 +31,7 @@
 
 ## Must stay true
 
-- The driver never sees the code of a passenger, only a field to type it. The server doesn't send it (`AccessControlIT`), and the screen wouldn't show it: `13c`
+- The driver never sees the code of a passenger, only a field to type it. The server doesn't send it (`TransportIT`), and the screen wouldn't show it: `13c`
 - The road that is saved is the road that was chosen: `12a`
 - When the server refuses new seats, the old number comes back: `15`
 - A new request is never missed. The panel opens and a message stands on the screen, also when the phone refuses notifications: `13`, `13b`

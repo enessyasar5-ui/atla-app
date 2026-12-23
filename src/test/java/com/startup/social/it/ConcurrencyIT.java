@@ -165,6 +165,32 @@ class ConcurrencyIT extends TransportScenario {
         assertEquals(0, send("GET", "/api/routes/requests", passenger, null, Map.of()).body().size());
     }
 
+    /** Davet edilen kişinin iki yolculuğu aynı anda bitse de davet ödülü bir kez verilir. */
+    @Test
+    void theInviteRewardComesOnceAlsoWhenTwoRidesEndTogether() {
+        User inviter = users.findByEmail(registerFreshUser()).orElseThrow();
+        Driver first = driverWithActiveTrip(5);
+        Driver second = driverWithActiveTrip(5);
+        for (int i = 0; i < 5; i++) {
+            String email = registerFreshUser();
+            User invited = users.findByEmail(email).orElseThrow();
+            invited.setReferredBy(inviter);
+            users.save(invited);
+            subscribe(invited);
+            for (Driver driver : List.of(first, second)) {
+                long rideId = approvedRide(driver, loginToken(email, USER_PASSWORD));
+                String pin = rideRequests.findById(rideId).orElseThrow().getBoardingPin();
+                assertEquals(200, send("POST", "/api/routes/requests/" + rideId + "/boarding-pin", driver.token(), Map.of("pin", pin), Map.of()).status());
+            }
+        }
+
+        List<Response> answers = atTheSameTime(2, i -> send("PATCH",
+                "/api/routes/" + (i == 0 ? first : second).routeId() + "/end", (i == 0 ? first : second).token(), null, Map.of()));
+
+        assertEquals(2, count(answers, 200), describe(answers));
+        assertEquals(5 * 50, users.findById(inviter.getId()).orElseThrow().getBonusPoints());
+    }
+
     @Test
     void endingTheTripGivesEveryInvitePoint() {
         User inviter = users.findByEmail(registerFreshUser()).orElseThrow();

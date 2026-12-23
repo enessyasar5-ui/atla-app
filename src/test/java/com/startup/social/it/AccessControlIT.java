@@ -56,7 +56,7 @@ class AccessControlIT extends ApiIT {
     }
 
     @Test
-    void driverNeverReceivesPassengersBoardingPin() {
+    void driverNeverReceivesPassengersBoardingPin() { // demo verisinde PIN yok; asıl kanıt TransportIT.onlyThePassengerEverGetsTheCode
         Response requests = get("/api/routes/requests", DRIVER_800);
         assertEquals(200, requests.status());
         for (JsonNode request : requests.body()) {
