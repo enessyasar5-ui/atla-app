@@ -323,7 +323,7 @@ export interface RoutePreviewPayload {
   destinationStopId: number;
 }
 
-export interface RouteOfferCreatePayload extends RouteDraftPayload {}
+export type RouteOfferCreatePayload = RouteDraftPayload;
 
 export interface RoutePreviewResponse {
   context?: 'INDIVIDUAL' | 'COMPANY';

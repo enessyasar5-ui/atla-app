@@ -40,4 +40,5 @@ The numbers are scenarios in `e2e/screens`.
 ## Known gaps
 
 - No test sees a real Google map. The scenarios check what the app asks Google to draw.
-- `PassengerDragMap` still has code for dragging the pins. It works only in the simple picture.
+- Dragging a pin in `PassengerDragMap` works only in the simple picture, without Google.
+- If Google fails once, the simple picture stays until the page is loaded again.

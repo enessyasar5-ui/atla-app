@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { BRAND } from '../../lib/brand';
-import { clamp, coordinateText, cropRouteBetween, decodePolyline, type LatLng } from '../../lib/geo';
+import { clamp, cropRouteBetween, decodePolyline, type LatLng } from '../../lib/geo';
 import { useT } from '../../lib/i18n';
 import { type RouteMatchResponse } from '../../types/api';
 import { googlePoint, loadGoogleMapsScript } from './google';
@@ -17,7 +17,6 @@ export function PassengerDragMap({
   activePin,
   match,
   driverLocation = null,
-  fullScreen = false,
   showRoute = false,
   onChange,
 }: {
@@ -27,20 +26,19 @@ export function PassengerDragMap({
   activePin: PassengerPin;
   match?: RouteMatchResponse | null;
   driverLocation?: LatLng | null;
-  fullScreen?: boolean;
   showRoute?: boolean;
   onChange: (pin: PassengerPin, point: LatLng) => void;
 }) {
   const t = useT();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<any>(null);
-  const pickupMarkerRef = useRef<any>(null);
-  const destinationMarkerRef = useRef<any>(null);
-  const routePolylineRef = useRef<any>(null);
-  const driverMarkerRef = useRef<any>(null);
-  const snapMarkersRef = useRef<any[]>([]);
-  const walkLinesRef = useRef<any[]>([]);
+  const mapRef = useRef<google.maps.Map | null>(null);
+  const pickupMarkerRef = useRef<google.maps.Marker | null>(null);
+  const destinationMarkerRef = useRef<google.maps.Marker | null>(null);
+  const routePolylineRef = useRef<google.maps.Polyline | null>(null);
+  const driverMarkerRef = useRef<google.maps.Marker | null>(null);
+  const snapMarkersRef = useRef<{ setMap: (map: google.maps.Map | null) => void }[]>([]);
+  const walkLinesRef = useRef<google.maps.Polyline[]>([]);
   const [mapStatus, setMapStatus] = useState<'loading' | 'google' | 'fallback'>('loading');
   const [dragging, setDragging] = useState<PassengerPin | null>(null);
 
@@ -56,7 +54,7 @@ export function PassengerDragMap({
       // Alttaki panel haritanın alt yarısını kapatır: noktaları üstteki görünür alana sığdır
       const height = mapContainerRef.current?.clientHeight ?? 0;
       mapRef.current.fitBounds(focusBounds, { top: 90, left: 50, right: 50, bottom: Math.max(80, Math.round(height * 0.55)) });
-      if (mapRef.current.getZoom() > 18) mapRef.current.setZoom(18);
+      if ((mapRef.current.getZoom() ?? 0) > 18) mapRef.current.setZoom(18);
     };
     window.addEventListener('atla:map-focus', onFocus);
     return () => window.removeEventListener('atla:map-focus', onFocus);
@@ -168,7 +166,7 @@ export function PassengerDragMap({
             walkLinesRef.current.push(placeholder);
             try {
               const ds = new googleMaps.DirectionsService();
-              ds.route({ origin: googlePoint(from), destination: googlePoint(to), travelMode: googleMaps.TravelMode.WALKING }, (res: any, status: string) => {
+              ds.route({ origin: googlePoint(from), destination: googlePoint(to), travelMode: googleMaps.TravelMode.WALKING }, (res, status) => {
                 if (cancelled) return;
                 if (status === 'OK' && res?.routes?.[0]?.overview_path) {
                   placeholder.setMap(null);
@@ -201,7 +199,7 @@ export function PassengerDragMap({
           // Tam ekranda alttaki panel haritanın ~yarısını kapatıyor: pinleri panelin üstündeki
           // görünür alana sığdır (yoksa hedef pini panelin arkasında kalıyordu).
           const height = mapContainerRef.current?.clientHeight ?? 0;
-          map.fitBounds(bounds, fullScreen && height > 0
+          map.fitBounds(bounds, height > 0
             ? { top: 100, left: 50, right: 50, bottom: Math.round(height * 0.55) }
             : 42);
         }
@@ -214,14 +212,11 @@ export function PassengerDragMap({
     };
   }, [
     activePin,
-    destination?.latitude,
-    destination?.longitude,
-    match?.routeOfferId,
-    pickup?.latitude,
-    pickup?.longitude,
+    destination,
+    match,
+    pickup,
     showRoute,
-    fullScreen,
-    onChange,
+    t,
   ]);
 
   // Sürücünün canlı konumu (WebSocket) — hareketli işaretçi
@@ -251,7 +246,7 @@ export function PassengerDragMap({
       });
     }
     driverMarkerRef.current.setPosition(googlePoint(driverLocation));
-  }, [driverLocation, mapStatus]);
+  }, [driverLocation, mapStatus, t]);
 
   function updateFromPointer(event: PointerEvent<SVGElement>, pin: PassengerPin) {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -278,46 +273,21 @@ export function PassengerDragMap({
   }
 
   if (mapStatus !== 'fallback') {
-    if (fullScreen) {
-      // Tam-ekran arka plan: kart süslemesi/koordinat panelleri yok, harita backdrop'u doldurur
-      return (
-        <div className="absolute inset-0">
-          {/* Not: "Haritaya dokun" ipucu kaldırıldı — haritadan pin seçme kapalı (yalnız Ev/İş
-              düzenleme ve yön butonları), ipucu yanıltıyor ve başlığın üstüne biniyordu. */}
-          <div ref={mapContainerRef} className="h-full w-full bg-[var(--kart)]" />
-        </div>
-      );
-    }
+    // Tam-ekran arka plan: kart süslemesi/koordinat panelleri yok, harita backdrop'u doldurur
     return (
-      <div className="overflow-hidden rounded-[26px] border border-[var(--kenar)] bg-[var(--kart)]">
-        <div className="relative">
-          <div ref={mapContainerRef} className="h-[310px] w-full bg-[var(--kart)]" />
-          <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-[var(--kenar)] bg-[var(--kart)]/90 px-3 py-1 text-[10px] font-semibold text-[var(--altmetin)] backdrop-blur">
-            {mapStatus === 'google' ? t('Google canlı harita') : t('Google harita yükleniyor')}
-          </div>
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 rounded-[14px] border border-[var(--kenar)] bg-[var(--kart)]/95 px-3 py-2 text-[10px] font-semibold text-[var(--altmetin)] shadow-sm backdrop-blur">
-            {activePin === 'pickup' ? t('Haritaya dokun: biniş noktasını seç') : t('Haritaya dokun: hedef noktasını seç')}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2 p-3 text-[11px] text-[var(--altmetin)]">
-          <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">
-            <p className="font-semibold text-[var(--baslik)]">{t('Biniş pini')}</p>
-            <p className="mt-1">{coordinateText(pickup)}</p>
-          </div>
-          <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">
-            <p className="font-semibold text-[var(--baslik)]">{t('Hedef pini')}</p>
-            <p className="mt-1">{coordinateText(destination)}</p>
-          </div>
-        </div>
+      <div className="absolute inset-0">
+        {/* Not: "Haritaya dokun" ipucu kaldırıldı — haritadan pin seçme kapalı (yalnız Ev/İş
+            düzenleme ve yön butonları), ipucu yanıltıyor ve başlığın üstüne biniyordu. */}
+        <div ref={mapContainerRef} className="h-full w-full bg-[var(--kart)]" />
       </div>
     );
   }
 
   return (
-    <div className={fullScreen ? 'absolute inset-0 bg-[var(--kart)] p-0' : 'rounded-[26px] border border-[var(--kenar)] bg-[var(--kart)] p-3'}>
+    <div className="absolute inset-0 bg-[var(--kart)] p-0">
       <svg
         ref={svgRef}
-        className={`${fullScreen ? 'h-full' : 'h-[310px]'} w-full touch-none rounded-[22px] bg-[var(--kart)]`}
+        className="h-full w-full touch-none rounded-[22px] bg-[var(--kart)]"
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         onPointerMove={handlePointerMove}
@@ -349,18 +319,6 @@ export function PassengerDragMap({
           <circle cx={destinationPoint.x} cy={destinationPoint.y} r="1.6" fill="var(--kart)" />
         </g>}
       </svg>
-      {!fullScreen && (
-        <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-[var(--altmetin)]">
-          <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">
-            <p className="font-semibold text-[var(--baslik)]">{t('Biniş pini')}</p>
-            <p className="mt-1">{coordinateText(pickup)}</p>
-          </div>
-          <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">
-            <p className="font-semibold text-[var(--baslik)]">{t('Hedef pini')}</p>
-            <p className="mt-1">{coordinateText(destination)}</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

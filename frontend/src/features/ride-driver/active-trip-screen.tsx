@@ -17,7 +17,7 @@ function WaitCountdown({ onDone }: { onDone?: () => void }) {
   const t = useT();
   const [secs, setSecs] = useState(180);
   const doneRef = useRef(onDone);
-  doneRef.current = onDone;
+  useEffect(() => { doneRef.current = onDone; }, [onDone]);
   const firedRef = useRef(false);
   useEffect(() => {
     if (secs === 0 && !firedRef.current) {

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { LatLng } from '../../lib/geo';
+import { isSamePoint, type LatLng } from '../../lib/geo';
 import { useAppStore } from '../../store/app-store';
 import type { VirtualStopResponse } from '../../types/api';
 import { passengerCommuteLocation } from '../commute';
@@ -24,12 +24,12 @@ function savedPlace(target: 'home' | 'work'): LatLng | null {
  * Yolculuğun iki ucu. Bilinmeyen uç null'dır, yerine bir yer uydurulmaz.
  * Kaydedilen sanal durak telefonda saklanır; biniş yeri başka yere alınınca unutulur.
  */
-export function useRidePlaces() {
+export function useRidePlaces(eventPlace: LatLng | null) {
   const [savedVirtualStop, setSavedVirtualStop] = useState<VirtualStopResponse | null>(readStop);
   const [pickup, setPickup] = useState<LatLng | null>(() => (
     savedVirtualStop ? { latitude: savedVirtualStop.latitude, longitude: savedVirtualStop.longitude } : savedPlace('home')
   ));
-  const [destination, setDestination] = useState<LatLng | null>(() => savedPlace('work'));
+  const [destination, setDestination] = useState<LatLng | null>(() => eventPlace ?? savedPlace('work'));
 
   const movePickup = useCallback((point: LatLng) => {
     setPickup(point);
@@ -40,7 +40,8 @@ export function useRidePlaces() {
   const keepStop = useCallback((stop: VirtualStopResponse) => {
     setSavedVirtualStop(stop);
     localStorage.setItem(STOP, JSON.stringify(stop));
-    setPickup({ latitude: stop.latitude, longitude: stop.longitude });
+    // Aynı yerse aynı kalsın: harita boşuna yeniden çizilmez
+    setPickup((prev) => (prev && isSamePoint(prev, stop) ? prev : { latitude: stop.latitude, longitude: stop.longitude }));
   }, []);
 
   return { pickup, destination, savedVirtualStop, movePickup, setDestination, keepStop };

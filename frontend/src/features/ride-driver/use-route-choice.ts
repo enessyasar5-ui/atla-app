@@ -1,16 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createRoute, fetchRouteCandidates, startRouteTrip } from '../../lib/api';
 import { isSameCoordinate } from '../../lib/geo';
 import { useT } from '../../lib/i18n';
 import { resolveContext } from '../../lib/ride-context';
 import type { AppMode, DriverProfileResponse, RouteCandidatePayload, RouteCandidateResponse, RouteOfferCreatePayload, RouteOfferResponse } from '../../types/api';
 import type { DriverCommuteDirection, DriverCommuteLocation } from '../commute';
-
-const defaultDriverRouteDraft = {
-  origin: { latitude: 38.6076, longitude: 27.0703 },
-  destination: { latitude: 38.4714, longitude: 27.2167 },
-};
 
 function localDateTimeValue(minutesFromNow = 5) {
   const date = new Date(Date.now() + minutesFromNow * 60_000);
@@ -31,7 +26,6 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
 }) {
   const t = useT();
   const queryClient = useQueryClient();
-  const [routeDraft, setRouteDraft] = useState(defaultDriverRouteDraft);
   const [routeCandidates, setRouteCandidates] = useState<RouteCandidateResponse[]>([]);
   const [selectedCandidateKey, setSelectedCandidateKey] = useState<string | null>(null);
   const [selectedCommuteDirection, setSelectedCommuteDirection] = useState<DriverCommuteDirection>('toWork');
@@ -40,32 +34,6 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
   const selectedCandidate = routeCandidates.find((candidate) => candidate.candidateKey === selectedCandidateKey)
     ?? routeCandidates[0]
     ?? null;
-
-  useEffect(() => {
-    if (!selectedRoute) {
-      return;
-    }
-    setRouteDraft({
-      origin: {
-        latitude: selectedRoute.originLatitude,
-        longitude: selectedRoute.originLongitude,
-      },
-      destination: {
-        latitude: selectedRoute.destinationLatitude,
-        longitude: selectedRoute.destinationLongitude,
-      },
-    });
-  }, [selectedRoute?.id]);
-
-  useEffect(() => {
-    setRouteCandidates([]);
-    setSelectedCandidateKey(null);
-  }, [
-    routeDraft.origin.latitude,
-    routeDraft.origin.longitude,
-    routeDraft.destination.latitude,
-    routeDraft.destination.longitude,
-  ]);
 
   const routeCandidatesMutation = useMutation({
     mutationFn: fetchRouteCandidates,
@@ -143,10 +111,7 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
     }
 
     setSelectedCommuteDirection(direction);
-    setRouteDraft({
-      origin: endpoints.origin,
-      destination: endpoints.destination,
-    });
+    closeChoice();
     routeCandidatesMutation.mutate(payload);
   }
 
@@ -182,7 +147,7 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
   }
 
   return {
-    routeDraft, routeCandidates, selectedCandidateKey, selectedCandidate, selectedCommuteDirection, effectiveSeats,
+    routeCandidates, selectedCandidateKey, selectedCandidate, selectedCommuteDirection, start: commuteEndpoints(selectedCommuteDirection)?.origin, effectiveSeats,
     loading: routeCandidatesMutation.isPending,
     saving: createRouteMutation.isPending,
     setSelectedCandidateKey, setTripSeats, handleLoadCandidates, handleSaveRoute, closeChoice,

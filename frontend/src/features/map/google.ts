@@ -1,8 +1,12 @@
+/** Google Haritalar'ın kendisi ve yalnızca bu klasörde kullanılan türleri. */
+export type GoogleMaps = typeof google.maps;
+export type MapPoint = google.maps.LatLng | google.maps.LatLngLiteral;
+
 import { type LatLng } from '../../lib/geo';
 
 declare global {
   interface Window {
-    google?: any;
+    google?: typeof google;
     __transportGoogleMapsPromise?: Promise<void>;
     __transportGoogleMapsInit?: () => void;
   }
@@ -75,8 +79,11 @@ async function ensureGoogleMapsGeometryLibrary() {
 
     const [, routes] = await Promise.all([geometryLibrary, routesLibrary]);
     if (routes) {
-      googleMaps.DirectionsService = googleMaps.DirectionsService ?? routes.DirectionsService;
-      googleMaps.DirectionsRenderer = googleMaps.DirectionsRenderer ?? routes.DirectionsRenderer;
+      const { DirectionsService, DirectionsRenderer } = routes as google.maps.RoutesLibrary;
+      Object.assign(googleMaps, {
+        DirectionsService: googleMaps.DirectionsService ?? DirectionsService,
+        DirectionsRenderer: googleMaps.DirectionsRenderer ?? DirectionsRenderer,
+      });
     }
   }
 }

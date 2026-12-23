@@ -51,16 +51,16 @@ export function DriverLiveMap({
 }) {
   const t = useT();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<any>(null);
-  const routeLineRef = useRef<any>(null);
-  const routeMarkersRef = useRef<any[]>([]);
-  const customMarkersRef = useRef<any[]>([]);
-  const alternativeOverlaysRef = useRef<any[]>([]);
+  const mapRef = useRef<google.maps.Map | null>(null);
+  const routeLineRef = useRef<google.maps.Polyline | null>(null);
+  const routeMarkersRef = useRef<google.maps.Marker[]>([]);
+  const customMarkersRef = useRef<google.maps.Marker[]>([]);
+  const alternativeOverlaysRef = useRef<(google.maps.Marker | google.maps.Polyline)[]>([]);
   const onSelectCandidateRef = useRef(onSelectCandidate);
-  onSelectCandidateRef.current = onSelectCandidate;
-  const intentMarkersRef = useRef<any[]>([]);
-  const pendingMarkerRef = useRef<any>(null);
-  const liveMarkerRef = useRef<any>(null);
+  useEffect(() => { onSelectCandidateRef.current = onSelectCandidate; }, [onSelectCandidate]);
+  const intentMarkersRef = useRef<google.maps.Marker[]>([]);
+  const pendingMarkerRef = useRef<google.maps.Marker | null>(null);
+  const liveMarkerRef = useRef<google.maps.Marker | null>(null);
   const liveCenteredRef = useRef(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
 
@@ -131,7 +131,7 @@ export function DriverLiveMap({
           });
           line.addListener('click', select);
           alternativeOverlaysRef.current.push(line);
-          altPath.forEach((p: any) => bounds.extend(p));
+          altPath.forEach((p) => bounds.extend(p));
           pointCount += altPath.length;
 
           const anchor = labelAnchor(altPath, selectedPath);
@@ -176,7 +176,7 @@ export function DriverLiveMap({
             strokeWeight: 6,
             zIndex: 10, // silik alternatiflerin üstünde
           });
-          path.forEach((p: any) => { bounds.extend(p); pointCount += 1; });
+          path.forEach((p) => { bounds.extend(p); pointCount += 1; });
 
           // Kayıtlı yol-takipli rota (encoded polyline) yoksa düz çizgi kalmasın:
           // Google Directions ile gerçek yol rotasını çiz, gelince polyline'ı yola oturt.
@@ -188,9 +188,9 @@ export function DriverLiveMap({
                 destination: googlePoint(plan.destination),
                 waypoints: plan.waypoints.map((w) => ({ location: googlePoint(w), stopover: true })),
                 travelMode: g.TravelMode.DRIVING,
-              }, (res: any, st: string) => {
+              }, (res, st) => {
                 if (cancelled || !routeLineRef.current) return;
-                if ((st === 'OK' || st === g.DirectionsStatus?.OK) && res?.routes?.[0]?.overview_path) {
+                if (st === 'OK' && res?.routes?.[0]?.overview_path) {
                   routeLineRef.current.setPath(res.routes[0].overview_path);
                 }
               });
@@ -303,7 +303,7 @@ export function DriverLiveMap({
         zIndex: 35,
       });
     }
-  }, [pendingPickup, status]);
+  }, [pendingPickup, status, t]);
 
   // Canlı konum — sürücünün GPS'i (görsel "buradasın")
   useEffect(() => {
@@ -330,7 +330,7 @@ export function DriverLiveMap({
         liveMarkerRef.current.setPosition(p);
         onPosition?.(pos.coords);
         if (!liveCenteredRef.current && !plan && markers.length === 0) {
-          mapRef.current.panTo(p);
+          mapRef.current?.panTo(p);
           liveCenteredRef.current = true;
         }
       },

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useFeature } from '../../lib/features';
+import { REPORT_CATEGORIES } from './report-categories';
 import { BlockButton } from '../user-block/user-block';
 
 /**
@@ -11,7 +12,6 @@ import { BlockButton } from '../user-block/user-block';
  */
 
 type PendingRating = { rideRequestId: number; rateeId: number; rateeName: string; role: 'DRIVER' | 'PASSENGER' };
-type RatingSummary = { userId: number; average: number | null; count: number };
 
 const POSITIVE_TAGS: Record<string, string> = {
   ZAMANINDA: 'Zamanında',
@@ -27,24 +27,7 @@ const NEGATIVE_TAGS: Record<string, string> = {
   ARAC_FARKLI: 'Araç farklıydı',
   GELMEDI: 'Gelmedi',
 };
-export const REPORT_CATEGORIES: Record<string, string> = {
-  UNSAFE_DRIVING: 'Güvensiz sürüş',
-  NO_SHOW: 'Gelmedi',
-  RUDE: 'Kaba davranış',
-  DIFFERENT_VEHICLE: 'Araç/kişi farklıydı',
-  HARASSMENT: 'Taciz',
-  OFF_PLATFORM_PAYMENT: 'Uygulama dışı ödeme istedi',
-  OTHER: 'Diğer',
-};
 
-export function useMyRating(userId?: number) {
-  const enabled = useFeature('trip-rating');
-  return useQuery({
-    queryKey: ['rating', userId],
-    queryFn: async () => (await api.get<RatingSummary>(`/api/ratings/users/${userId}`)).data,
-    enabled: enabled && userId != null,
-  });
-}
 
 export function RatingPrompt() {
   const t = useT();

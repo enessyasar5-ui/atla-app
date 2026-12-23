@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiError, createReservation, fetchEventDetail } from '../lib/api';
@@ -89,19 +89,12 @@ export function EventDetailPage() {
   });
 
   const event = detailQuery.data;
-  const [selectedPackageId, setSelectedPackageId] = useState<number | null>(null);
+  const [chosenPackageId, setSelectedPackageId] = useState<number | null>(null);
+  const recommendedPackage = event?.packages?.find((pkg) => pkg.recommended) ?? event?.packages?.[0];
+  const selectedPackageId = chosenPackageId ?? recommendedPackage?.id ?? null;
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ReservationResponse | null>(null);
   const [byCar, setByCar] = useState(false);
-
-  useEffect(() => {
-    if (!event?.packages?.length) {
-      setSelectedPackageId(null);
-      return;
-    }
-    const recommended = event.packages.find((pkg) => pkg.recommended) ?? event.packages[0];
-    setSelectedPackageId((current) => current ?? recommended.id);
-  }, [event]);
 
   const reserveMutation = useMutation({
     mutationFn: () => createReservation(id, selectedPackageId ?? undefined, byCar),

@@ -39,8 +39,8 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
   } = useDriverTrip({ onNewRequest: openSheet, onMessage: setMessage });
   // Ev/iş TEK kaynaktan: yolcu profili (/api/me). Sürücü "Eve/İşe Git" kısayolları
   // da bu kayıtlı veriyi kullanır → ayrı sürücü adresi tutulmaz, tek yerden yönetilir.
-  const homeLocation = passengerCommuteLocation(profile, 'home');
-  const workLocation = passengerCommuteLocation(profile, 'work');
+  const homeLocation = useMemo(() => passengerCommuteLocation(profile, 'home'), [profile]);
+  const workLocation = useMemo(() => passengerCommuteLocation(profile, 'work'), [profile]);
   const commuteReady = Boolean(homeLocation && workLocation);
   const choice = useRouteChoice({ mode, homeLocation, workLocation, selectedRoute, driverProfile, onCreated: selectRoute, onMessage: setMessage });
 
@@ -85,7 +85,7 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
     if (homeLocation) arr.push({ id: t('Ev'), point: { latitude: homeLocation.latitude, longitude: homeLocation.longitude }, color: BRAND.amber, label: 'E' });
     if (workLocation) arr.push({ id: t('İş'), point: { latitude: workLocation.latitude, longitude: workLocation.longitude }, color: BRAND.murekkep, label: 'İ' });
     return arr;
-  }, [homeLocation?.latitude, homeLocation?.longitude, workLocation?.latitude, workLocation?.longitude]);
+  }, [homeLocation, workLocation, t]);
 
   const idleCenter = useMemo<LatLng>(() => {
     if (homeLocation && workLocation) {
@@ -97,13 +97,13 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
     if (homeLocation) return { latitude: homeLocation.latitude, longitude: homeLocation.longitude };
     if (workLocation) return { latitude: workLocation.latitude, longitude: workLocation.longitude };
     return defaultCommutePickerCenter;
-  }, [homeLocation?.latitude, homeLocation?.longitude, workLocation?.latitude, workLocation?.longitude]);
+  }, [homeLocation, workLocation]);
 
   const pendingPickupPoint = useMemo<LatLng | null>(() => (
     focusedPendingRequest
       ? { latitude: focusedPendingRequest.originLatitude, longitude: focusedPendingRequest.originLongitude }
       : null
-  ), [focusedPendingRequest?.id]);
+  ), [focusedPendingRequest]);
 
   return (
     <>
@@ -175,7 +175,7 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
               candidate={choice.selectedCandidate ?? undefined}
               alternatives={choice.routeCandidates.filter((c) => c.candidateKey !== choice.selectedCandidate?.candidateKey)}
               onSelectCandidate={choice.setSelectedCandidateKey}
-              fallbackCenter={choice.routeDraft.origin}
+              fallbackCenter={choice.start}
             />
           )}
           candidates={choice.routeCandidates}

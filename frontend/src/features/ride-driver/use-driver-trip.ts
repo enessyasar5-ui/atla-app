@@ -4,10 +4,13 @@ import { endRouteTrip, fetchDriverProfile, fetchMyRoutes, fetchRideRequests, upd
 import { useT } from '../../lib/i18n';
 import { metersLabel } from '../../lib/ride-labels';
 import { useAppStore } from '../../store/app-store';
-import type { RouteOfferResponse } from '../../types/api';
+import type { RideRequestResponse, RouteOfferResponse } from '../../types/api';
+
+const NO_REQUESTS: RideRequestResponse[] = [];
 
 /** Sürücünün rotası ve yolcu talepleri: sunucudan okur, talebi yanıtlar, koltuğu değiştirir, sürüşü bitirir. */
 export function useDriverTrip({ onNewRequest, onMessage }: {
+  /** İkisi de her çizimde değişmemeli (useCallback) */
   onNewRequest: () => void;
   onMessage: (message: string) => void;
 }) {
@@ -44,12 +47,11 @@ export function useDriverTrip({ onNewRequest, onMessage }: {
     ?? routes[0]
     ?? null;
   const hasActiveTrip = Boolean(selectedRoute?.activeForPassengers);
-  const allRequests = requestsQuery.data ?? [];
+  const allRequests = requestsQuery.data ?? NO_REQUESTS;
+  const routeId = selectedRoute?.id;
   const selectedRouteRequests = useMemo(
-    () => (selectedRoute
-      ? allRequests.filter((request) => request.routeOfferId === selectedRoute.id)
-      : []),
-    [allRequests, selectedRoute?.id],
+    () => allRequests.filter((request) => request.routeOfferId === routeId),
+    [allRequests, routeId],
   );
   const pendingRequests = useMemo(
     () => selectedRouteRequests.filter((request) => request.status === 'PENDING'),
@@ -107,7 +109,7 @@ export function useDriverTrip({ onNewRequest, onMessage }: {
 
     onNewRequest();
     onMessage(`${notificationTitle}: ${notificationBody}.`);
-  }, [pendingRequests]);
+  }, [pendingRequests, onNewRequest, onMessage, t]);
 
   const endMutation = useMutation({
     mutationFn: endRouteTrip,

@@ -24,15 +24,23 @@ import { useSeatRequest } from './use-seat-request';
 // Yolcu tam-ekran ekran kabuğu (sürücü ekranıyla aynı; bottom-nav 52px görünür kalır)
 const PASSENGER_PHONE = 'fixed top-0 bottom-[52px] left-1/2 -translate-x-1/2 w-full max-w-[480px] overflow-hidden';
 
+/** Etkinlik sayfasından "Bu sürücüyle git": /transport?to=lat,lng (özellik: event-rides) */
+function placeInAddress(): LatLng | null {
+  const to = new URLSearchParams(window.location.search).get('to');
+  const [latitude, longitude] = (to ?? '').split(',').map(Number);
+  return to && Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : null;
+}
+
 export function PassengerTransportView({ mode }: { mode: AppMode }) {
   const t = useT();
   const queryClient = useQueryClient();
-  const { pickup, destination, savedVirtualStop, movePickup, setDestination, keepStop } = useRidePlaces();
+  const [eventPlace] = useState(placeInAddress);
+  const { pickup, destination, savedVirtualStop, movePickup, setDestination, keepStop } = useRidePlaces(eventPlace);
   // Son seçilen yön: ev/iş düzenlenince hangi pinin taşınacağını belirler (İşe: ev=biniş, Eve: ev=hedef)
   const [tripDirection, setTripDirection] = useState<DriverCommuteDirection>('toWork');
   const [activePin, setActivePin] = useState<PassengerPin>('pickup');
   const [selectedRouteOfferId, setSelectedRouteOfferId] = useState<number | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(() => (eventPlace && !pickup ? t('Önce ev ve iş konumunu ekle.') : null));
 
   // Yolcu ekranı (sürücü redesign'ı gibi): ev/iş kısayolu, ayarlanabilir yürüme eşiği,
   // snap onay modu, tam-ekran harita + bottom-sheet
@@ -40,7 +48,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
   const homeLocation = passengerCommuteLocation(profile, 'home');
   const workLocation = passengerCommuteLocation(profile, 'work');
   const firstName = profile?.fullName?.trim().split(/\s+/)[0] ?? '';
-  const [pickerTarget, setPickerTarget] = useState<DriverCommuteTarget | null>(null);
+  const [pickerTarget, setPickerTarget] = useState<DriverCommuteTarget | null>(eventPlace && !pickup ? 'home' : null);
   const [walkRadius, setWalkRadius] = useState<number>(600);
   const [confirmMatch, setConfirmMatch] = useState<RouteMatchResponse | null>(null);
   // Yolcunun kendi biniş noktası (özellik: own-stop); undefined = seçim tamamlanmadı, talep gönderilemez
@@ -140,21 +148,11 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
     setMessage(null);
   }, [movePickup, setDestination]);
 
-  // Etkinlik sayfasından "Bu sürücüyle git": /transport?to=lat,lng → hedefi ayarla ve sürücüleri ara (özellik: event-rides)
+  // Etkinlikten gelindiyse sürücüleri hemen ara
   useEffect(() => {
-    const to = new URLSearchParams(window.location.search).get('to');
-    if (!to) return;
-    const [lat, lng] = to.split(',').map(Number);
+    if (!eventPlace || !new URLSearchParams(window.location.search).has('to')) return;
     window.history.replaceState(null, '', '/transport');
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-    const target: LatLng = { latitude: lat, longitude: lng };
-    setDestination(target);
-    setConfirmMatch(null);
-    if (!pickup) {
-      askForPlace('home');
-      return;
-    }
-    driverSearch.search(pickup, target, context, walkRadius);
+    if (pickup) driverSearch.search(pickup, eventPlace, context, walkRadius);
     // yalnızca açılışta bir kez
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -297,7 +295,6 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
             activePin={activePin}
             match={routeForMap}
             driverLocation={driverLocation}
-            fullScreen
             showRoute={Boolean(routeForMap)}
             onChange={handlePinChange}
           />

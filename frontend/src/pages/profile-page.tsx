@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useMyRating } from '../features/trip-rating/trip-rating';
+import { useMyRating } from '../features/trip-rating/use-my-rating';
 import { EmergencyContactForm } from '../features/trip-safety/trip-safety';
 import { disablePush, enablePush } from '../features/push/push';
 import { CompanyJoinCard } from '../features/company-invite/company-invite';
@@ -85,6 +85,7 @@ export function ProfilePage() {
   const noCompany = (modeMutation.error as { response?: { data?: { code?: string } } } | null)
     ?.response?.data?.code === 'COMPANY_MEMBERSHIP_REQUIRED';
 
+  const [now] = useState(() => Date.now());
   const stats = useMemo<{ label: string; value: string; accent?: 'puan' | 'ana' | 'ikincil' }[]>(() => {
     const reservations = reservationsQuery.data ?? [];
     // Aktif rezervasyon = iptal/red/süresi dolmamış, hâlâ geçerli statüler. (Her iki modda gerçek.)
@@ -96,7 +97,6 @@ export function ProfilePage() {
       // Şirket sıralaması (carpool/katılım liderlik tablosu): geçici placeholder, kullanıcıya sabit.
       const companyRank = 1 + (profile.id % 12); // #1–#12
       // Yaklaşan etkinlik: GERÇEK — gelecek tarihli şirket etkinliklerinin sayısı.
-      const now = Date.now();
       const upcomingCompanyEvents = (companyEventsQuery.data ?? [])
         .filter((event) => new Date(event.eventDate).getTime() > now).length;
       const co2Saved = 12 + (profile.id % 40); // placeholder kg
@@ -113,7 +113,7 @@ export function ProfilePage() {
       ? profile.driverRewardPointBalance
       : 1240 + reservations.length * 180) + (profile.bonusPoints ?? 0); // + davet ödülleri (referral)
     const subscriptionDaysLeft = profile.subscriptionEndDate
-      ? Math.max(0, Math.ceil((new Date(profile.subscriptionEndDate).getTime() - Date.now()) / 86_400_000))
+      ? Math.max(0, Math.ceil((new Date(profile.subscriptionEndDate).getTime() - now) / 86_400_000))
       : 0;
     // Gerçek ortalama (özellik: trip-rating); henüz puan yoksa "Yeni"
     const userRating = ratingQuery.data?.average != null
@@ -125,7 +125,7 @@ export function ProfilePage() {
       activeReservationCard,
       { label: t('Kullanıcı Puanı'), value: userRating, accent: 'ikincil' as const },
     ];
-  }, [t, mode, profile.id, profile.subscriptionEndDate, profile.bonusPoints, profile.driverRewardPointBalance, profile.driverRewardProgramEnabled, reservationsQuery.data, companyEventsQuery.data, ratingQuery.data]);
+  }, [t, mode, profile.id, profile.subscriptionEndDate, profile.bonusPoints, profile.driverRewardPointBalance, profile.driverRewardProgramEnabled, reservationsQuery.data, companyEventsQuery.data, ratingQuery.data, now]);
 
   const roleLabel = profile.driverStatus === 'APPROVED' ? t('Sürücü') : t('Yolcu');
 

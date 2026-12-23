@@ -1,10 +1,10 @@
 import { BRAND } from '../../lib/brand';
 import { t } from '../../lib/i18n';
 import { type RouteCandidateResponse } from '../../types/api';
-import { googlePoint } from './google';
+import { type GoogleMaps, googlePoint, type MapPoint } from './google';
 
 /** Aday rotanın Google LatLng dizisi (önce encoded polyline, yoksa routePath). */
-export function candidateGooglePath(g: any, candidate: RouteCandidateResponse): any[] {
+export function candidateGooglePath(g: GoogleMaps, candidate: RouteCandidateResponse): MapPoint[] {
   const decoded = candidate.routeEncodedPolyline && g.geometry?.encoding
     ? g.geometry.encoding.decodePath(candidate.routeEncodedPolyline)
     : [];
@@ -16,11 +16,11 @@ export function candidateGooglePath(g: any, candidate: RouteCandidateResponse): 
  * Alternatif rotaların çoğu önerilen rotayla üst üste biner; etiketi ayrıştıkları yere
  * koyarsak hangi çizgiye ait olduğu net olur (Google Maps de böyle yapar).
  */
-export function labelAnchor(path: any[], reference: any[]): any | null {
+export function labelAnchor(path: MapPoint[], reference: MapPoint[]): MapPoint | null {
   if (path.length === 0) return null;
   if (reference.length === 0) return path[Math.floor(path.length / 2)];
-  const lat = (p: any) => (typeof p.lat === 'function' ? p.lat() : p.lat);
-  const lng = (p: any) => (typeof p.lng === 'function' ? p.lng() : p.lng);
+  const lat = (p: MapPoint) => (typeof p.lat === 'function' ? p.lat() : p.lat);
+  const lng = (p: MapPoint) => (typeof p.lng === 'function' ? p.lng() : p.lng);
   const pathStep = Math.max(1, Math.floor(path.length / 150));
   const refStep = Math.max(1, Math.floor(reference.length / 300));
   let best = path[Math.floor(path.length / 2)];
@@ -48,7 +48,7 @@ export function routePillText(candidate: RouteCandidateResponse) {
 }
 
 /** Rota üstündeki balon (SVG). Seçili rota dolu renkli, diğerleri beyaz. */
-export function routePillIcon(g: any, text: string, selected: boolean) {
+export function routePillIcon(g: GoogleMaps, text: string, selected: boolean) {
   const width = Math.round(18 + text.length * 7.2);
   const height = 26;
   const fill = selected ? BRAND.ana : '#FFFFFF';
