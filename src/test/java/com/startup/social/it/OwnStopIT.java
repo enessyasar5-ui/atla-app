@@ -139,6 +139,9 @@ class OwnStopIT extends TransportScenario {
         assertEquals(200, call("PATCH", "/api/admin/stop-objections/" + id, admin, Map.of("status", "APPROVED")).status());
         assertVerdict("ALLOWED", null, check(FAST_ROAD, 0));
         assertVerdict("FORBIDDEN", "NO_STOP", check(MOTORWAY, 0));
+        // Yalnız 30 m çevresi açılır (1 derece enlem 111.320 m)
+        assertVerdict("ALLOWED", null, place(latitude(FAST_ROAD) + 20 / 111_320.0, longitude(FAST_ROAD)));
+        assertVerdict("FORBIDDEN", "FAST_ROAD", place(latitude(FAST_ROAD) + 45 / 111_320.0, longitude(FAST_ROAD)));
 
         // Test veritabanı ortak: diğer testler için yeri yeniden kapat
         assertEquals(200, call("PATCH", "/api/admin/stop-objections/" + id, admin, Map.of("status", "REJECTED")).status());

@@ -13,15 +13,17 @@
 - **Java:** `Pairing`. It asks for past rides with `SharedRides`.
 - **HTTP:** `GET /api/blocks`, `POST /api/blocks`, `DELETE /api/blocks/{id}`
 - **Table:** `user_blocks`
-- **Flags:** `user-block`, `repeat-limit`
-- **Settings:** `APP_PAIRING_DAYS`, `APP_PAIRING_OFTEN_AFTER`, `APP_PAIRING_STOP_AFTER`
+- **Flags:** `user-block`, `repeat-limit`. **When `user-block` is off, saved blocks don't count until it is on again** (not tested)
+- **Settings:** `APP_PAIRING_DAYS` (14), `APP_PAIRING_OFTEN_AFTER` (3), `APP_PAIRING_STOP_AFTER` (5). The limit starts with one ride more
+- **Answers:** 404 for a ride or a block of somebody else. Blocking twice gives the same block. `Pairing.withDrivers` has an answer for every driver it was asked about
 - **Needs:** `account`
 
 ## Must stay true
 
 - A block works in both directions, and the other person is not told: `PairingIT`
 - You can only block a person you had a ride request with: `PairingIT`
-- Nobody stays without a ride because of the repeat limit: `PairingIT`
+- Nobody stays without a ride because of the repeat limit: `PairingIT`. This module only says `TOO_OFTEN`, and `match`, `request` and `waiting` decide what follows
+- Delete my account: blocks go in both directions. The download (`blockedPeople`) has only the dates, because the name belongs to the other person: `AccountIT`
 
 ## Delete and rewrite when
 
