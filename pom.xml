@@ -135,6 +135,50 @@
           Calistirma:  .\scripts\maven.ps1 verify -Pintegration   (ayrinti: docs/testing.md)
           Varsayilan "mvn test" bunlari calistirmaz; veritabani olmayan ortamda da hizli kalir.
         -->
+        <!-- Testleri sınar: koda küçük hatalar koyar, testler görüyor mu bakar. docs/testing.md
+             mvn test-compile org.pitest:pitest-maven:mutationCoverage -Pmutation -->
+        <profile>
+            <id>mutation</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-maven</artifactId>
+                        <version>1.31.1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.pitest</groupId>
+                                <artifactId>pitest-junit5-plugin</artifactId>
+                                <version>1.2.3</version>
+                            </dependency>
+                        </dependencies>
+                        <configuration>
+                            <!-- Yalnız saf ve riskli kod: nerede durulur, ev görünür mü, sürücü yoldan ayrıldı mı -->
+                            <targetClasses>
+                                <param>com.startup.social.transport.road.TurkishRoadRules*</param>
+                                <param>com.startup.social.transport.road.StopPointSelector*</param>
+                                <param>com.startup.social.transport.road.OwnStop*</param>
+                                <param>com.startup.social.transport.road.NightRule*</param>
+                                <param>com.startup.social.transport.road.RoutePolylineMatcher*</param>
+                                <param>com.startup.social.transport.road.RouteSimilarity*</param>
+                                <param>com.startup.social.transport.offer.HomeArea*</param>
+                                <param>com.startup.social.transport.waiting.RouteFit*</param>
+                                <param>com.startup.social.transport.live.RouteWatch*</param>
+                            </targetClasses>
+                            <targetTests>
+                                <param>com.startup.social.transport.*</param>
+                            </targetTests>
+                            <threads>4</threads>
+                            <timestampedReports>false</timestampedReports>
+                            <outputFormats>
+                                <param>CSV</param>
+                                <param>HTML</param>
+                            </outputFormats>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>integration</id>
             <build>

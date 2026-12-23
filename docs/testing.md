@@ -16,6 +16,18 @@ Beş katman var. Hepsi GitHub'da her push'ta kendiliğinden çalışır; yerelde
 
 `ApiContractIT`, sunucunun verdiği API ile `docs/openapi.json` dosyasını karşılaştırır. Değişiklik isteyerek yapıldıysa `target/openapi.json` dosyasını (CI'da "openapi" dosyası) `docs/openapi.json` yerine koy. Alan silmeden önce yenisini ekle: telefonlardaki eski sürümler bir süre daha çalışır.
 
+## Testlerin kendisi sınanıyor mu
+
+Yeşil test, yalnızca kırmızı olabildiği gösterildiyse bir şey söyler. `.github/workflows/mutation.yml` haftada bir (ve elle) kodu bilerek bozar:
+
+| Ne bozulur | Nasıl | Yerelde |
+|---|---|---|
+| Durak, ev alanı, yoldan ayrılma hesapları | pitest yüzlerce küçük hata koyar | `mvn test-compile org.pitest:pitest-maven:mutationCoverage -Pmutation` |
+| Para, gizlilik ve yetki kuralları | `scripts/break-server.mjs` listesi | veritabanı ister, GitHub'da çalıştır |
+| Ekranlar | `e2e/screens/break.mjs` listesi | `cd e2e; node screens/break.mjs` |
+
+Hedef bir puan değil. Kaçan her hatayı oku: gerçekten bir şey bozuyorsa test ekle, bozmuyorsa (tam sınır değeri gibi) geç.
+
 ## Bir test nasıl hata yakalar
 
 Test, "şu girdiyi verirsem şu sonucu bekliyorum" diye yazılır. Gerçek sonuç beklenenden farklıysa test kırmızı olur ve neyin tutmadığını yazar. Örnek:

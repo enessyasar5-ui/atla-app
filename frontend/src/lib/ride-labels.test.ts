@@ -12,23 +12,36 @@ describe('numbers', () => {
     expect([10, 90, 1800].map((value) => minutesLabel(value))).toEqual(['1 dk', '2 dk', '30 dk']);
   });
   it('up to 15 metres is on the road', () => {
-    expect(stopDistanceLabel(15)).toBe(stopDistanceLabel(0));
+    expect([0, 15].map((value) => stopDistanceLabel(value))).toEqual(['rota üzeri', 'rota üzeri']);
+    expect([metersLabel(null), stopDistanceLabel(undefined), minutesLabel(null)]).toEqual(['Ölçülmedi', 'Ölçülmedi', 'Süre yok']);
     expect(stopDistanceLabel(16)).toBe('16 m');
   });
 });
 
 describe('words from the server', () => {
-  it('has a text for every quality and every reason', () => {
-    for (const quality of ['EXCELLENT', 'GOOD', 'FAIR', 'FAR', 'WRONG_DIRECTION']) expect(qualityLabel(quality)).not.toBe(quality);
-    for (const reason of ['NO_SEATS', 'ROUTE_ORDER_MISMATCH', 'PICKUP_TOO_FAR', 'DESTINATION_TOO_FAR', 'ROUTE_GEOMETRY_MISSING', 'NO_SAFE_STOP_POINT']) {
-      expect(rejectionLabel(reason)).not.toBe(reason);
-    }
+  it('has the right text for every quality', () => {
+    const texts = { EXCELLENT: 'Çok uygun', GOOD: 'Uygun', FAIR: 'Yürünebilir', FAR: 'Uzak', WRONG_DIRECTION: 'Ters yön' };
+    for (const [quality, text] of Object.entries(texts)) expect(qualityLabel(quality)).toBe(text);
+    expect(qualityLabel(null)).toBe('Bekliyor');
+  });
+  it('has the right text for every reason', () => {
+    const texts = {
+      NO_SEATS: 'Uygun yer yok',
+      ROUTE_ORDER_MISMATCH: 'Bu rota hedef yönüne gitmiyor',
+      PICKUP_TOO_FAR: 'Biniş noktası rotaya uzak',
+      DESTINATION_TOO_FAR: 'Hedef rota bitişine uzak',
+      ROUTE_GEOMETRY_MISSING: 'Rota geometrisi hazır değil',
+      NO_SAFE_STOP_POINT: 'Yakında aracın güvenle durabileceği nokta yok',
+    };
+    for (const [reason, text] of Object.entries(texts)) expect(rejectionLabel(reason)).toBe(text);
   });
   it('shows an unknown word as it is, so nothing is hidden', () => {
     expect([qualityLabel('NEW'), rejectionLabel('NEW'), rejectionLabel(null)]).toEqual(['NEW', 'NEW', null]);
   });
   it('names a bus stop, and says nothing about an unknown place', () => {
     expect(stopPointLabel('BUS_STOP', 'Bostanlı')).toBe('ESHOT durağı: Bostanlı');
+    expect(stopPointLabel('BUS_STOP')).toBe('ESHOT durağı');
+    expect(stopPointLabel('MAIN_STREET')).toBe('Ana cadde üzeri');
     expect(stopPointLabel('SIDE_STREET')).toBe('Ara sokak');
     expect(stopPointLabel('OTHER')).toBeNull();
   });

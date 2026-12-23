@@ -27,6 +27,12 @@ class NightRuleTest {
         assertEquals(night, at(time).applies());
     }
 
+    @ParameterizedTest(name = "{0}: {1}")
+    @CsvSource({"00:59,false", "01:00,true", "04:59,true", "05:00,false", "23:00,false"})
+    void aNightInsideOneDayWorksToo(String time, boolean night) {
+        assertEquals(night, new NightRule(clockAt(time), new FeatureFlags(), "01:00", "05:00").applies());
+    }
+
     @Test
     void theClockIsTheOneInIstanbul() {
         // 20:30 UTC = 23:30 İstanbul

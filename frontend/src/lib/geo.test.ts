@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   clamp, coordinateText, cropRouteBetween, decodePolyline, dedupeRouteWaypoints, distanceBetweenMeters,
-  isSameCoordinate, offsetDisplayPoint, pathWithRequiredWaypoints,
+  isSameCoordinate, isSamePoint, offsetDisplayPoint, pathWithRequiredWaypoints,
 } from './geo';
 
 const p = (latitude: number, longitude: number) => ({ latitude, longitude });
@@ -24,6 +24,12 @@ describe('cropRouteBetween: a passenger sees only their own part of the road', (
     const to = p(38.4199, 27.1001);
     expect(cropRouteBetween(road, from, to)).toEqual([from, road[1], road[2], to]);
   });
+  it('works on a road to the east too', () => {
+    const east = [p(38.4, 27.1), p(38.4, 27.11), p(38.4, 27.12), p(38.4, 27.13)];
+    const from = p(38.4001, 27.1101);
+    const to = p(38.4001, 27.1199);
+    expect(cropRouteBetween(east, from, to)).toEqual([from, east[1], east[2], to]);
+  });
   it('still shows only the middle when the two are the wrong way round', () => {
     expect(cropRouteBetween(road, road[2], road[1]).slice(1, -1)).toEqual([road[1], road[2]]);
   });
@@ -38,6 +44,9 @@ describe('distances', () => {
   });
   it('is shorter to the east, because the earth is round', () => {
     expect(distanceBetweenMeters(p(60, 27.1), p(60, 27.101))).toBeCloseTo(55.66, 1);
+  });
+  it('isSamePoint is exact', () => {
+    expect([isSamePoint(p(1, 2), p(1, 2)), isSamePoint(p(1, 2), p(1, 3)), isSamePoint(p(1, 2), p(3, 2))]).toEqual([true, false, false]);
   });
   it('calls two places the same up to about 30 metres', () => {
     expect(isSameCoordinate(p(38.4, 27.1), p(38.40029, 27.1))).toBe(true);
@@ -55,6 +64,15 @@ describe('pathWithRequiredWaypoints: the line must pass the stops', () => {
   it('goes through a stop that is more than 250 metres away', () => {
     const far = p(38.41, 27.11);
     expect(pathWithRequiredWaypoints(road, from, [far], to)).toEqual([from, far, to]);
+  });
+  it('knows a road with a corner', () => {
+    const corner = [p(38.4, 27.1), p(38.4, 27.2), p(38.5, 27.2)];
+    const via = (stop: { latitude: number; longitude: number }) => pathWithRequiredWaypoints(corner, corner[0], [stop], corner[2]);
+    expect(via(p(38.4018, 27.15))).toBe(corner); // 200 m north of the first piece
+    expect(via(p(38.45, 27.2023))).toBe(corner); // 200 m east of the second piece
+    expect(via(p(38.4027, 27.15))).toHaveLength(3); // 300 m
+    expect(via(p(38.4027, 27.15))).not.toBe(corner);
+    expect(via(p(38.45, 27.2035))).not.toBe(corner); // 305 m
   });
   it('measures to the pieces of the road, not only to its corners, and not past its ends', () => {
     const corners = [p(38.4, 27.1), p(38.5, 27.1)];

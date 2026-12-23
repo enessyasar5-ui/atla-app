@@ -36,6 +36,34 @@ class HomeAreaTest {
         assertEquals(one, other);
     }
 
+    /** Kutu 38.600-38.605 x 27.070-27.075, kenarında 0.001 pay var. Doğuya giden yol 27.076'da ortaya çıkar. */
+    @Test
+    void theLineBeginsExactlyAtTheEdgeOfTheArea() {
+        List<RouteGeometryPointDTO> visible = HomeArea.around(38.6012, 27.0712, null)
+                .pathAfter(List.of(point(38.6012, 27.0712), point(38.6032, 27.0912), WORK));
+        assertEquals(3, visible.size());
+        assertEquals(27.076, visible.getFirst().getLongitude(), 0.00001);
+        assertEquals(38.60168, visible.getFirst().getLatitude(), 0.00001); // yolun %24'ü
+        assertEquals(27.0912, visible.get(1).getLongitude());
+    }
+
+    /** Ev kutunun kuzeydoğu köşesinde, sokağı ise yandaki kutuda: ikisi de gizli kalmalı. */
+    @Test
+    void theStreetOfTheHomeIsHiddenTooWhenItLiesInTheNextArea() {
+        RouteGeometryPointDTO street = point(38.6051, 27.0751);
+        HomeArea area = HomeArea.around(38.6049, 27.0749, street);
+        assertEquals(38.611, area.north(), 0.000001);
+        assertEquals(27.081, area.east(), 0.000001);
+        assertEquals(List.of(), area.pathAfter(List.of(street, point(38.6090, 27.0790))));
+    }
+
+    @Test
+    void thePlaceShownInsteadOfTheHomeIsTheMiddleOfTheGrid() {
+        HomeArea area = HomeArea.around(38.6012, 27.0712, null);
+        assertEquals(38.6025, area.centerLatitude(), 0.000001);
+        assertEquals(27.0725, area.centerLongitude(), 0.000001);
+    }
+
     @Test
     void aRouteInsideTheAreaIsNotShown() {
         assertEquals(List.of(), HomeArea.around(38.6012, 27.0712, null).pathAfter(List.of(point(38.6012, 27.0712), point(38.6030, 27.0730))));
