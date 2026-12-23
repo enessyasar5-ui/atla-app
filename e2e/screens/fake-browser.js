@@ -6,6 +6,26 @@
   let asked = 0;
   const now = performance.now.bind(performance);
   performance.now = () => { asked += 0.02; return now() + asked; };
+  // "Do it right after this" is not about time. It runs at once, as in a real browser, and doesn't wait for the clock that stands still.
+  const { setTimeout: later, clearTimeout: forget } = window;
+  const soon = new Map();
+  let nextSoon = -1;
+  const channel = new MessageChannel();
+  channel.port1.onmessage = ({ data }) => {
+    const run = soon.get(data);
+    soon.delete(data);
+    run?.();
+  };
+  window.setTimeout = (run, delay, ...args) => {
+    if (delay > 0 || typeof run !== 'function') return later(run, delay, ...args);
+    const id = nextSoon;
+    nextSoon -= 1;
+    soon.set(id, () => run(...args));
+    channel.port2.postMessage(id);
+    return id;
+  };
+  window.clearTimeout = (id) => (soon.delete(id) ? undefined : forget(id));
+
   // What the page still waits for. Counted here and not outside, because the outside hears about it a moment too late.
   const waiting = (window.__waiting = { server: 0, map: 0 });
   const until = (target, kind) => {
