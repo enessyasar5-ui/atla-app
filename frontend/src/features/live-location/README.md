@@ -20,6 +20,7 @@
 - Nothing is sent without an active trip: `10a`, `17`
 - Not more often than every four seconds: `17`
 - After the ride nobody listens any more: `07a`
+- After a broken connection the listening starts again by itself: `07c`, `14b`
 - The same waiting passenger is shown once: `14`
 
 The numbers are scenarios in `e2e/screens`.
@@ -37,4 +38,4 @@ The numbers are scenarios in `e2e/screens`.
 
 ## Known gaps
 
-- `useDriverLocation` and `useNearbyPassengers` connect in the same way, with the same lines twice.
+- When the connection breaks, positions sent in between are lost. The next one comes four seconds later.

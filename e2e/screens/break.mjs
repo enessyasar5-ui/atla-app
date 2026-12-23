@@ -10,7 +10,7 @@ const BREAKS = [
   { name: 'the passenger sees where the driver comes from', scenario: '04a', find: 'cropRouteBetween(fullPath, snappedPickup, snappedDropoff)', put: 'fullPath' },
   { name: 'the position goes out ten times as often', scenario: '17', find: 'lastPublishRef.current > 4000', put: 'lastPublishRef.current > 400' },
   { name: 'the old number of seats does not come back', scenario: '15', find: "if (ctx?.prev) queryClient.setQueryData(['transport', 'driver-routes'], ctx.prev);", put: 'void ctx;' },
-  { name: 'nobody hears that the driver left the road', scenario: '07a', find: 'setDriverOffRoute(loc.offRoute === true)', put: 'setDriverOffRoute(false)' },
+  { name: 'nobody hears that the driver left the road', scenario: '07a', find: 'driverOffRoute: offRoute === true', put: 'driverOffRoute: false' },
   { name: 'home and work are mixed up', scenario: '02', find: 'const origin = toWork ? homeLocation : workLocation;', put: 'const origin = toWork ? workLocation : homeLocation;' },
   { name: 'the picker shows the place on the road, not the chosen one', scenario: '18a', find: "const latitude = target === 'home' ? profile.homeLatitude : profile.workLatitude;", put: "const latitude = target === 'home' ? profile.homeSnappedLatitude : profile.workSnappedLatitude;" },
   { name: 'the walking distance is ignored', scenario: '03a', find: 'onClick={() => onWalkRadius(opt.meters)}', put: 'onClick={() => onWalkRadius(walkRadius)}' },
@@ -22,8 +22,9 @@ const BREAKS = [
   { name: 'Google Maps opens without the stops', scenario: '13', find: "params.set('waypoints', waypoints.join('|'));", put: 'void waypoints;' },
   { name: 'a slow old answer moves the place back', scenario: '18e', find: 'if (mine === choice.current) setPlace', put: 'if (mine) setPlace' },
   { name: 'one word is asked again and again', scenario: '18d', find: '  }, [text]);', put: '  });' },
+  { name: 'after a tunnel nobody listens any more', scenario: '07c', find: 'if (ended) return;', put: 'if (ended || subscription) return;' },
   { name: 'the driver does not hear why it failed', scenario: '12b', find: '<DriverMessage text={message} onGone={clearMessage} />', put: 'null' },
-  { name: 'after the ride the screen still listens to the driver', scenario: '07a', find: 'try { sub?.unsubscribe(); } catch { /* yoksay */ }', put: 'void sub;' },
+  { name: 'after the ride the screen still listens to the driver', scenario: '07a', find: 'try { subscription?.unsubscribe(); } catch { /* bağlantı zaten yok */ }', put: 'void subscription;' },
 ];
 
 const files = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true })

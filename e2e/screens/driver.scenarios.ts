@@ -239,4 +239,9 @@ export const DRIVER: Scenario[] = [
       { readable: 'Rotalar alınamadı. Tekrar dene.' },
     ],
   },
+  {
+    id: '14b', name: 'driver: the live connection breaks and comes back',
+    answers: DRIVING,
+    steps: [{ drop: true }, { wait: 8000 }, { live: { do: 'subscribe', to: TOPIC }, times: 1 }, { push: TOPIC, body: INTENT }, { see: 'Ece Yakın' }],
+  },
 ];

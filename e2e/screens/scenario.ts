@@ -19,6 +19,7 @@ export type Step =
   | { push: string; body: unknown }
   | { wait: number }
   | { release: true }
+  | { drop: true }
   // what must be true now
   | { see: string | string[] }
   /** Like `see`, and nothing lies over it. */
@@ -55,7 +56,7 @@ export function has(whole: unknown, part: unknown): boolean {
   return Object.entries(part).every(([key, value]) => has((whole as Record<string, unknown>)[key], value));
 }
 
-const ACTIONS = ['tap', 'type', 'check', 'tapMap', 'dragMap', 'reload', 'gps', 'push', 'wait', 'release'];
+const ACTIONS = ['tap', 'type', 'check', 'tapMap', 'dragMap', 'reload', 'gps', 'push', 'wait', 'release', 'drop'];
 
 export async function play(stage: Stage, scenario: Scenario, record: (name: string, look: Look) => Promise<void>) {
   const { page } = stage;
@@ -89,6 +90,7 @@ export async function play(stage: Stage, scenario: Scenario, record: (name: stri
       expect(hit, `${where}\nnothing on the map to touch`).toBe(true);
     } else if ('reload' in step) await page.reload();
     else if ('gps' in step) await page.evaluate((point) => (window as unknown as { __gps(p: unknown): number }).__gps(point), step.gps);
+    else if ('drop' in step) await stage.drop();
     else if ('release' in step) await stage.release();
     else if ('rests' in step) expect(await stage.work(), `${where}\nthe screen draws itself again and again`).toBeLessThan(50);
     else if ('push' in step) stage.push(step.push, step.body);

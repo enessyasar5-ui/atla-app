@@ -320,4 +320,15 @@ export const PASSENGER: Scenario[] = [
       { sent: 'POST /api/routes/matches', body: search(HOME, [38.43, 27.14]), times: 1 },
     ],
   },
+  {
+    id: '07c', name: 'the live connection breaks and comes back',
+    answers: { ...PASSENGER_SERVER, [REQUESTS]: [ACCEPTED] },
+    steps: [
+      { drop: true },
+      { wait: 8000 },
+      { live: { do: 'subscribe', to: '/topic/trip/70/location' }, times: 1 },
+      { push: '/topic/trip/70/location', body: { latitude: 38.5, longitude: 27.1 } },
+      { drawn: { kind: 'marker', title: 'Sürücü', position: at([38.5, 27.1]) }, times: 1 },
+    ],
+  },
 ];

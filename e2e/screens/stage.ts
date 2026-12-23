@@ -167,6 +167,12 @@ export class Stage {
     });
   }
 
+  /** The live connection breaks, like in a tunnel. */
+  async drop() {
+    await this.socket?.close();
+    this.socket = null;
+  }
+
   /** The slow answers come at last. */
   async release() {
     const { held } = this;
