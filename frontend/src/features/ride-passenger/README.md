@@ -30,6 +30,8 @@
 
 ## Must stay true
 
+- No place is made up. If home or work is missing, the app asks: `01`, `02c`, `08b`
+- After a reload the ride still goes between the saved places: `02b`
 - "No connection" never looks like "no drivers": `03c`
 - No second request to the same driver while the first one waits: `05a`
 - The code is shown until the passenger is in the car, and then it goes away: `07a`
@@ -51,6 +53,5 @@ The numbers are scenarios in `e2e/screens`.
 
 ## Known gaps
 
-- After a reload on this page the ride goes to a place that is written in the code, not to the saved work place.
 - A waiting request shows the word `PENDING`.
 - "Biniş onaylandı" is written, but the part that shows messages is hidden at that moment.

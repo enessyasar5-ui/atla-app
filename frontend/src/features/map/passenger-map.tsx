@@ -6,6 +6,9 @@ import { type RouteMatchResponse } from '../../types/api';
 import { googlePoint, loadGoogleMapsScript } from './google';
 import { passengerPointToSvg, svgToPassengerPoint } from './svg';
 
+/** İzmir'in ortası: gösterilecek hiçbir yer yokken harita buradan açılır. */
+const CITY: LatLng = { latitude: 38.4612, longitude: 27.1618 };
+
 export type PassengerPin = 'pickup' | 'destination';
 
 export function PassengerDragMap({
@@ -18,8 +21,9 @@ export function PassengerDragMap({
   showRoute = false,
   onChange,
 }: {
-  pickup: LatLng;
-  destination: LatLng;
+  /** null: henüz bilinmiyor, çizilmez */
+  pickup: LatLng | null;
+  destination: LatLng | null;
   activePin: PassengerPin;
   match?: RouteMatchResponse | null;
   driverLocation?: LatLng | null;
@@ -57,8 +61,8 @@ export function PassengerDragMap({
     window.addEventListener('atla:map-focus', onFocus);
     return () => window.removeEventListener('atla:map-focus', onFocus);
   }, []);
-  const pickupPoint = passengerPointToSvg(pickup);
-  const destinationPoint = passengerPointToSvg(destination);
+  const pickupPoint = pickup && passengerPointToSvg(pickup);
+  const destinationPoint = destination && passengerPointToSvg(destination);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +75,7 @@ export function PassengerDragMap({
 
         const googleMaps = window.google.maps;
         const map = mapRef.current ?? new googleMaps.Map(mapContainerRef.current, {
-          center: googlePoint(pickup),
+          center: googlePoint(pickup ?? destination ?? CITY),
           zoom: 12,
           disableDefaultUI: true,
           gestureHandling: 'greedy',
@@ -95,7 +99,7 @@ export function PassengerDragMap({
           && match?.pickupLatitude != null && match?.pickupLongitude != null
           && match?.dropoffLatitude != null && match?.dropoffLongitude != null;
 
-        if (journey) {
+        if (journey && pickup && destination) {
           // ── Aşamalı yolculuk: yürü (Google) → araba rotası → yürü (Google) ──
           const snappedPickup: LatLng = { latitude: match!.pickupLatitude as number, longitude: match!.pickupLongitude as number };
           const snappedDropoff: LatLng = { latitude: match!.dropoffLatitude as number, longitude: match!.dropoffLongitude as number };
@@ -179,18 +183,18 @@ export function PassengerDragMap({
           // ── Arama modu: B/H pinleri SALT-GÖSTERİM (rota yok) ──
           // Konum düzenleme YALNIZ "Ev/İş konumunu düzenle" butonları + picker'dan yapılır.
           // Canlı haritanın kendisinden sürükle-bırak/tıkla ile düzenleme KAPALI (kullanıcı isteği).
-          pickupMarkerRef.current = new googleMaps.Marker({
+          if (pickup) pickupMarkerRef.current = new googleMaps.Marker({
             map, draggable: false, position: googlePoint(pickup),
             label: { text: 'B', color: '#ffffff', fontWeight: '700' }, title: t('Biniş'),
             icon: { path: googleMaps.SymbolPath.CIRCLE, fillColor: activePin === 'pickup' ? BRAND.ana : BRAND.pasif, fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 3, scale: activePin === 'pickup' ? 15 : 12 },
           });
-          destinationMarkerRef.current = new googleMaps.Marker({
+          if (destination) destinationMarkerRef.current = new googleMaps.Marker({
             map, draggable: false, position: googlePoint(destination),
             label: { text: 'H', color: '#ffffff', fontWeight: '700' }, title: t('Hedef'),
             icon: { path: googleMaps.SymbolPath.CIRCLE, fillColor: activePin === 'destination' ? BRAND.murekkep : BRAND.pasif, fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 3, scale: activePin === 'destination' ? 15 : 12 },
           });
-          bounds.extend(googlePoint(pickup));
-          bounds.extend(googlePoint(destination));
+          if (pickup) bounds.extend(googlePoint(pickup));
+          if (destination) bounds.extend(googlePoint(destination));
         }
 
         if (!bounds.isEmpty()) {
@@ -210,11 +214,11 @@ export function PassengerDragMap({
     };
   }, [
     activePin,
-    destination.latitude,
-    destination.longitude,
+    destination?.latitude,
+    destination?.longitude,
     match?.routeOfferId,
-    pickup.latitude,
-    pickup.longitude,
+    pickup?.latitude,
+    pickup?.longitude,
     showRoute,
     fullScreen,
     onChange,
@@ -331,19 +335,19 @@ export function PassengerDragMap({
         <path d="M0 18 H100 M0 42 H100 M0 67 H100 M0 88 H100 M15 0 V100 M38 0 V100 M62 0 V100 M84 0 V100" stroke="var(--kenar)" strokeWidth="0.35" opacity="0.8" />
         <path d="M7 76 C24 61 35 63 49 47 C65 28 78 30 94 16" stroke="var(--kenar)" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.55" />
         <path d="M12 28 C28 32 42 24 57 38 S83 54 92 38" stroke="var(--kenar)" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.45" />
-        <line x1={pickupPoint.x} y1={pickupPoint.y} x2={destinationPoint.x} y2={destinationPoint.y} stroke="var(--ana)" strokeDasharray="2 2" strokeWidth="0.9" opacity="0.8" />
+        {pickupPoint && destinationPoint && <line x1={pickupPoint.x} y1={pickupPoint.y} x2={destinationPoint.x} y2={destinationPoint.y} stroke="var(--ana)" strokeDasharray="2 2" strokeWidth="0.9" opacity="0.8" />}
 
-        <g onPointerDown={(event) => handlePointerDown(event, 'pickup')} className="cursor-grab">
+        {pickupPoint && <g onPointerDown={(event) => handlePointerDown(event, 'pickup')} className="cursor-grab">
           <circle cx={pickupPoint.x} cy={pickupPoint.y} r="7.5" fill="var(--ana)" opacity="0.2" />
           <circle cx={pickupPoint.x} cy={pickupPoint.y} r="4.2" fill="var(--ana)" />
           <circle cx={pickupPoint.x} cy={pickupPoint.y} r="1.6" fill="var(--kart)" />
-        </g>
+        </g>}
 
-        <g onPointerDown={(event) => handlePointerDown(event, 'destination')} className="cursor-grab">
+        {destinationPoint && <g onPointerDown={(event) => handlePointerDown(event, 'destination')} className="cursor-grab">
           <circle cx={destinationPoint.x} cy={destinationPoint.y} r="7.5" fill="var(--ikincil)" opacity="0.2" />
           <circle cx={destinationPoint.x} cy={destinationPoint.y} r="4.2" fill="var(--ikincil)" />
           <circle cx={destinationPoint.x} cy={destinationPoint.y} r="1.6" fill="var(--kart)" />
-        </g>
+        </g>}
       </svg>
       {!fullScreen && (
         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-[var(--altmetin)]">

@@ -52,8 +52,8 @@ export function useDriverSearch({ onSelect, onMessage }: {
     setMatchedDestination(null);
   }
 
-  function matchesFor(pickup: LatLng, destination: LatLng) {
-    const matchesAreFresh = Boolean(matchedPickup && matchedDestination
+  function matchesFor(pickup: LatLng | null, destination: LatLng | null) {
+    const matchesAreFresh = Boolean(matchedPickup && matchedDestination && pickup && destination
       && isSameCoordinate(matchedPickup, pickup)
       && isSameCoordinate(matchedDestination, destination));
     return matchesAreFresh ? matchMutation.data ?? [] : [];

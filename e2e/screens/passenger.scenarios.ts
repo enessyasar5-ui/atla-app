@@ -1,6 +1,7 @@
-import { ACCEPTED, at, DROPOFF, HOME, MATCH, PASSENGER_SERVER, PICKUP, PROFILE_WITHOUT_PLACES, REQUEST, WORK } from './data';
+import { ACCEPTED, at, DROPOFF, HOME, MATCH, PASSENGER_SERVER, PICKUP, PROFILE, PROFILE_WITHOUT_PLACES, REQUEST, WORK } from './data';
 import type { Scenario, Step } from './scenario';
 
+const HOME_ONLY = { ...PROFILE_WITHOUT_PLACES, homeAddress: PROFILE.homeAddress, homeLatitude: PROFILE.homeLatitude, homeLongitude: PROFILE.homeLongitude, homeSnappedLatitude: HOME[0], homeSnappedLongitude: HOME[1] };
 const FIND = 'Sürücüleri bul';
 const REQUESTS = 'GET /api/routes/requests?scope=passenger';
 const search = (from: typeof HOME, to: typeof WORK, walk = 600) => ({
@@ -43,6 +44,33 @@ export const PASSENGER: Scenario[] = [
       { tap: 'İşe' },
       { see: 'İşe gidiş: biniş ve hedef ayarlandı.' },
       ...pins(HOME, WORK),
+    ],
+  },
+  {
+    id: '02b', name: 'after a reload the ride still goes from home to work',
+    answers: PASSENGER_SERVER,
+    steps: [{ reload: true }, ...pins(HOME, WORK), { tap: FIND }, { sent: 'POST /api/routes/matches', body: search(HOME, WORK), times: 1 }],
+  },
+  {
+    id: '02c', name: 'the first day: no place is made up, the app asks',
+    answers: { ...PASSENGER_SERVER, 'GET /api/me': PROFILE_WITHOUT_PLACES },
+    steps: [
+      { drawn: { kind: 'marker' }, times: 0 },
+      { tap: FIND },
+      { notSent: 'POST /api/' },
+      { see: ['Evinin konumunu seç', 'Önce ev ve iş konumunu ekle.'] },
+      { answer: { 'PATCH /api/me/commute-locations': HOME_ONLY, 'GET /api/me': HOME_ONLY } },
+      { tap: 'Kaydet' },
+      { drawn: { kind: 'marker', title: 'Biniş', position: at(HOME) }, times: 1 },
+      { notDrawn: { title: 'Hedef' } },
+      { tap: FIND },
+      { notSent: 'POST /api/' },
+      { see: 'İşinin konumunu seç' },
+      { answer: { 'PATCH /api/me/commute-locations': PROFILE, 'GET /api/me': PROFILE } },
+      { tap: 'Kaydet' },
+      ...pins(HOME, WORK),
+      { tap: FIND },
+      { sent: 'POST /api/routes/matches', body: search(HOME, WORK), times: 1 },
     ],
   },
   {
@@ -266,6 +294,20 @@ export const PASSENGER: Scenario[] = [
       { see: 'Durağı onayla' },
       { tap: 'Onayla ve talep gönder' },
       { sent: 'POST /api/routes/requests', body: { routeOfferId: 7 }, times: 1 },
+    ],
+  },
+  {
+    id: '08b', name: 'come from an event on the first day',
+    path: '/transport?to=38.43,27.14',
+    answers: { ...PASSENGER_SERVER, 'GET /api/me': PROFILE_WITHOUT_PLACES, 'PATCH /api/me/commute-locations': HOME_ONLY },
+    steps: [
+      { see: 'Evinin konumunu seç' },
+      { drawn: { kind: 'marker', title: 'Hedef', position: at([38.43, 27.14]) }, times: 1 },
+      { answer: { 'GET /api/me': HOME_ONLY } },
+      { tap: 'Kaydet' },
+      ...pins(HOME, [38.43, 27.14]),
+      { tap: FIND },
+      { sent: 'POST /api/routes/matches', body: search(HOME, [38.43, 27.14]), times: 1 },
     ],
   },
 ];

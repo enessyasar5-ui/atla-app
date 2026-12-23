@@ -208,4 +208,9 @@ export const DRIVER: Scenario[] = [
     answers: { ...DRIVING, [REQUESTS]: [APPROVED, second], 'GET /api/me': DRIVER_PROFILE },
     steps: [{ see: ['Google Maps yüklenemedi — basit rota görünümü.', 'Durak 1', 'Durak 2', 'Canlı sürüş'] }],
   },
+  {
+    id: '10c', name: 'after a reload a driver does not see the screen of a passenger first',
+    answers: DRIVER_SERVER,
+    steps: [{ reload: true }, { notSent: 'GET /api/routes/requests?scope=passenger' }, { see: 'Sürücü paneli' }],
+  },
 ];

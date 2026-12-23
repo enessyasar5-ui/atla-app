@@ -8,13 +8,15 @@ import { useAppStore } from '../store/app-store';
 export function TransportPage() {
   const mode = useAppStore((state) => state.mode);
   const profile = useAppStore((state) => state.profile);
-  const isApprovedDriver = profile?.driverStatus === 'APPROVED';
+
+  // Until the profile is here nobody knows if this is a driver, or where home and work are
+  if (!profile) return null;
 
   return (
     <>
       {/* Puanlanmamış son yolculuk varsa üstte kart (özellik: trip-rating) */}
       <div className="relative z-20 mb-3 empty:hidden"><RatingPrompt /></div>
-      {isApprovedDriver ? <DriverTransportView mode={mode} /> : <PassengerTransportView mode={mode} />}
+      {profile.driverStatus === 'APPROVED' ? <DriverTransportView mode={mode} /> : <PassengerTransportView mode={mode} />}
     </>
   );
 }

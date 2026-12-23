@@ -104,7 +104,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
       const stopPoint = { latitude: stop.latitude, longitude: stop.longitude };
       keepStop(stop);
       setMessage(t('Sanal durak kaydedildi. Aktif suruculer olculuyor.'));
-      matchRoutesFromPickup(stopPoint);
+      if (destination) matchRoutesFromPickup(stopPoint, destination);
     },
     onError: () => {
       setMessage(t('Sanal durak kaydedilemedi.'));
@@ -149,26 +149,40 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
     const target: LatLng = { latitude: lat, longitude: lng };
     setDestination(target);
     setConfirmMatch(null);
+    if (!pickup) {
+      askForPlace('home');
+      return;
+    }
     driverSearch.search(pickup, target, context, walkRadius);
     // yalnızca açılışta bir kez
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function matchRoutesFromPickup(pickupPoint: LatLng) {
+  function askForPlace(target: DriverCommuteTarget) {
+    setPickerTarget(target);
+    setMessage(t('Önce ev ve iş konumunu ekle.'));
+  }
+
+  function matchRoutesFromPickup(pickupPoint: LatLng, target: LatLng) {
     setConfirmMatch(null);
-    driverSearch.search(pickupPoint, destination, context, walkRadius);
+    driverSearch.search(pickupPoint, target, context, walkRadius);
     // Best-effort: niyeti yayınla → o anda aktif sürüşteki yakın sürücülere
     // "yakında yolcu" push'u gider (dinamik eşleştirme). UI'yı bloklamaz.
     void createIntent({
       pickupLatitude: pickupPoint.latitude,
       pickupLongitude: pickupPoint.longitude,
-      dropoffLatitude: destination.latitude,
-      dropoffLongitude: destination.longitude,
+      dropoffLatitude: target.latitude,
+      dropoffLongitude: target.longitude,
       context,
     }).catch(() => { /* niyet best-effort; hatayı yut */ });
   }
 
   function handleSaveVirtualStopAndMatch() {
+    if (!pickup || !destination) {
+      const [from, to]: DriverCommuteTarget[] = tripDirection === 'toWork' ? ['home', 'work'] : ['work', 'home'];
+      askForPlace(pickup ? to : from);
+      return;
+    }
     if (isSameCoordinate(pickup, destination)) {
       setMessage(t('Binis ve hedef farkli olmali.'));
       return;
@@ -178,7 +192,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
       latitude: savedVirtualStop.latitude,
       longitude: savedVirtualStop.longitude,
     }, pickup)) {
-      matchRoutesFromPickup(pickup);
+      matchRoutesFromPickup(pickup, destination);
       return;
     }
 
@@ -191,6 +205,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
   }
 
   function handleCreateRequest(match: RouteMatchResponse) {
+    if (!pickup || !destination) return;
     createRequestMutation.mutate({
       routeOfferId: match.routeOfferId,
       requestedSeats: 1,
@@ -217,8 +232,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
     const dest = toWork ? workLocation : homeLocation;
     if (!origin || !dest) {
       // Eksik konum varsa onu eklet (ev yoksa ev, yoksa iş)
-      setPickerTarget(!homeLocation ? 'home' : 'work');
-      setMessage(t('Önce ev ve iş konumunu ekle.'));
+      askForPlace(!homeLocation ? 'home' : 'work');
       return;
     }
     movePickup({ latitude: origin.latitude, longitude: origin.longitude });
@@ -306,7 +320,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
               />
             )}
 
-            {!acceptedRequest && confirmMatch && (
+            {!acceptedRequest && confirmMatch && pickup && (
               <ConfirmMatch
                 match={confirmMatch}
                 pickup={pickup}
