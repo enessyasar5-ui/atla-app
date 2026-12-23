@@ -151,6 +151,7 @@ class AccountIT extends TransportScenario {
 
         assertEquals(List.of(), whereIs(person), "silinen kişinin verisi bu sütunlarda kaldı");
         assertEquals(0, sql.queryForObject("select count(*) from push_subscriptions where user_id = ?", Integer.class, user.getId()));
+        assertEquals(0, sql.queryForObject("select count(*) from user_blocks where ? in (blocker_id, blocked_id)", Integer.class, user.getId()));
         assertEquals(401, call("GET", "/api/me", person.token(), null).status());
         assertEquals(401, login(person.email(), USER_PASSWORD).status());
         assertEquals("SUSPENDED", sql.queryForObject("select status from driver_profiles where user_id = ?", String.class, user.getId()));
@@ -158,6 +159,19 @@ class AccountIT extends TransportScenario {
         assertEquals(200, call("GET", "/api/me", other.token(), null).status());
         assertFalse(whereIs(other).isEmpty(), "başkasının verisine dokunulmamalı");
         assertEquals(200, register(person.email(), USER_PASSWORD, null).status(), "aynı e-posta yeniden kayıt olabilir");
+    }
+
+    /** Yöneticinin açtığı yer başkalarına da açıktır: yer kalır, kişinin yazdığı not silinir. */
+    @Test
+    void aPlaceOpenedByAnAdminStaysAfterTheDeletionButNotTheWordsOfThePerson() {
+        Person person = personWithDataEverywhere();
+        User user = users.findByEmail(person.email()).orElseThrow();
+        sql.update("update stop_objections set status = 'APPROVED' where user_id = ?", user.getId());
+        call("POST", "/api/privacy/deletion", person.token(), null);
+        sql.update("update users set deletion_requested_at = ? where id = ?", LocalDateTime.now().minusDays(31), user.getId());
+        privacy.nightlyCleanup();
+        assertEquals(1, sql.queryForObject("select count(*) from stop_objections where user_id = ? and note is null", Integer.class, user.getId()));
+        sql.update("delete from stop_objections where user_id = ?", user.getId()); // test veritabanı ortak: yer yeniden kapansın
     }
 
     @Test
@@ -205,6 +219,9 @@ class AccountIT extends TransportScenario {
         long ride = approvedRide(driver, token);
         ok(call("POST", "/api/stops/suggestions", token, Map.of("name", "Oneri " + mark, "latitude", latitude, "longitude", 27.11, "reason", "Yakin")));
 
+        ok(call("POST", "/api/stop-objections", token, Map.of("latitude", latitude, "longitude", 27.11, "note", "Itiraz " + mark)));
+        ok(call("POST", "/api/blocks", token, Map.of("rideRequestId", ride)));
+
         // Aynı kişi sürücü olarak da evinden yola çıkıyor
         sql.update("update driver_profiles set status = 'APPROVED' where user_id = ?", users.findByEmail(passenger).orElseThrow().getId());
         ok(call("POST", "/api/routes", token, Map.of("context", "INDIVIDUAL", "availableSeats", 2, "notes", "Not " + mark,
@@ -212,7 +229,7 @@ class AccountIT extends TransportScenario {
                 "destinationLatitude", 38.43, "destinationLongitude", 27.15, "destinationName", "Is")));
         sql.update("update ride_requests set requested_pickup_latitude = ?, requested_pickup_longitude = 27.11 where id = ?", latitude, ride);
         return new Person(passenger, token, List.of(passenger, "EHL-" + mark, "35 " + mark, "POL-" + mark, "Ev " + mark, "Is " + mark, "Yakin " + mark,
-                "Kapim " + mark, "Oneri " + mark, "Not " + mark), latitude);
+                "Kapim " + mark, "Oneri " + mark, "Not " + mark, "Itiraz " + mark), latitude);
     }
 
     /** Kişinin verisini tüm tabloların tüm metin ve konum sütunlarında arar; yeni tablo eklenince kendiliğinden kapsar. */
