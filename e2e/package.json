@@ -7,6 +7,7 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
+    "screens": "playwright test -c screens",
     "report": "playwright show-report",
     "install-browser": "playwright install chromium"
   },

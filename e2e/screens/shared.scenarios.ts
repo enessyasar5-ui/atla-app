@@ -1,0 +1,76 @@
+import { at, HOME_CHOSEN, PASSENGER_SERVER, PROFILE, WORK } from './data';
+import type { Scenario } from './scenario';
+
+const SEARCH = 'Adres veya yer ara';
+const SAVE = 'PATCH /api/me/commute-locations';
+const PLACE = { placeId: 'station', name: 'İstasyon', address: 'İstasyon Caddesi 5', latitude: 38.462, longitude: 27.119 };
+const server = {
+  ...PASSENGER_SERVER,
+  'GET /api/places/autocomplete': [{ placeId: 'station', primaryText: 'Karşıyaka İstasyon', secondaryText: 'İzmir' }],
+  'GET /api/places/station': PLACE,
+  'GET /api/places/reverse': { placeId: 'street', name: '', address: 'Girne Bulvarı 10', latitude: 38.4611, longitude: 27.1222 },
+  [SAVE]: { ...PROFILE, homeAddress: PLACE.address, homeLatitude: 38.462, homeLongitude: 27.119, homeSnappedLatitude: 38.4621, homeSnappedLongitude: 27.1191 },
+};
+const pin = (place: [number, number]) => ({ kind: 'marker', title: 'Ev konumu', position: at(place) });
+
+export const SHARED: Scenario[] = [
+  {
+    id: '18a', name: 'place picker: search, choose, save',
+    answers: server,
+    steps: [
+      { tap: 'Ev konumunu düzenle' },
+      { see: ['Evinin konumunu seç', 'Yalı Mahallesi 1'] },
+      { drawn: pin([HOME_CHOSEN[0], HOME_CHOSEN[1]]), times: 1 }, // the place the person chose, not the one moved to a road
+      { type: 'k', into: SEARCH },
+      { notSent: 'GET /api/places' },
+      { type: 'karş', into: SEARCH },
+      { sent: `GET /api/places/autocomplete?q=kar%C5%9F&sessionToken=id-1&lat=${HOME_CHOSEN[0]}&lng=${HOME_CHOSEN[1]}` },
+      { tap: 'Karşıyaka İstasyon' },
+      { sent: 'GET /api/places/station?sessionToken=id-1', times: 1 },
+      { see: ['İstasyon Caddesi 5', 'Adres seçildi.'] },
+      { drawn: pin([38.462, 27.119]), times: 1 },
+      { mapDid: { do: 'zoom', zoom: 16 } },
+      { type: 'karşı', into: SEARCH },
+      { sent: 'GET /api/places/autocomplete?q=kar%C5%9F%C4%B1&sessionToken=id-2&lat=38.462&lng=27.119' }, // a new search is a new session
+      { tap: 'Kaydet' },
+      { sent: SAVE, body: { homeAddress: 'İstasyon Caddesi 5', homePlaceId: 'station', homeLatitude: 38.462, homeLongitude: 27.119 }, times: 1 },
+      { hidden: 'Evinin konumunu seç' },
+      { see: 'Ev kaydedildi: İstasyon Caddesi 5' },
+      { drawn: { kind: 'marker', title: 'Biniş', position: at([38.4621, 27.1191]) }, times: 1 },
+      { drawn: { kind: 'marker', title: 'Hedef', position: at(WORK) }, times: 1 },
+    ],
+  },
+  {
+    id: '18b', name: 'place picker: move the pin, and saving fails',
+    answers: { ...server, [SAVE]: { $status: 500, body: { message: 'kayıt yok' } } },
+    steps: [
+      { tap: 'Ev konumunu düzenle' },
+      { dragMap: { title: 'Ev konumu' }, to: [38.4611, 27.1222] },
+      { sent: 'GET /api/places/reverse?lat=38.4611&lng=27.1222', times: 1 },
+      { see: ['Girne Bulvarı 10', 'Pin taşındı.'] },
+      { answer: { 'GET /api/places/reverse': { $status: 404 } } },
+      { tapMap: [38.4633, 27.1244] },
+      { see: ['38.46330, 27.12440', 'Konum seçildi.'] },
+      { drawn: pin([38.4633, 27.1244]), times: 1 },
+      { mapDid: { do: 'pan', at: at([38.4633, 27.1244]) } },
+      { tap: 'Kaydet' },
+      { sent: SAVE, body: { homeAddress: '38.46330, 27.12440', homeLatitude: 38.4633, homeLongitude: 27.1244 }, times: 1 },
+      { see: ['Evinin konumunu seç', 'Konum kaydedilemedi (500): kayıt yok'] },
+      { enabled: 'Kaydet' },
+    ],
+  },
+  {
+    id: '18c', name: 'place picker: search finds nothing, search is down, map is down',
+    maps: 'broken',
+    answers: { ...server, 'GET /api/places/autocomplete': [] },
+    steps: [
+      { tap: 'İş konumunu düzenle' },
+      { see: 'Google Maps yüklenemedi; adres aramasıyla seçebilirsin.' },
+      { type: 'yok', into: SEARCH },
+      { see: 'Sonuç bulunamadı.' },
+      { answer: { 'GET /api/places/autocomplete': { $status: 503 } } },
+      { type: 'yok yok', into: SEARCH },
+      { see: 'Adres araması şu an çalışmıyor; haritadan pin seç.' },
+    ],
+  },
+];

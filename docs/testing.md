@@ -1,12 +1,13 @@
 # Testler ve güvenlik kontrolleri
 
-Dört katman var. Hepsi GitHub'da her push'ta kendiliğinden çalışır; yerelde de tek komutla çalıştırılabilir.
+Beş katman var. Hepsi GitHub'da her push'ta kendiliğinden çalışır; yerelde de tek komutla çalıştırılabilir.
 
 | Katman | Ne kontrol eder | Yerelde | Veritabanı |
 |---|---|---|---|
 | 1. Birim testleri | Tek tek kurallar: durak seçimi, 25 İzmir rotası, Web Push şifrelemesi, JWT | `.\scripts\maven.ps1 test` | Gerekmez |
 | 2. Entegrasyon + güvenlik | Gerçek uygulamaya saldırı senaryoları (aşağıda) | `.\scripts\test-integration.ps1` | `social_db_it`, ayrı, her seferinde sıfırdan |
 | 3. Uçtan uca (Playwright) | Gerçek tarayıcıda kullanıcı gibi tıklar | `.\scripts\test-e2e.ps1` (`-Headed` ile izlenir) | `social_db_e2e`, ayrı |
+| 3b. Ekran senaryoları (`e2e/screens`) | Yolculuk ekranı; sunucu, harita, canlı bağlantı ve saat sahte | `cd e2e; npx playwright test -c screens` | Gerekmez |
 | 4. Güvenlik taramaları | Sızmış sır, açıklı kütüphane, tehlikeli kod kalıbı | Yalnızca GitHub'da | — |
 
 **Gerçek `social_db` veritabanına hiçbir test dokunmaz.** Testlerde Google, push ve SMS gibi dış servisler kapalıdır. Bu yüzden ücret çıkmaz, kota harcanmaz ve sonuç her seferinde aynıdır. Uygulama bu servisler yokken yerel yedek hesaplara düşer.

@@ -1,5 +1,5 @@
 # Atla! — her push ve pull request'te otomatik kontrol. Ayrıntı: docs/testing.md
-# Beş iş paralel çalışır; biri kırmızıysa GitHub'da commit'in yanında kırmızı çarpı görünür.
+# Altı iş paralel çalışır; biri kırmızıysa GitHub'da commit'in yanında kırmızı çarpı görünür.
 name: CI
 
 on:
@@ -105,6 +105,37 @@ jobs:
       - name: Lint (bilgi amaçlı; eski uyarılar temizlenene kadar kırmaz)
         run: npm run lint
         continue-on-error: true
+
+  screens:
+    name: Ekran senaryoları (sahte sunucu ve harita)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci
+        working-directory: e2e
+      - name: Senaryolar (e2e/screens/README.md)
+        working-directory: e2e
+        run: npx playwright test -c screens
+      - name: Rapor
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-report
+          path: |
+            e2e/screens/.out/report/
+            e2e/screens/.out/results/
+          retention-days: 14
+          include-hidden-files: true
 
   container:
     name: Backend konteyneri
