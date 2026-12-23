@@ -63,6 +63,8 @@ Uygulama gerçek bir portta açılır, istekler gerçek HTTP ile atılır. Güve
 
 **`ModuleBoundaryTest`** (birim): bir modül başka bir modülün içini kullanırsa kırılır.
 
+**`frontend/src/architecture.test.ts`** (vitest): aynı sınırlar ön yüzde. Bir özellik diğerini yalnız kapısından (`index.ts`) kullanır, döngü yoktur, Google kodu yalnız `features/map` içindedir, dosya 400 satırı geçmez, `README.md` sayfasındaki "Needs" satırı gerçek kodla aynıdır.
+
 **`ConcurrencyIT`: aynı anda gelen istekler**
 - Son koltuk ve etkinliğin son yeri iki kişiye verilmez.
 - 24 yanlış PIN aynı anda gelse de yalnızca 5'i değerlendirilir.
@@ -124,4 +126,4 @@ Her push'ta ve her pazartesi 09:00'da çalışır.
 
 - Testler yalnızca yazılmış senaryoları yakalar. Yeni bir özellik ya da bulunan her hata yeni bir testle gelmeli.
 - Uçtan uca testler demo verisine dayanır. Demo verisi (`demo` paketi) değişirse `e2e/tests/helpers.ts` ve `ApiIT` sabitleri güncellenmeli.
-- Lint bilgi amaçlı (kırmaz): eski kodda hâlâ uyarı ve hata var. Tip kontrolü (`tsc`) ise CI'yı kırar.
+- Kod denetleyicisi (`npm run lint`) ve tip kontrolü (`tsc`) CI'yı kırar. Uyarıyı kapatan yorum ekleme, kodu düzelt.

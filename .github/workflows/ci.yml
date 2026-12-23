@@ -104,9 +104,8 @@ jobs:
         run: npm test
       - name: Derleme (vite build)
         run: npx vite build
-      - name: Lint (bilgi amaçlı; eski uyarılar temizlenene kadar kırmaz)
-        run: npm run lint
-        continue-on-error: true
+      - name: Kod denetleyicisi (eslint; hata ve uyarı kırar)
+        run: npm run lint -- --max-warnings 0
 
   screens:
     name: Ekran senaryoları (sahte sunucu ve harita)
