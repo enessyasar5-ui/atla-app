@@ -528,3 +528,16 @@ export interface PassengerIntentResponse {
   createdAt: string;
   expiresAt?: string | null;
 }
+
+/** Dinamik eşleştirme: rota üstünde beliren yakın yolcu (WebSocket push). */
+export interface DriverPassengerIntent {
+  intentId: number;
+  passengerId: number;
+  passengerName: string;
+  virtualStopId?: number | null;
+  stopName: string;
+  stopLatitude: number;
+  stopLongitude: number;
+  routeOfferId: number;
+  distanceMeters: number;
+}

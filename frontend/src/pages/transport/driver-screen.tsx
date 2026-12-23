@@ -1,3 +1,5 @@
+import { type DriverPassengerIntent } from '../../types/api';
+
 /**
  * Driver screen — modern ride-hailing layout.
  * Tam-ekran canlı harita arka plan + yüzen üst durum çubuğu + yüzen alt sheet.
@@ -5,16 +7,16 @@
  * Harita `mapSlot` ile transport-page'ten gelir (gerçek Google Maps).
  * Her şey ulaşım bölümünde kalır: kapsayıcı `bottom-[52px]` ile bottom-nav görünür.
  */
-import { useEffect, useRef, useState } from 'react';
-import { POINT_BRAND } from '../../lib/points';
-import { useT, type TFunction } from '../../lib/i18n';
 import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheet, type SheetState } from '../../components/bottom-sheet';
 import { DriverBoardingPinEntry } from '../../features/boarding-pin/boarding-pin';
 import { OwnStopNote } from '../../features/own-stop/own-stop';
-import { SafetyActions } from '../../features/trip-safety/trip-safety';
 import { ReportStopHazardButton } from '../../features/stop-hazards/stop-hazards';
+import { SafetyActions } from '../../features/trip-safety/trip-safety';
 import { api } from '../../lib/api';
+import { type TFunction, useT } from '../../lib/i18n';
+import { POINT_BRAND } from '../../lib/points';
 import type {
   RideRequestResponse,
   RouteCandidateResponse,
@@ -32,19 +34,6 @@ interface DriverCommuteLocationEndpoint {
 
 const PHONE = 'fixed top-0 bottom-[52px] left-1/2 -translate-x-1/2 w-full max-w-[480px] overflow-hidden';
 const SHEET = 'absolute bottom-0 left-0 right-0 z-30 rounded-t-[24px] border-t border-[var(--kenar)] bg-[var(--kart)] shadow-[0_-10px_36px_rgba(0,0,0,0.16)]';
-
-/** Dinamik eşleştirme: rota üstünde beliren yakın yolcu (WebSocket push). */
-export interface DriverPassengerIntent {
-  intentId: number;
-  passengerId: number;
-  passengerName: string;
-  virtualStopId?: number | null;
-  stopName: string;
-  stopLatitude: number;
-  stopLongitude: number;
-  routeOfferId: number;
-  distanceMeters: number;
-}
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
