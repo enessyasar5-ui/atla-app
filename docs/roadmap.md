@@ -1,6 +1,6 @@
 # Roadmap
 
-State: 23 December 2026. Draft.
+State: 24 December 2026. Draft.
 
 ## Done
 
@@ -9,6 +9,7 @@ State: 23 December 2026. Draft.
 - Modules with borders, and one page for each feature
 - The home of a driver is hidden until the driver says yes
 - A contract file for the API
+- The ride screen in six parts, and tests that are tested
 
 ## Next
 
