@@ -3,7 +3,7 @@ package com.startup.social.transport.request;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.account.PersonalData;
 import com.startup.social.entity.RideRequest;
-import com.startup.social.feature.push.PushService;
+import com.startup.social.feature.push.Pushes;
 import com.startup.social.repository.RideRequestRepository;
 import org.springframework.stereotype.Component;
 
@@ -15,9 +15,9 @@ import java.time.LocalDateTime;
 class RideData implements PersonalData {
 
     private final RideRequestRepository rides;
-    private final PushService pushes;
+    private final Pushes pushes;
 
-    RideData(RideRequestRepository rides, PushService pushes) {
+    RideData(RideRequestRepository rides, Pushes pushes) {
         this.rides = rides;
         this.pushes = pushes;
     }

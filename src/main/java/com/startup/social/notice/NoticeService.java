@@ -1,7 +1,7 @@
 package com.startup.social.notice;
 
 import com.startup.social.entity.User;
-import com.startup.social.feature.push.PushService;
+import com.startup.social.feature.push.Pushes;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,9 +12,9 @@ import java.util.List;
 class NoticeService implements Notices {
 
     private final NoticeRepository notices;
-    private final PushService pushes;
+    private final Pushes pushes;
 
-    NoticeService(NoticeRepository notices, PushService pushes) {
+    NoticeService(NoticeRepository notices, Pushes pushes) {
         this.notices = notices;
         this.pushes = pushes;
     }

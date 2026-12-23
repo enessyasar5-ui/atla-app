@@ -6,7 +6,7 @@ import com.startup.social.dto.TripLocationDTO;
 import com.startup.social.entity.RouteOffer;
 import com.startup.social.entity.TripSession;
 import com.startup.social.entity.TripSessionStatus;
-import com.startup.social.feature.push.PushService;
+import com.startup.social.feature.push.Pushes;
 import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.transport.request.RideRequests;
 import com.startup.social.transport.road.RoutePolylineMatcher;
@@ -49,13 +49,13 @@ class LiveTripService implements LiveTrips {
     private final Trips trips;
     private final RouteOffers routes;
     private final RideRequests rides;
-    private final PushService pushes;
+    private final Pushes pushes;
     private final SimpMessagingTemplate messages;
     private final FeatureFlags features;
     private final Clock clock;
     private final Map<Long, Live> live = new ConcurrentHashMap<>();
 
-    LiveTripService(Trips trips, RouteOffers routes, RideRequests rides, PushService pushes, SimpMessagingTemplate messages,
+    LiveTripService(Trips trips, RouteOffers routes, RideRequests rides, Pushes pushes, SimpMessagingTemplate messages,
                     FeatureFlags features, Clock clock) {
         this.trips = trips;
         this.routes = routes;

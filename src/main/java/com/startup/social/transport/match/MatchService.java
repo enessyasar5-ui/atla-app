@@ -22,7 +22,7 @@ import com.startup.social.entity.User;
 import com.startup.social.entity.VirtualStop;
 import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ForbiddenException;
-import com.startup.social.feature.hazard.StopHazardService;
+import com.startup.social.feature.hazard.StopHazards;
 import com.startup.social.transport.waiting.WaitingPassengers;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.offer.RouteOffers;
@@ -71,7 +71,7 @@ class MatchService implements Matches {
     private final RoadSnapService roads;
     private final BusStopIndex busStops;
     private final WalkingDistanceService walking;
-    private final StopHazardService hazards;
+    private final StopHazards hazards;
     private final SimpMessagingTemplate messages;
     private final StopObjections objections;
     private final WaitingPassengers waiting;
@@ -81,7 +81,7 @@ class MatchService implements Matches {
 
     MatchService(RouteOffers routes, RouteBookings bookings, Trips trips, Stops stops, People people,
                  RoadSnapService roads, BusStopIndex busStops, WalkingDistanceService walking,
-                 StopHazardService hazards, SimpMessagingTemplate messages,
+                 StopHazards hazards, SimpMessagingTemplate messages,
                  StopObjections objections, WaitingPassengers waiting, Pairing pairing, NightRule night, FeatureFlags features) {
         this.routes = routes;
         this.bookings = bookings;

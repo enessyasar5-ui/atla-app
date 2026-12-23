@@ -73,7 +73,7 @@ class ModuleBoundaryTest {
                         "com.startup.social.event", "com.startup.social.payment", "com.startup.social.subscription",
                         "com.startup.social.notice", "com.startup.social.audit", "com.startup.social.driver",
                         "com.startup.social.account", "com.startup.social.profile", "com.startup.social.privacy",
-                        TRANSPORT + "waiting", TRANSPORT + "pairing", TRANSPORT + "live")
+                        TRANSPORT + "waiting", TRANSPORT + "pairing", TRANSPORT + "live", "com.startup.social.feature..")
                 .and().areNotInterfaces().and().areNotRecords().and().areTopLevelClasses()
                 .should().bePackagePrivate()
                 .check(APP);
@@ -90,10 +90,8 @@ class ModuleBoundaryTest {
     @Test
     void eachTransportTableHasOneOwner() {
         owner(RouteOfferRepository.class, "offer", Set.of());
-        owner(RideRequestRepository.class, "request", Set.of("RatingService",
-                "SafetyService", "TopicSubscriptionGuard"));
-        owner(TripSessionRepository.class, "trip", Set.of("SafetyService",
-                "TopicSubscriptionGuard", "WaitingService"));
+        owner(RideRequestRepository.class, "request", Set.of("TopicSubscriptionGuard"));
+        owner(TripSessionRepository.class, "trip", Set.of("TopicSubscriptionGuard", "WaitingService"));
         owner(VirtualStopRepository.class, "stop", Set.of());
         owner(StopSuggestionRepository.class, "stop", Set.of());
     }

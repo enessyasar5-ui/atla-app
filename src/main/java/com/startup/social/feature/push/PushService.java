@@ -28,7 +28,7 @@ import java.util.Map;
  * Anahtar yoksa bildirimler sessizce kapalıdır. Anahtar üretmek: scripts/generate-vapid-keys.py
  */
 @Service
-public class PushService {
+class PushService implements Pushes {
 
     static final String FEATURE = "push";
     private static final Logger LOGGER = LoggerFactory.getLogger(PushService.class);
@@ -41,7 +41,7 @@ public class PushService {
     private final ECPrivateKey privateKey;
     private final RestClient restClient;
 
-    public PushService(PushSubscriptionRepository repository,
+    PushService(PushSubscriptionRepository repository,
                        FeatureFlags featureFlags,
                        ObjectMapper objectMapper,
                        @Value("${app.push.vapid-public-key:}") String publicKey,
@@ -67,14 +67,17 @@ public class PushService {
         this.restClient = RestClient.builder().requestFactory(factory).build();
     }
 
+    @Override
     public boolean configured() {
         return privateKey != null && featureFlags.isEnabled(FEATURE);
     }
 
+    @Override
     public String publicKey() {
         return configured() ? publicKey : null;
     }
 
+    @Override
     @Transactional
     public void subscribe(User user, String endpoint, String p256dh, String auth) {
         featureFlags.require(FEATURE);
@@ -90,6 +93,7 @@ public class PushService {
         repository.save(subscription);
     }
 
+    @Override
     @Transactional
     public void unsubscribe(User user, String endpoint) {
         repository.findByEndpoint(endpoint)
@@ -97,10 +101,7 @@ public class PushService {
                 .ifPresent(repository::delete);
     }
 
-    /**
-     * Kullanıcının tüm cihazlarına bildirim. Arka planda çalışır; hata akışı bozmaz.
-     * @param tag aynı etiketli eski bildirimin yerine geçer (ör. "approach-42")
-     */
+    @Override
     @Async
     @Transactional
     public void notifyUser(Long userId, String title, String body, String url, String tag) {

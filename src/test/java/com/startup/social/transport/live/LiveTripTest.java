@@ -7,7 +7,7 @@ import com.startup.social.entity.RouteOffer;
 import com.startup.social.entity.TripSession;
 import com.startup.social.entity.TripSessionStatus;
 import com.startup.social.entity.User;
-import com.startup.social.feature.push.PushService;
+import com.startup.social.feature.push.Pushes;
 import com.startup.social.transport.offer.RouteOffers;
 import com.startup.social.transport.request.RideRequests;
 import com.startup.social.transport.trip.Trips;
@@ -46,7 +46,7 @@ class LiveTripTest {
     private final Trips trips = mock(Trips.class);
     private final RouteOffers routes = mock(RouteOffers.class);
     private final RideRequests rides = mock(RideRequests.class);
-    private final PushService pushes = mock(PushService.class);
+    private final Pushes pushes = mock(Pushes.class);
     private final SimpMessagingTemplate messages = mock(SimpMessagingTemplate.class);
     private final Clock clock = mock(Clock.class);
     private final LiveTripService liveTrips = new LiveTripService(trips, routes, rides, pushes, messages, new FeatureFlags(), clock);

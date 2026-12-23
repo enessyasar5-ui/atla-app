@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class StopHazardReport {
+class StopHazardReport {
 
     public enum Status { OPEN, CONFIRMED, REJECTED }
 

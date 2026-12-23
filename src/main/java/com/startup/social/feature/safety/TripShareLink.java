@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class TripShareLink {
+class TripShareLink {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

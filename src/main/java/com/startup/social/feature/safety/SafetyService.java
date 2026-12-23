@@ -6,16 +6,15 @@ import com.startup.social.config.FeatureFlags;
 import com.startup.social.entity.DriverProfile;
 import com.startup.social.entity.RideRequest;
 import com.startup.social.entity.RideRequestStatus;
-import com.startup.social.entity.TripSession;
-import com.startup.social.entity.TripSessionStatus;
 import com.startup.social.entity.User;
 import com.startup.social.entity.VehicleProfile;
 import com.startup.social.exception.BadRequestException;
+import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
-import com.startup.social.repository.RideRequestRepository;
-import com.startup.social.repository.TripSessionRepository;
 import com.startup.social.transport.live.LiveTrips;
+import com.startup.social.transport.request.RideLookup;
+import com.startup.social.transport.trip.Trips;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
-import java.util.EnumSet;
 import java.util.Optional;
 
 /**
@@ -38,32 +36,16 @@ import java.util.Optional;
  * </ul>
  */
 @Service
-public class SafetyService {
+class SafetyService implements TripSafety {
 
     static final String FEATURE = "trip-safety";
     private static final Logger LOGGER = LoggerFactory.getLogger(SafetyService.class);
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int LINK_HOURS = 6;
 
-    public record ShareLinkView(String token, String url, LocalDateTime expiresAt) {
-    }
-
-    public record PublicTripView(String driverFirstName, String vehicle, String plate, String color,
-                                 String status, Double latitude, Double longitude, LocalDateTime locationAt,
-                                 Double pickupLatitude, Double pickupLongitude, String pickupName,
-                                 Double dropoffLatitude, Double dropoffLongitude, String dropoffName,
-                                 boolean emergency, LocalDateTime expiresAt) {
-    }
-
-    public record EmergencyContact(String name, String phone) {
-    }
-
-    public record EmergencyResult(String shareUrl, boolean smsSent, String contactName) {
-    }
-
     private final TripShareLinkRepository linkRepository;
-    private final RideRequestRepository rideRequestRepository;
-    private final TripSessionRepository tripSessionRepository;
+    private final RideLookup rides;
+    private final Trips trips;
     private final Drivers drivers;
     private final Accounts accounts;
     private final LiveTrips liveTrips;
@@ -71,9 +53,9 @@ public class SafetyService {
     private final FeatureFlags featureFlags;
     private final String publicBaseUrl;
 
-    public SafetyService(TripShareLinkRepository linkRepository,
-                         RideRequestRepository rideRequestRepository,
-                         TripSessionRepository tripSessionRepository,
+    SafetyService(TripShareLinkRepository linkRepository,
+                         RideLookup rides,
+                         Trips trips,
                          Drivers drivers,
                          Accounts accounts,
                          LiveTrips liveTrips,
@@ -81,8 +63,8 @@ public class SafetyService {
                          FeatureFlags featureFlags,
                          @Value("${app.public-base-url:http://localhost:5173}") String publicBaseUrl) {
         this.linkRepository = linkRepository;
-        this.rideRequestRepository = rideRequestRepository;
-        this.tripSessionRepository = tripSessionRepository;
+        this.rides = rides;
+        this.trips = trips;
         this.drivers = drivers;
         this.accounts = accounts;
         this.liveTrips = liveTrips;
@@ -91,12 +73,18 @@ public class SafetyService {
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
 
+    @Override
     @Transactional
     public ShareLinkView createShareLink(User user, Long rideRequestId) {
         featureFlags.require(FEATURE);
-        return toView(newLink(user, loadParticipating(user, rideRequestId), false));
+        RideRequest rideRequest = loadParticipating(user, rideRequestId);
+        if (rideRequest.getStatus() != RideRequestStatus.APPROVED) {
+            throw new ConflictException("RIDE_NOT_APPROVED", "Yolculuk ancak sürücü kabul edince paylaşılabilir");
+        }
+        return toView(newLink(user, rideRequest, false));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public PublicTripView publicView(String token) {
         featureFlags.require(FEATURE);
@@ -104,13 +92,13 @@ public class SafetyService {
                 .filter(found -> found.getExpiresAt().isAfter(LocalDateTime.now()))
                 .orElseThrow(() -> new NotFoundException("LINK_EXPIRED", "Bu izleme linki süresi dolmuş ya da geçersiz"));
         RideRequest rideRequest = link.getRideRequest();
-        if (!EnumSet.of(RideRequestStatus.APPROVED, RideRequestStatus.PENDING).contains(rideRequest.getStatus())) {
+        if (rideRequest.getStatus() != RideRequestStatus.APPROVED) {
             throw new NotFoundException("LINK_EXPIRED", "Yolculuk tamamlandı; izleme kapandı");
         }
         User driver = rideRequest.getRouteOffer().getDriver();
         VehicleProfile vehicle = drivers.profile(driver.getId())
                 .map(DriverProfile::getVehicleProfile).orElse(null);
-        Optional<LiveTrips.LiveLocation> location = activeTrip(rideRequest)
+        Optional<LiveTrips.LiveLocation> location = trips.active(rideRequest.getRouteOffer().getId())
                 .flatMap(trip -> liveTrips.latest(trip.getId()));
         return new PublicTripView(
                 firstName(driver.getFullName()),
@@ -131,6 +119,7 @@ public class SafetyService {
                 link.getExpiresAt());
     }
 
+    @Override
     @Transactional
     public EmergencyResult emergency(User user, Long rideRequestId, Double latitude, Double longitude) {
         featureFlags.require(FEATURE);
@@ -139,7 +128,9 @@ public class SafetyService {
         String plate = null;
         if (rideRequestId != null) {
             RideRequest rideRequest = loadParticipating(user, rideRequestId);
-            url = toView(newLink(user, rideRequest, true)).url();
+            if (rideRequest.getStatus() == RideRequestStatus.APPROVED) {
+                url = toView(newLink(user, rideRequest, true)).url();
+            }
             plate = drivers.profile(rideRequest.getRouteOffer().getDriver().getId())
                     .map(DriverProfile::getVehicleProfile).map(VehicleProfile::getPlateNumber).orElse(null);
         }
@@ -160,11 +151,13 @@ public class SafetyService {
         return new EmergencyResult(url, smsSent, user.getEmergencyContactName());
     }
 
+    @Override
     @Transactional(readOnly = true)
     public EmergencyContact emergencyContact(User user) {
         return new EmergencyContact(user.getEmergencyContactName(), user.getEmergencyContactPhone());
     }
 
+    @Override
     @Transactional
     public EmergencyContact updateEmergencyContact(User user, EmergencyContact contact) {
         String phone = contact == null || contact.phone() == null ? null : contact.phone().replaceAll("[^0-9+]", "");
@@ -178,9 +171,14 @@ public class SafetyService {
         return emergencyContact(locked);
     }
 
+    @Override
+    @Transactional
+    public long deleteLinksBefore(LocalDateTime time) {
+        return linkRepository.deleteByCreatedAtBefore(time);
+    }
+
     private RideRequest loadParticipating(User user, Long rideRequestId) {
-        RideRequest rideRequest = rideRequestRepository.findById(rideRequestId)
-                .orElseThrow(() -> new NotFoundException("Ride request not found"));
+        RideRequest rideRequest = rides.find(rideRequestId);
         boolean participant = rideRequest.getPassenger().getId().equals(user.getId())
                 || rideRequest.getRouteOffer().getDriver().getId().equals(user.getId());
         if (!participant) {
@@ -200,11 +198,6 @@ public class SafetyService {
         link.setExpiresAt(LocalDateTime.now().plusHours(LINK_HOURS));
         link.setEmergency(emergency);
         return linkRepository.save(link);
-    }
-
-    private Optional<TripSession> activeTrip(RideRequest rideRequest) {
-        return tripSessionRepository.findFirstByRouteOffer_IdAndStatusOrderByStartedAtDesc(
-                rideRequest.getRouteOffer().getId(), TripSessionStatus.STARTED);
     }
 
     private ShareLinkView toView(TripShareLink link) {

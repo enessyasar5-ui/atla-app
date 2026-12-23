@@ -6,7 +6,7 @@ import com.startup.social.account.SignUpStep;
 import com.startup.social.dto.AuthRegisterRequestDTO;
 import com.startup.social.entity.User;
 import com.startup.social.exception.BadRequestException;
-import com.startup.social.feature.safety.TripShareLinkRepository;
+import com.startup.social.feature.safety.TripSafety;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -30,10 +30,10 @@ class PrivacyService implements Privacy, SignUpStep {
 
     private final Accounts accounts;
     private final List<PersonalData> modules;
-    private final TripShareLinkRepository shareLinks;
+    private final TripSafety shareLinks;
     private final TransactionTemplate transaction;
 
-    PrivacyService(Accounts accounts, List<PersonalData> modules, TripShareLinkRepository shareLinks, PlatformTransactionManager transactions) {
+    PrivacyService(Accounts accounts, List<PersonalData> modules, TripSafety shareLinks, PlatformTransactionManager transactions) {
         this.accounts = accounts;
         this.modules = modules;
         this.shareLinks = shareLinks;
@@ -127,7 +127,7 @@ class PrivacyService implements Privacy, SignUpStep {
                 LOGGER.error("Account {} could not be deleted: {}", userId, exception.getClass().getSimpleName());
             }
         }
-        long links = shareLinks.deleteByCreatedAtBefore(LocalDateTime.now().minusDays(SHARE_LINK_RETENTION_DAYS));
+        long links = shareLinks.deleteLinksBefore(LocalDateTime.now().minusDays(SHARE_LINK_RETENTION_DAYS));
         if (deleted > 0 || links > 0) {
             LOGGER.info("Privacy cleanup: {} accounts anonymized, {} share links deleted", deleted, links);
         }

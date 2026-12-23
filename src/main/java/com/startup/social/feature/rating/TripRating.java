@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class TripRating {
+class TripRating {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

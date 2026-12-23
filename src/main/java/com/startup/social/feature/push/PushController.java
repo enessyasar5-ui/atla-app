@@ -10,12 +10,12 @@ import java.util.Map;
 /** Özellik: push. Tarayıcı aboneliği kaydı. */
 @RestController
 @RequestMapping("/api/push")
-public class PushController {
+class PushController {
 
-    private final PushService pushService;
+    private final Pushes pushService;
     private final Accounts accounts;
 
-    public PushController(PushService pushService, Accounts accounts) {
+    PushController(Pushes pushService, Accounts accounts) {
         this.pushService = pushService;
         this.accounts = accounts;
     }

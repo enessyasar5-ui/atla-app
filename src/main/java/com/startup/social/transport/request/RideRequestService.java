@@ -22,8 +22,8 @@ import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
-import com.startup.social.feature.push.PushService;
-import com.startup.social.feature.referral.ReferralService;
+import com.startup.social.feature.push.Pushes;
+import com.startup.social.feature.referral.Referrals;
 import com.startup.social.repository.RideRequestRepository;
 import com.startup.social.subscription.Subscriptions;
 import com.startup.social.driver.DriverPoints;
@@ -66,8 +66,8 @@ class RideRequestService implements RideRequests {
     private final Stops stops;
     private final People people;
     private final DriverPoints points;
-    private final ReferralService referrals;
-    private final PushService pushes;
+    private final Referrals referrals;
+    private final Pushes pushes;
     private final FeatureFlags features;
     private final WaitingPassengers waiting;
     private final Accounts accounts;
@@ -75,7 +75,7 @@ class RideRequestService implements RideRequests {
 
     RideRequestService(RideRequestRepository rideRequests, Subscriptions subscriptions, RouteOffers routes,
                        RouteBookings bookings, Trips trips, Matches matches, Stops stops, People people,
-                       DriverPoints points, ReferralService referrals, PushService pushes, FeatureFlags features,
+                       DriverPoints points, Referrals referrals, Pushes pushes, FeatureFlags features,
                        WaitingPassengers waiting, Accounts accounts, Pairing pairing) {
         this.rideRequests = rideRequests;
         this.subscriptions = subscriptions;

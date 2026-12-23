@@ -4,7 +4,7 @@ import com.startup.social.dto.RouteGeometryPointDTO;
 import com.startup.social.entity.RideRequest;
 import com.startup.social.entity.RideRequestStatus;
 import com.startup.social.repository.RideRequestRepository;
-import com.startup.social.feature.referral.ReferralService;
+import com.startup.social.feature.referral.Referrals;
 import com.startup.social.driver.DriverPoints;
 import com.startup.social.transport.offer.RouteBookings;
 import com.startup.social.transport.road.NoStopRange;
@@ -24,9 +24,9 @@ class RideBookings implements RouteBookings {
 
     private final RideRequestRepository rideRequests;
     private final DriverPoints points;
-    private final ReferralService referrals;
+    private final Referrals referrals;
 
-    RideBookings(RideRequestRepository rideRequests, DriverPoints points, ReferralService referrals) {
+    RideBookings(RideRequestRepository rideRequests, DriverPoints points, Referrals referrals) {
         this.rideRequests = rideRequests;
         this.points = points;
         this.referrals = referrals;

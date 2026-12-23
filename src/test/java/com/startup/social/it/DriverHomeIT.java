@@ -82,11 +82,14 @@ class DriverHomeIT extends TransportScenario {
         long ride = asked.body().path("id").asLong();
         assertHomeIsHidden(asked.body());
         assertHomeIsHidden(ride(ride));
+        Response link = call("POST", "/api/safety/share-links", passenger, Map.of("rideRequestId", ride));
+        assertEquals("RIDE_NOT_APPROVED", link.code(), "paylaşma linki de sürücünün yerini gösterir");
 
         ok(status(ride, "APPROVED", driver.token()));
         assertEquals(HOME_LAT, ride(ride).path("originLatitude").asDouble());
         assertEquals(HOME_LAT, listed(passenger).path("originLatitude").asDouble());
 
+        ok(call("POST", "/api/safety/share-links", passenger, Map.of("rideRequestId", ride)));
         ok(status(ride, "CANCELLED", passenger));
         assertHomeIsHidden(ride(ride));
         assertHomeIsHidden(listed(passenger));

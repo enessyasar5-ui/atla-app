@@ -25,7 +25,7 @@ import java.util.List;
  * Rota eşleşmesinde her etkin nokta, rotaya 30 m'den yakınsa ±{@value #BLOCK_HALF_METERS} m'lik NO_STOP aralığı olur.
  */
 @Service
-public class StopHazardService {
+class StopHazardService implements StopHazards {
 
     static final String FEATURE = "stop-hazards";
     static final double CLUSTER_METERS = 30;
@@ -33,17 +33,13 @@ public class StopHazardService {
     static final double ROUTE_NEAR_METERS = 30;
     static final double BLOCK_HALF_METERS = 40;
 
-    public record HazardView(Long id, double latitude, double longitude, String note, String status,
-                             String reporterName, LocalDateTime createdAt, int nearbyReporters) {
-    }
-
     private final StopHazardReportRepository repository;
     private final Drivers drivers;
     private final FeatureFlags featureFlags;
     private final Decisions decisions;
     private final Notices notices;
 
-    public StopHazardService(StopHazardReportRepository repository,
+    StopHazardService(StopHazardReportRepository repository,
                              Drivers drivers,
                              FeatureFlags featureFlags,
                              Decisions decisions,
@@ -55,6 +51,7 @@ public class StopHazardService {
         this.notices = notices;
     }
 
+    @Override
     @Transactional
     public HazardView report(User user, Double latitude, Double longitude, String note) {
         featureFlags.require(FEATURE);
@@ -74,11 +71,13 @@ public class StopHazardService {
         return toView(repository.save(report));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<HazardView> openReports() {
         return repository.findAllByStatusOrderByCreatedAtAsc(StopHazardReport.Status.OPEN).stream().map(this::toView).toList();
     }
 
+    @Override
     @Transactional
     public HazardView review(Long id, String status) {
         StopHazardReport report = repository.findById(id).orElseThrow(() -> new NotFoundException("Hazard report not found"));
@@ -95,6 +94,7 @@ public class StopHazardService {
     }
 
     /** Rota üzerindeki etkin yasak noktalar → NO_STOP aralıkları (rotanın başından metre). */
+    @Override
     @Transactional(readOnly = true)
     public List<NoStopRange> rangesFor(List<RouteGeometryPointDTO> routePath) {
         if (!featureFlags.isEnabled(FEATURE) || routePath == null || routePath.size() < 2) {

@@ -24,7 +24,7 @@ import java.util.Optional;
  * puan toplamayı zorlaştırmak için ödül kayıtta değil, gerçek yolculukta verilir.
  */
 @Service
-public class ReferralService implements SignUpStep {
+class ReferralService implements Referrals, SignUpStep {
 
     static final String FEATURE = "referral";
     static final int REWARD_POINTS = 50;
@@ -32,15 +32,12 @@ public class ReferralService implements SignUpStep {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Logger LOGGER = LoggerFactory.getLogger(ReferralService.class);
 
-    public record ReferralSummary(String code, String link, long invitedCount, long rewardedCount, int rewardPoints) {
-    }
-
     private final Accounts accounts;
     private final UserRepository userRepository;
     private final FeatureFlags featureFlags;
     private final String publicBaseUrl;
 
-    public ReferralService(Accounts accounts,
+    ReferralService(Accounts accounts,
                            UserRepository userRepository,
                            FeatureFlags featureFlags,
                            @Value("${app.public-base-url:http://localhost:5173}") String publicBaseUrl) {
@@ -50,6 +47,7 @@ public class ReferralService implements SignUpStep {
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
 
+    @Override
     @Transactional
     public ReferralSummary summary(User user) {
         featureFlags.require(FEATURE);
@@ -70,7 +68,7 @@ public class ReferralService implements SignUpStep {
         userRepository.findByInviteCode(inviteCode.trim().toUpperCase(Locale.ROOT)).ifPresent(newUser::setReferredBy);
     }
 
-    /** Yolculuk tamamlanınca çağrılır: davetlinin ilk gerçek yolculuğuysa iki tarafa ödül. */
+    @Override
     @Transactional
     public void onRideCompleted(RideRequest rideRequest) {
         if (!featureFlags.isEnabled(FEATURE) || rideRequest.getPassengerBoardedAt() == null) {

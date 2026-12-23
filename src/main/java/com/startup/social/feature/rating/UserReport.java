@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class UserReport {
+class UserReport {
 
     public enum Category { UNSAFE_DRIVING, NO_SHOW, RUDE, DIFFERENT_VEHICLE, HARASSMENT, OFF_PLATFORM_PAYMENT, OTHER }
 

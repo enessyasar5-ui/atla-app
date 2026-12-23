@@ -11,7 +11,7 @@ import com.startup.social.exception.BadRequestException;
 import com.startup.social.exception.ConflictException;
 import com.startup.social.exception.ForbiddenException;
 import com.startup.social.exception.NotFoundException;
-import com.startup.social.repository.RideRequestRepository;
+import com.startup.social.transport.request.RideLookup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * </ul>
  */
 @Service
-public class RatingService {
+class RatingService implements Ratings {
 
     static final String FEATURE = "trip-rating";
     static final int REVIEW_MIN_RATINGS = 5;
@@ -46,47 +46,31 @@ public class RatingService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RatingService.class);
 
-    public record RatingRequest(Long rideRequestId, Integer score, List<String> tags, String comment) {
-    }
-
-    public record RatingSummary(Long userId, Double average, long count) {
-    }
-
-    public record PendingRating(Long rideRequestId, Long rateeId, String rateeName, String role, LocalDateTime departureTime) {
-    }
-
-    public record ReportRequest(Long reportedUserId, Long rideRequestId, String category, String description) {
-    }
-
-    public record ReportView(Long id, Long reporterId, String reporterName, Long reportedId, String reportedName,
-                             Long rideRequestId, String category, String description, String status,
-                             String adminNote, LocalDateTime createdAt) {
-    }
-
     private final TripRatingRepository ratingRepository;
     private final UserReportRepository reportRepository;
-    private final RideRequestRepository rideRequestRepository;
+    private final RideLookup rides;
     private final Drivers drivers;
     private final FeatureFlags featureFlags;
     private final Decisions decisions;
     private final Notices notices;
 
-    public RatingService(TripRatingRepository ratingRepository,
+    RatingService(TripRatingRepository ratingRepository,
                          UserReportRepository reportRepository,
-                         RideRequestRepository rideRequestRepository,
+                         RideLookup rides,
                          Drivers drivers,
                          FeatureFlags featureFlags,
                          Decisions decisions,
                          Notices notices) {
         this.ratingRepository = ratingRepository;
         this.reportRepository = reportRepository;
-        this.rideRequestRepository = rideRequestRepository;
+        this.rides = rides;
         this.drivers = drivers;
         this.featureFlags = featureFlags;
         this.decisions = decisions;
         this.notices = notices;
     }
 
+    @Override
     @Transactional
     public RatingSummary rate(User rater, RatingRequest request) {
         featureFlags.require(FEATURE);
@@ -94,8 +78,7 @@ public class RatingService {
                 || request.score() < 1 || request.score() > 5) {
             throw new BadRequestException("INVALID_RATING", "Puan 1 ile 5 arasında olmalı");
         }
-        RideRequest rideRequest = rideRequestRepository.findById(request.rideRequestId())
-                .orElseThrow(() -> new NotFoundException("Ride request not found"));
+        RideRequest rideRequest = rides.find(request.rideRequestId());
         User ratee = counterpart(rideRequest, rater);
         if (!isRateable(rideRequest)) {
             throw new ConflictException("NOT_RATEABLE", "Bu yolculuk henüz ya da artık puanlanamaz");
@@ -115,6 +98,7 @@ public class RatingService {
         return summary(ratee.getId());
     }
 
+    @Override
     @Transactional(readOnly = true)
     public RatingSummary summary(Long userId) {
         Double average = ratingRepository.averageScore(userId);
@@ -122,14 +106,13 @@ public class RatingService {
     }
 
     /** Kullanıcının henüz puanlamadığı, puanlanabilir yolculukları (puan kartı için). */
+    @Override
     @Transactional(readOnly = true)
     public List<PendingRating> pending(User user) {
         if (!featureFlags.isEnabled(FEATURE)) {
             return List.of();
         }
-        List<RideRequest> asPassenger = rideRequestRepository.findAllByPassengerIdOrderByCreatedAtDesc(user.getId());
-        List<RideRequest> asDriver = rideRequestRepository.findAllByRouteOffer_Driver_IdOrderByCreatedAtDesc(user.getId());
-        return java.util.stream.Stream.concat(asPassenger.stream(), asDriver.stream())
+        return rides.of(user.getId()).stream()
                 .filter(this::isRateable)
                 .filter(rideRequest -> !ratingRepository.existsByRideRequest_IdAndRater_Id(rideRequest.getId(), user.getId()))
                 .limit(5)
@@ -142,6 +125,7 @@ public class RatingService {
                 .toList();
     }
 
+    @Override
     @Transactional
     public ReportView report(User reporter, ReportRequest request) {
         featureFlags.require(FEATURE);
@@ -162,8 +146,7 @@ public class RatingService {
         report.setCategory(category);
         report.setDescription(trim(request.description(), 1000));
         if (request.rideRequestId() != null) {
-            RideRequest rideRequest = rideRequestRepository.findById(request.rideRequestId())
-                    .orElseThrow(() -> new NotFoundException("Ride request not found"));
+            RideRequest rideRequest = rides.find(request.rideRequestId());
             User other = counterpart(rideRequest, reporter);
             if (!other.getId().equals(request.reportedUserId())) {
                 throw new ForbiddenException("Yalnızca bu yolculuktaki kişiyi şikâyet edebilirsin");
@@ -181,12 +164,14 @@ public class RatingService {
         return toView(saved);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<ReportView> openReports() {
         return reportRepository.findAllByStatusInOrderByCreatedAtAsc(List.of(UserReport.Status.OPEN, UserReport.Status.REVIEWING))
                 .stream().map(this::toView).toList();
     }
 
+    @Override
     @Transactional
     public ReportView updateReport(Long reportId, String status, String adminNote) {
         UserReport report = reportRepository.findById(reportId).orElseThrow(() -> new NotFoundException("Report not found"));
@@ -224,9 +209,7 @@ public class RatingService {
     }
 
     private User sharedRideCounterpart(User reporter, Long otherId) {
-        return java.util.stream.Stream.concat(
-                        rideRequestRepository.findAllByPassengerIdOrderByCreatedAtDesc(reporter.getId()).stream(),
-                        rideRequestRepository.findAllByRouteOffer_Driver_IdOrderByCreatedAtDesc(reporter.getId()).stream())
+        return rides.of(reporter.getId()).stream()
                 .map(rideRequest -> counterpart(rideRequest, reporter))
                 .filter(user -> user.getId().equals(otherId))
                 .findFirst()
