@@ -34,7 +34,7 @@ export function passengerCommuteLocation(profile: ProfileResponse | undefined | 
   return {
     latitude,
     longitude,
-    address: address ?? (target === 'home' ? t('Ev') : t('Is')),
+    address: address ?? (target === 'home' ? t('Ev') : t('İş')),
     placeId,
   };
 }
@@ -52,7 +52,7 @@ export function commutePickerLocation(profile: ProfileResponse | undefined | nul
   return {
     latitude,
     longitude,
-    address: (target === 'home' ? profile.homeAddress : profile.workAddress) ?? (target === 'home' ? t('Ev') : t('Is')),
+    address: (target === 'home' ? profile.homeAddress : profile.workAddress) ?? (target === 'home' ? t('Ev') : t('İş')),
     placeId: (target === 'home' ? profile.homePlaceId : profile.workPlaceId) ?? undefined,
   };
 }

@@ -53,5 +53,4 @@ The numbers are scenarios in `e2e/screens`.
 
 ## Known gaps
 
-- A waiting request shows the word `PENDING`.
-- "Biniş onaylandı" is written, but the part that shows messages is hidden at that moment.
+- None known.

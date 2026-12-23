@@ -24,7 +24,7 @@ export const PASSENGER: Scenario[] = [
       { tap: 'İşe' },
       { see: ['Evinin konumunu seç', 'Adres ara ya da haritada pini sürükle.'] },
       { drawn: { kind: 'marker', title: 'Ev konumu', draggable: true }, times: 1 },
-      { tap: 'Vazgec' },
+      { tap: 'Vazgeç' },
       { hidden: 'Evinin konumunu seç' },
       { see: 'Önce ev ve iş konumunu ekle.' },
       { tap: 'İş konumunu düzenle' },
@@ -79,7 +79,7 @@ export const PASSENGER: Scenario[] = [
     steps: [
       { tap: '1km' },
       { tap: FIND },
-      { sent: 'POST /api/stops/suggestions', body: { name: 'Yolcu sanal duragi', latitude: HOME[0], longitude: HOME[1], reason: 'PASSENGER_DRAG_DROP_STOP' }, times: 1 },
+      { sent: 'POST /api/stops/suggestions', body: { name: 'Yolcu sanal durağı', latitude: HOME[0], longitude: HOME[1], reason: 'PASSENGER_DRAG_DROP_STOP' }, times: 1 },
       { sent: 'POST /api/routes/matches', body: search(HOME, WORK, 1000), times: 1 },
       { sent: 'POST /api/intents', body: { pickupLatitude: HOME[0], pickupLongitude: HOME[1], dropoffLatitude: WORK[0], dropoffLongitude: WORK[1], context: 'INDIVIDUAL' }, times: 1 },
       { see: ['Aktif sürücüler · 2', 'Ada Sürücü', 'Menemen çevresi -> Bornova', 'Can Dolu', 'Uygun yer yok', '150 m', '30 dk', 'Bu sürücüyle sık gidiyorsun.'] },
@@ -94,7 +94,7 @@ export const PASSENGER: Scenario[] = [
   {
     id: '03b', name: 'search finds nobody',
     answers: { ...PASSENGER_SERVER, 'POST /api/routes/matches': [] },
-    steps: [{ tap: FIND }, { see: 'Bu hedef icin aktif surucu bulunamadi.' }, { hidden: 'Aktif sürücüler' }],
+    steps: [{ tap: FIND }, { see: 'Bu hedef için aktif sürücü bulunamadı.' }, { hidden: 'Aktif sürücüler' }],
   },
   {
     id: '03c', name: 'search fails, and the person is told so',
@@ -164,7 +164,7 @@ export const PASSENGER: Scenario[] = [
         sent: 'POST /api/routes/requests', times: 1,
         body: {
           routeOfferId: 7, requestedSeats: 1, originStopId: 55, pickupLatitude: HOME[0], pickupLongitude: HOME[1], destinationLatitude: WORK[0], destinationLongitude: WORK[1],
-          pickupName: 'Yolcu sanal duragi', destinationName: 'Hedefe yakin inis', maxPickupWalkMeters: 600, maxDestinationWalkMeters: 600,
+          pickupName: 'Yolcu sanal durağı', destinationName: 'Hedefe yakın iniş', maxPickupWalkMeters: 600, maxDestinationWalkMeters: 600,
         },
       },
       { see: ['Talep gönderildi. Sürücü onayını bekliyor.', 'Taleplerim · 1', '✓ Talep gönderildi · onay bekleniyor'] },
@@ -214,7 +214,12 @@ export const PASSENGER: Scenario[] = [
     answers: { ...PASSENGER_SERVER, [REQUESTS]: [REQUEST, { ...REQUEST, id: 30, status: 'REJECTED', driverName: 'Eski Kayıt' }], 'PATCH /api/routes/requests/31/status': { ...REQUEST, status: 'CANCELLED' } },
     steps: [
       { see: ['Taleplerim · 1', 'Biniş 150 m · Hedef 1.2 km'] },
-      { hidden: 'Eski Kayıt' },
+      { hidden: ['Eski Kayıt', 'PENDING'] },
+      { see: 'Onay bekliyor' },
+      { answer: { 'PATCH /api/routes/requests/31/status': { $status: 500 } } },
+      { tap: 'Talebi iptal et' },
+      { see: 'Talep iptal edilemedi. Tekrar dene.' },
+      { answer: { 'PATCH /api/routes/requests/31/status': REQUEST } },
       { answer: { [REQUESTS]: [] } },
       { tap: 'Talebi iptal et' },
       { sent: 'PATCH /api/routes/requests/31/status?status=CANCELLED', times: 1 },
@@ -262,6 +267,11 @@ export const PASSENGER: Scenario[] = [
     steps: [
       { tap: 'Araca bindim' },
       { sent: 'POST /api/routes/requests/31/boarding', times: 1 },
+      { readable: 'Biniş onaylanamadı. Yolculuk başlamış olmalı.' },
+      { answer: { 'PATCH /api/routes/requests/31/status': { $status: 500 } } },
+      { tap: 'Yolculuğu iptal et' },
+      { readable: 'Talep iptal edilemedi. Tekrar dene.' },
+      { answer: { 'PATCH /api/routes/requests/31/status': ACCEPTED } },
       { answer: { [REQUESTS]: [] } },
       { tap: 'Yolculuğu iptal et' },
       { sent: 'PATCH /api/routes/requests/31/status?status=CANCELLED', times: 1 },

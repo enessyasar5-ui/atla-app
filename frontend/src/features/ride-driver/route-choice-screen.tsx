@@ -87,7 +87,7 @@ export function DriverRouteSelectionScreen({
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-[var(--baslik)]">
-                        {candidate.recommended ? t('Önerilen rota') : t('Alternatif {n}', { n: index })}
+                        {candidate.recommended ? t('Önerilen rota') : t('Alternatif {n}', { n: candidates.slice(0, index + 1).filter((item) => !item.recommended).length })}
                         {candidate.recommended && (
                           <span className="ml-2 rounded-full bg-[var(--ana)]/12 px-2 py-0.5 text-[10px] font-bold text-[var(--ana-metin)]">{t('Google önerisi')}</span>
                         )}

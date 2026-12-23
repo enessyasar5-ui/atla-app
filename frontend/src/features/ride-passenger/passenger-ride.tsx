@@ -103,7 +103,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
     onSuccess: (stop) => {
       const stopPoint = { latitude: stop.latitude, longitude: stop.longitude };
       keepStop(stop);
-      setMessage(t('Sanal durak kaydedildi. Aktif suruculer olculuyor.'));
+      setMessage(t('Sanal durak kaydedildi. Aktif sürücüler ölçülüyor.'));
       if (destination) matchRoutesFromPickup(stopPoint, destination);
     },
     onError: () => {
@@ -121,6 +121,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
       setMessage(t('Talep iptal edildi. Rota değişmiş olabilir; tekrar denemek için "Sürücüleri bul"a bas.'));
       await queryClient.invalidateQueries({ queryKey: ['transport'] });
     },
+    onError: () => setMessage(t('Talep iptal edilemedi. Tekrar dene.')),
   });
 
   const matches = driverSearch.matchesFor(pickup, destination);
@@ -184,7 +185,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
       return;
     }
     if (isSameCoordinate(pickup, destination)) {
-      setMessage(t('Binis ve hedef farkli olmali.'));
+      setMessage(t('Biniş ve hedef farklı olmalı.'));
       return;
     }
 
@@ -197,7 +198,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
     }
 
     stopSuggestionMutation.mutate({
-      name: 'Yolcu sanal duragi',
+      name: 'Yolcu sanal durağı',
       latitude: pickup.latitude,
       longitude: pickup.longitude,
       reason: 'PASSENGER_DRAG_DROP_STOP',
@@ -214,8 +215,8 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
       pickupLongitude: pickup.longitude,
       destinationLatitude: destination.latitude,
       destinationLongitude: destination.longitude,
-      pickupName: savedVirtualStop?.name ?? 'Yolcu sanal duragi',
-      destinationName: 'Hedefe yakin inis',
+      pickupName: savedVirtualStop?.name ?? 'Yolcu sanal durağı',
+      destinationName: 'Hedefe yakın iniş',
       maxPickupWalkMeters: walkRadius,
       maxDestinationWalkMeters: walkRadius,
       ...(ownStop ?? {}),
@@ -281,7 +282,8 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
           target={pickerTarget}
           initialLocation={commutePickerLocation(profile, pickerTarget)}
           saving={commuteLocationMutation.isPending}
-          onCancel={() => setPickerTarget(null)}
+          error={commuteLocationMutation.isError ? message : null}
+          onCancel={() => { setPickerTarget(null); commuteLocationMutation.reset(); }}
           onSave={(location) => commuteLocationMutation.mutate(commutePayload(pickerTarget, location))}
         />
       )}
@@ -316,7 +318,7 @@ export function PassengerTransportView({ mode }: { mode: AppMode }) {
                 offRoute={driverOffRoute}
                 cancelling={cancelRequestMutation.isPending}
                 onCancel={(id) => cancelRequestMutation.mutate(id)}
-                onMessage={setMessage}
+                cancelFailed={cancelRequestMutation.isError}
               />
             )}
 

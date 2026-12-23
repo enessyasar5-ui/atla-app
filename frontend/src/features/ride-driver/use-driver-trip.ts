@@ -95,7 +95,7 @@ export function useDriverTrip({ onNewRequest, onMessage }: {
     }
 
     const notificationTitle = t('Yeni yolcu talebi');
-    const notificationBody = t('{passenger} - {meters} binise', { passenger: newRequest.passengerName, meters: metersLabel(newRequest.pickupWalkMeters) });
+    const notificationBody = t('{passenger} - {meters} binişe', { passenger: newRequest.passengerName, meters: metersLabel(newRequest.pickupWalkMeters) });
     if (typeof window !== 'undefined'
       && 'Notification' in window
       && Notification.permission === 'granted') {
@@ -118,16 +118,17 @@ export function useDriverTrip({ onNewRequest, onMessage }: {
       setTripSummary({ passengers, points, km });
       await queryClient.invalidateQueries({ queryKey: ['transport'] });
     },
+    onError: () => onMessage(t('Sürüş bitirilemedi. Tekrar dene.')),
   });
   const statusMutation = useMutation({
     mutationFn: ({ requestId, status }: { requestId: number; status: string }) =>
       updateRideRequestStatus(requestId, status),
     onSuccess: async (_data, variables) => {
       onMessage(variables.status === 'APPROVED'
-        ? t('Talep onaylandi.')
+        ? t('Talep onaylandı.')
         : variables.status === 'CANCELLED'
           ? t('Durak iptal edildi.')
-          : t('Talep guncellendi.'));
+          : t('Talep güncellendi.'));
       await queryClient.invalidateQueries({ queryKey: ['transport'] });
     },
     onError: (err: unknown, variables) => {
@@ -148,6 +149,7 @@ export function useDriverTrip({ onNewRequest, onMessage }: {
     },
     onError: (_err, _vars, ctx) => {
       if (ctx?.prev) queryClient.setQueryData(['transport', 'driver-routes'], ctx.prev);
+      onMessage(t('Koltuk sayısı değiştirilemedi.'));
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ['transport', 'driver-routes'] });

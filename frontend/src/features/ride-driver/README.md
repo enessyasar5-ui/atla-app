@@ -25,6 +25,7 @@
 | `use-driver-trip.ts` | The route of the driver, the requests, the answers, the seats, the end |
 | `use-route-choice.ts` | The roads to choose from, and starting the trip |
 | `idle-screen.tsx`, `route-choice-screen.tsx`, `active-trip-screen.tsx`, `summary-screen.tsx` | One screen each |
+| `driver-message.tsx` | The short message above everything |
 | `labels.ts`, `parts.tsx` | Short texts and small pieces they share |
 
 ## Must stay true
@@ -33,6 +34,7 @@
 - The road that is saved is the road that was chosen: `12a`
 - When the server refuses new seats, the old number comes back: `15`
 - A new request is never missed: `13`
+- When something fails, the driver reads why, above the map and the panel: `12b`, `15`, `19`
 - Google Maps opens with every stop: `13`
 
 The numbers are scenarios in `e2e/screens`.
@@ -50,6 +52,4 @@ The numbers are scenarios in `e2e/screens`.
 
 ## Known gaps
 
-- Messages for the driver ("could not start", "already full") are written but never shown.
-- When the recommended road isn't the first one, the list says "Alternatif 0".
 - `labels.ts` has other short forms than `lib/ride-labels` ("150m" and "150 m").

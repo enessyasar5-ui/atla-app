@@ -2,7 +2,7 @@ import { t } from './i18n';
 
 export function metersLabel(value?: number | null) {
   if (value === null || value === undefined) {
-    return t('Olculmedi');
+    return t('Ölçülmedi');
   }
 
   if (value >= 1000) {
@@ -14,7 +14,7 @@ export function metersLabel(value?: number | null) {
 
 export function minutesLabel(seconds?: number | null) {
   if (!seconds) {
-    return t('Sure yok');
+    return t('Süre yok');
   }
 
   return t('{count} dk', { count: Math.max(1, Math.round(seconds / 60)) });
@@ -34,15 +34,15 @@ export function cssColorFor(name?: string | null): string {
 export function qualityLabel(quality?: string | null) {
   switch (quality) {
     case 'EXCELLENT':
-      return t('Cok uygun');
+      return t('Çok uygun');
     case 'GOOD':
       return t('Uygun');
     case 'FAIR':
-      return t('Yurunebilir');
+      return t('Yürünebilir');
     case 'FAR':
       return t('Uzak');
     case 'WRONG_DIRECTION':
-      return t('Ters yon');
+      return t('Ters yön');
     default:
       return quality ?? t('Bekliyor');
   }
@@ -53,13 +53,13 @@ export function rejectionLabel(reason?: string | null) {
     case 'NO_SEATS':
       return t('Uygun yer yok');
     case 'ROUTE_ORDER_MISMATCH':
-      return t('Bu rota hedef yonune gitmiyor');
+      return t('Bu rota hedef yönüne gitmiyor');
     case 'PICKUP_TOO_FAR':
-      return t('Binis noktasi rotaya uzak');
+      return t('Biniş noktası rotaya uzak');
     case 'DESTINATION_TOO_FAR':
-      return t('Hedef rota bitisine uzak');
+      return t('Hedef rota bitişine uzak');
     case 'ROUTE_GEOMETRY_MISSING':
-      return t('Rota geometrisi hazir degil');
+      return t('Rota geometrisi hazır değil');
     case 'NO_SAFE_STOP_POINT':
       return t('Yakında aracın güvenle durabileceği nokta yok');
     default:
@@ -83,7 +83,7 @@ export function stopPointLabel(type?: string | null, name?: string | null) {
 
 export function stopDistanceLabel(value?: number | null) {
   if (value !== null && value !== undefined && value <= 15) {
-    return t('rota uzeri');
+    return t('rota üzeri');
   }
   return metersLabel(value);
 }

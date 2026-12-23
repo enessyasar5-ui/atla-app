@@ -8,7 +8,6 @@ export const EVENTS_EN: Record<string, string> = {
   'Seminer': 'Seminar',
   'Atölye': 'Workshop',
   'Diğer': 'Other',
-  'Etkinlik': 'Event',
 
   // events-page.tsx
   'Şirket karşılar': 'Covered by company',

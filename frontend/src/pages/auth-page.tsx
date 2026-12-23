@@ -40,11 +40,11 @@ export function AuthPage() {
       const e = error as { response?: { status?: number }; code?: string };
       if (!e.response) {
         // Sunucudan yanit yok = aglara erisilemiyor / timeout (sifre sorunu degil).
-        setMessage(t('Sunucuya ulasilamadi. Internet baglantisini kontrol et.'));
+        setMessage(t('Sunucuya ulaşılamadı. İnternet bağlantısını kontrol et.'));
       } else if (e.response.status === 401 || e.response.status === 403) {
-        setMessage(t('Giris basarisiz. E-posta veya sifre hatali.'));
+        setMessage(t('Giriş başarısız. E-posta veya şifre hatalı.'));
       } else {
-        setMessage(t('Giris basarisiz (sunucu hatasi {kod}).', { kod: e.response.status ?? '?' }));
+        setMessage(t('Giriş başarısız (sunucu hatası {kod}).', { kod: e.response.status ?? '?' }));
       }
     },
   });
@@ -52,14 +52,14 @@ export function AuthPage() {
   const registerMutation = useMutation({
     mutationFn: register,
     onSuccess: async () => {
-      setMessage(t('Kayit olusturuldu. Hesabina giris yapiliyor...'));
+      setMessage(t('Kayıt oluşturuldu. Hesabına giriş yapılıyor...'));
       await loginMutation.mutateAsync({
         email: form.email,
         password: form.password,
       });
     },
     onError: () => {
-      setMessage(t('Kayit tamamlanamadi. E-posta zaten kullaniliyor olabilir.'));
+      setMessage(t('Kayıt tamamlanamadı. E-posta zaten kullanılıyor olabilir.'));
     },
   });
 
@@ -77,8 +77,8 @@ export function AuthPage() {
       <section className="space-y-5 px-2 pt-8 text-center">
         <Logo className="mx-auto h-14 w-auto" />
         <div className="space-y-2">
-          <h1 className="text-[28px] font-semibold text-[var(--baslik)]">{t('Hos geldin')}</h1>
-          <p className="text-sm text-[var(--altmetin)]">{t('Devam etmek icin giris yap')}</p>
+          <h1 className="text-[28px] font-semibold text-[var(--baslik)]">{t('Hoş geldin')}</h1>
+          <p className="text-sm text-[var(--altmetin)]">{t('Devam etmek için giriş yap')}</p>
         </div>
       </section>
 
@@ -94,7 +94,7 @@ export function AuthPage() {
               setIsRegister(false);
             }}
           >
-            {t('Giris')}
+            {t('Giriş')}
           </button>
           <button
             type="button"
@@ -106,7 +106,7 @@ export function AuthPage() {
               setIsRegister(true);
             }}
           >
-            {t('Kayit')}
+            {t('Kayıt')}
           </button>
         </div>
 
@@ -171,7 +171,7 @@ export function AuthPage() {
           />
           <input
             className={inputClass}
-            placeholder={t('Sifre')}
+            placeholder={t('Şifre')}
             type="password"
             value={form.password}
             onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
@@ -194,10 +194,10 @@ export function AuthPage() {
           disabled={loginMutation.isPending || registerMutation.isPending || (isRegister && !form.acceptTerms)}
         >
           {loginMutation.isPending || registerMutation.isPending
-            ? t('Hazirlaniyor...')
+            ? t('Hazırlanıyor...')
             : isRegister
-              ? t('Kayit ol')
-              : t('Giris yap')}
+              ? t('Kayıt ol')
+              : t('Giriş yap')}
         </button>
 
         <div className="py-1 text-center text-sm text-[var(--altmetin)]">{t('veya')}</div>
@@ -205,7 +205,7 @@ export function AuthPage() {
         <button
           type="button"
           className="h-[42px] w-full rounded-[14px] border border-[var(--kenar)] bg-transparent text-sm font-medium text-[var(--baslik)]"
-          onClick={() => setMessage(t('Google ile giris butonu hazir. Baglanti sonra eklenebilir.'))}
+          onClick={() => setMessage(t('Google ile giriş henüz çalışmıyor.'))}
         >
           {t('Google ile devam et')}
         </button>
@@ -219,7 +219,7 @@ export function AuthPage() {
               setIsRegister((current) => !current);
             }}
           >
-            {isRegister ? t('Zaten hesabin var mi? Giris yap') : t('Hesabin yok mu? Kayit ol')}
+            {isRegister ? t('Zaten hesabın var mı? Giriş yap') : t('Hesabın yok mu? Kayıt ol')}
           </button>
         </p>
       </section>

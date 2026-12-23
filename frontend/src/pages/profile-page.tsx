@@ -127,7 +127,7 @@ export function ProfilePage() {
     ];
   }, [t, mode, profile.id, profile.subscriptionEndDate, profile.bonusPoints, profile.driverRewardPointBalance, profile.driverRewardProgramEnabled, reservationsQuery.data, companyEventsQuery.data, ratingQuery.data]);
 
-  const roleLabel = profile.driverStatus === 'APPROVED' ? t('Surucu') : t('Yolcu');
+  const roleLabel = profile.driverStatus === 'APPROVED' ? t('Sürücü') : t('Yolcu');
 
   function handleModeChange(nextMode: AppMode) {
     modeMutation.mutate(nextMode);
@@ -166,13 +166,13 @@ export function ProfilePage() {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-[var(--baslik)]">{t('Mod Secimi')}</span>
-            {mode === 'corporate' ? <span className="text-xs text-[var(--altmetin)]">{t('Sirket')}</span> : null}
+            <span className="text-sm font-medium text-[var(--baslik)]">{t('Mod Seçimi')}</span>
+            {mode === 'corporate' ? <span className="text-xs text-[var(--altmetin)]">{t('Şirket')}</span> : null}
           </div>
           <SegmentedControl<AppMode>
             options={[
               { value: 'individual', label: t('Bireysel') },
-              { value: 'corporate', label: t('Sirket') },
+              { value: 'corporate', label: t('Şirket') },
             ]}
             value={mode}
             onChange={handleModeChange}
@@ -197,7 +197,7 @@ export function ProfilePage() {
       <section className="space-y-3">
         <SettingRow
           label={t('Bildirimler')}
-          description={notificationsEnabled ? t('Acik') : t('Kapali')}
+          description={notificationsEnabled ? t('Açık') : t('Kapalı')}
           control={
             <button
               type="button"
@@ -208,7 +208,7 @@ export function ProfilePage() {
               }`}
               onClick={toggleNotifications}
             >
-              {notificationsEnabled ? t('Acik') : t('Kapali')}
+              {notificationsEnabled ? t('Açık') : t('Kapalı')}
             </button>
           }
         />
@@ -216,7 +216,7 @@ export function ProfilePage() {
 
         <SettingRow
           label={t('Dil')}
-          description={language === 'TR' ? t('Turkce') : t('Ingilizce')}
+          description={language === 'TR' ? t('Türkçe') : t('İngilizce')}
           control={
             <SegmentedControl
               size="sm"
@@ -232,7 +232,7 @@ export function ProfilePage() {
 
         <SettingRow
           label={t('Tema')}
-          description={theme === 'light' ? t('Acik') : t('Koyu')}
+          description={theme === 'light' ? t('Aydınlık') : t('Koyu')}
           control={
             <button
               type="button"
@@ -243,7 +243,7 @@ export function ProfilePage() {
               }`}
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
             >
-              {theme === 'light' ? t('Acik') : t('Koyu')}
+              {theme === 'light' ? t('Aydınlık') : t('Koyu')}
             </button>
           }
         />
@@ -269,7 +269,7 @@ export function ProfilePage() {
         className="h-[42px] w-full rounded-[14px] bg-[var(--ana)] text-sm font-semibold text-[var(--ana-yazi)]"
         onClick={handleLogout}
       >
-        {t('Cikis yap')}
+        {t('Çıkış yap')}
       </button>
     </div>
   );

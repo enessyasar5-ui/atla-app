@@ -10,8 +10,8 @@ export const USERS = {
 export async function login(page: Page, email: string, password = '123456') {
   await page.goto('/auth');
   await page.getByPlaceholder('Email').fill(email);
-  await page.getByPlaceholder('Sifre').fill(password);
-  await page.getByRole('button', { name: 'Giris yap' }).click();
+  await page.getByPlaceholder('Şifre').fill(password);
+  await page.getByRole('button', { name: 'Giriş yap' }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await acceptUpdatedTermsIfAsked(page);
 }

@@ -4,7 +4,7 @@ import { useT } from '../lib/i18n';
 
 const tabs = [
   { to: '/profile', label: 'Profil' },
-  { to: '/transport', label: 'Ulasim' },
+  { to: '/transport', label: 'Ulaşım' },
   { to: '/events', label: 'Etkinlik' },
 ];
 

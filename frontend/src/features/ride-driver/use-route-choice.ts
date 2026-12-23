@@ -73,10 +73,9 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
       setRouteCandidates(candidates);
       // Varsayılan: Google'ın önerdiği rota (Google Maps'teki gibi)
       setSelectedCandidateKey((candidates.find((c) => c.recommended) ?? candidates[0])?.candidateKey ?? null);
-      onMessage(candidates.length > 0
-        ? t('Sanal durak sayisina gore rota sec.')
-        : t('Bu kalkis ve varis icin rota bulunamadi.'));
+      if (candidates.length === 0) onMessage(t('Bu kalkış ve varış için rota bulunamadı.'));
     },
+    onError: () => onMessage(t('Rotalar alınamadı. Tekrar dene.')),
   });
 
   const createRouteMutation = useMutation({
@@ -87,16 +86,16 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
       setSelectedCandidateKey(null);
       try {
         await startRouteTrip(route.id);
-        onMessage(t('Surus baslatildi.'));
+        onMessage(t('Sürüş başlatıldı.'));
       } catch {
-        onMessage(t('Rota kaydedildi. Aktif surus varsa once bitir.'));
+        onMessage(t('Rota kaydedildi. Aktif sürüş varsa önce bitir.'));
       }
       await queryClient.invalidateQueries({ queryKey: ['transport'] });
     },
     onError: (error: unknown) => {
       const maybeError = error as { response?: { status?: number } };
       onMessage(maybeError.response?.status === 409
-        ? t('Rotalar eskidi. Rotalari yenile.')
+        ? t('Rotalar eskidi. Rotaları yenile.')
         : t('Rota kaydedilemedi.'));
     },
   });
@@ -110,9 +109,9 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
     return {
       origin: toWork ? homeLocation : workLocation,
       destination: toWork ? workLocation : homeLocation,
-      originName: toWork ? 'Ev' : 'Is',
-      destinationName: toWork ? 'Is' : 'Ev',
-      note: toWork ? 'Ise gidis' : 'Eve donus',
+      originName: toWork ? 'Ev' : 'İş',
+      destinationName: toWork ? 'İş' : 'Ev',
+      note: toWork ? 'İşe gidiş' : 'Eve dönüş',
     };
   }
 
@@ -139,7 +138,7 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
     const endpoints = commuteEndpoints(direction);
     const payload = buildCandidatePayload(direction);
     if (!endpoints || !payload) {
-      onMessage(t('Once ev ve is konumunu kaydet.'));
+      onMessage(t('Önce ev ve iş konumunu kaydet.'));
       return;
     }
 
@@ -157,12 +156,12 @@ export function useRouteChoice({ mode, homeLocation, workLocation, selectedRoute
     const candidatePayload = buildCandidatePayload(selectedCommuteDirection);
 
     if (!endpoints || !candidatePayload) {
-      onMessage(t('Once ev ve is konumunu kaydet.'));
+      onMessage(t('Önce ev ve iş konumunu kaydet.'));
       return;
     }
 
     if (!candidate) {
-      onMessage(t('Once rota sec.'));
+      onMessage(t('Önce rota seç.'));
       return;
     }
 

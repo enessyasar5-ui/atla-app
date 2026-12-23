@@ -76,7 +76,7 @@ export function AppShell() {
       <div className={`min-h-screen ${shellTheme}`}>
         <div className="mx-auto flex min-h-screen max-w-[480px] items-center justify-center px-4">
           <div className="w-full rounded-[16px] border border-[var(--kenar)] bg-[var(--kart)] p-6 text-center">
-            <p className="text-sm text-[var(--altmetin)]">{t('Uygulama hazirlaniyor...')}</p>
+            <p className="text-sm text-[var(--altmetin)]">{t('Uygulama hazırlanıyor...')}</p>
           </div>
         </div>
       </div>
@@ -89,7 +89,7 @@ export function AppShell() {
         <div className="mx-auto flex min-h-screen max-w-[480px] items-center justify-center px-4">
           <div className="w-full rounded-[16px] border border-[var(--kenar)] bg-[var(--kart)] p-6 text-center">
             <p className="text-sm text-[var(--altmetin)]">
-              {t('Backend baglantisi bekleniyor. Profil akisi acilinca sayfa kendini toparlayacak.')}
+              {t('Sunucuya bağlanılıyor. Bağlanınca sayfa kendiliğinden açılır.')}
             </p>
           </div>
         </div>
@@ -106,7 +106,7 @@ export function AppShell() {
               <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ana)] text-[10px] font-semibold text-[var(--ana-yazi)]">
                 {resolvedProfile?.companyName?.slice(0, 1) ?? 'K'}
               </span>
-              <span className="text-[11px]">{t('{sirket} kilitli', { sirket: resolvedProfile?.companyName ?? t('Sirket') })}</span>
+              <span className="text-[11px]">{t('{sirket} kilitli', { sirket: resolvedProfile?.companyName ?? t('Şirket') })}</span>
             </div>
           </header>
         )}

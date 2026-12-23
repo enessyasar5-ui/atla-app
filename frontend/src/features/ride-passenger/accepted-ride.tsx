@@ -8,23 +8,21 @@ import { SafetyActions } from '../trip-safety/trip-safety';
 import { canCancelRideRequest } from './requests';
 
 /** Kabul edilen talep (sadeleştirilmiş): biniş/iniş + araç + biniş kodu. */
-export function AcceptedRide({ request, offRoute, cancelling, onCancel, onMessage }: {
+export function AcceptedRide({ request, offRoute, cancelling, cancelFailed, onCancel }: {
   request: RideRequestResponse;
   /** Sürücü planlanan yoldan ayrıldı */
   offRoute: boolean;
   cancelling: boolean;
+  cancelFailed: boolean;
   onCancel: (requestId: number) => void;
-  onMessage: (message: string) => void;
 }) {
   const t = useT();
   const queryClient = useQueryClient();
   const boardingMutation = useMutation({
     mutationFn: (requestId: number) => confirmBoarding(requestId),
     onSuccess: async () => {
-      onMessage(t('Biniş onaylandı. İyi yolculuklar!'));
       await queryClient.invalidateQueries({ queryKey: ['transport'] });
     },
-    onError: () => onMessage(t('Biniş onaylanamadı. Yolculuk başlamış olmalı.')),
   });
 
   return (
@@ -82,6 +80,11 @@ export function AcceptedRide({ request, offRoute, cancelling, onCancel, onMessag
             {t('Araca bindim')}
           </button>
         )
+      )}
+      {(boardingMutation.isError || cancelFailed) && (
+        <p role="alert" className="mt-2.5 text-center text-xs font-semibold text-[var(--baslik)]">
+          {cancelFailed ? t('Talep iptal edilemedi. Tekrar dene.') : t('Biniş onaylanamadı. Yolculuk başlamış olmalı.')}
+        </p>
       )}
       {offRoute && (
         <p role="alert" className="mt-2.5 rounded-[12px] border border-[var(--vurgu)] bg-[var(--zemin)] p-3 text-xs text-[var(--baslik)]">

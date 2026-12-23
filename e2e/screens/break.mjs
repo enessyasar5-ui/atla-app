@@ -22,6 +22,7 @@ const BREAKS = [
   { name: 'Google Maps opens without the stops', scenario: '13', find: "params.set('waypoints', waypoints.join('|'));", put: 'void waypoints;' },
   { name: 'a slow old answer moves the place back', scenario: '18e', find: 'if (mine === choice.current) setPlace', put: 'if (mine) setPlace' },
   { name: 'one word is asked again and again', scenario: '18d', find: '  }, [text]);', put: '  });' },
+  { name: 'the driver does not hear why it failed', scenario: '12b', find: '<DriverMessage text={message} onGone={clearMessage} />', put: 'null' },
   { name: 'after the ride the screen still listens to the driver', scenario: '07a', find: 'try { sub?.unsubscribe(); } catch { /* yoksay */ }', put: 'void sub;' },
 ];
 

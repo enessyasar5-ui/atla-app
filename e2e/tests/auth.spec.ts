@@ -5,16 +5,16 @@ test.describe('Giriş ve kayıt', () => {
   test('yanlış parola hata gösterir, oturum açmaz', async ({ page }) => {
     await page.goto('/auth');
     await page.getByPlaceholder('Email').fill(USERS.demo);
-    await page.getByPlaceholder('Sifre').fill('yanlis-parola');
-    await page.getByRole('button', { name: 'Giris yap' }).click();
-    await expect(page.getByText('Giris basarisiz. E-posta veya sifre hatali.')).toBeVisible();
+    await page.getByPlaceholder('Şifre').fill('yanlis-parola');
+    await page.getByRole('button', { name: 'Giriş yap' }).click();
+    await expect(page.getByText('Giriş başarısız. E-posta veya şifre hatalı.')).toBeVisible();
     await expect(page).toHaveURL(/\/auth$/);
   });
 
   test('doğru parola profile götürür; çıkış yapınca korumalı sayfa açılmaz', async ({ page }) => {
     await login(page, USERS.demo);
     await expect(page.getByText('Demo Calisan')).toBeVisible();
-    await page.getByRole('button', { name: 'Cikis yap' }).click();
+    await page.getByRole('button', { name: 'Çıkış yap' }).click();
     await expect(page).toHaveURL(/\/auth$/);
     await page.goto('/profile');
     await expect(page).toHaveURL(/\/auth$/);
@@ -22,14 +22,14 @@ test.describe('Giriş ve kayıt', () => {
 
   test('kayıt, koşullar onaylanmadan gönderilemez; onaylanınca hesap açılır', async ({ page }) => {
     await page.goto('/auth');
-    await page.getByRole('button', { name: 'Kayit', exact: true }).click();
+    await page.getByRole('button', { name: 'Kayıt', exact: true }).click();
     const email = `e2e-${Date.now()}@example.com`;
     await page.getByPlaceholder('Ad Soyad').fill('Uctan Uca');
     await page.getByPlaceholder('Telefon').fill('05550002233');
     await page.getByPlaceholder('Email').fill(email);
-    await page.getByPlaceholder('Sifre').fill('Test-Password-123');
+    await page.getByPlaceholder('Şifre').fill('Test-Password-123');
 
-    const submit = page.getByRole('button', { name: 'Kayit ol' });
+    const submit = page.getByRole('button', { name: 'Kayıt ol' });
     await expect(submit).toBeDisabled();
     await page.getByText('okudum, kabul ediyorum.').click();
     await expect(submit).toBeEnabled();

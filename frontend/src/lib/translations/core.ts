@@ -2,15 +2,15 @@
 export const CORE_EN: Record<string, string> = {
   // bottom-nav
   'Profil': 'Profile',
-  'Ulasim': 'Transport',
+  'Ulaşım': 'Transport',
   'Etkinlik': 'Events',
 
   // app-shell
-  'Uygulama hazirlaniyor...': 'Preparing the app...',
-  'Backend baglantisi bekleniyor. Profil akisi acilinca sayfa kendini toparlayacak.':
-    'Waiting for the backend connection. The page will recover once the profile stream opens.',
+  'Uygulama hazırlanıyor...': 'Preparing the app...',
+  'Sunucuya bağlanılıyor. Bağlanınca sayfa kendiliğinden açılır.':
+    'Connecting to the server. The page opens by itself.',
   '{sirket} kilitli': '{sirket} locked',
-  'Sirket': 'Corporate',
+  'Şirket': 'Corporate',
 
   // profile-page
   'Aktif Rezervasyon': 'Active Reservation',
@@ -20,29 +20,12 @@ export const CORE_EN: Record<string, string> = {
   'Abonelik': 'Subscription',
   '{gun} gün': '{gun} days',
   'Kullanıcı Puanı': 'User Rating',
-  'Surucu': 'Driver',
   'Yolcu': 'Passenger',
-  'Mod Secimi': 'Mode',
+  'Mod Seçimi': 'Mode',
   'Bireysel': 'Individual',
   // ── Haberler (sunucudaki Notices.Kind ile aynı metinler) ──
   'Haberler': 'News for you',
   'Okudum': 'Got it',
-  'Sürücü başvurun onaylandı': 'Your driver application was approved',
-  'Artık rota ilan edebilirsin.': 'You can publish routes now.',
-  'Sürücü başvurun onaylanmadı': 'Your driver application was not approved',
-  'Bilgilerini kontrol edip yeniden başvurabilirsin.': 'You can check your details and apply again.',
-  'Sürücülüğün durduruldu': 'You are suspended as a driver',
-  'Şimdilik rota ilan edemezsin.': 'You cannot publish routes for now.',
-  'Haklıydın, durak yerini açtık': 'You were right, we opened the place',
-  'Bildirdiğin yerde artık kendi durağını seçebilirsin.': 'You can choose your own stop there now.',
-  'Bildirdiğin yeri inceledik': 'We checked the place you reported',
-  'Araç için güvenli değil, kapalı kalıyor.': 'It is not safe for a car, so it stays closed.',
-  'Bildirimin için teşekkürler': 'Thank you for your report',
-  'Bildirdiğin yerde artık yolcu alınmıyor.': 'There are no pick-ups at that place any more.',
-  'Şikâyetini inceledik': 'We looked at your complaint',
-  'Bildirdiğin için teşekkürler.': 'Thank you for telling us.',
-  'Şirket üyeliğin sona erdi': 'Your company membership has ended',
-  'Bireysel olarak kullanmaya devam edebilirsin.': 'You can still use the app as an individual.',
   'Şirketine katıl': 'Join your company',
   'Şirketinin verdiği 8 karakterlik kodu yaz.': 'Enter the 8-character code from your company.',
   'Şirket davet kodu': 'Company invite code',
@@ -56,41 +39,42 @@ export const CORE_EN: Record<string, string> = {
   'Şirket modu için şirket üyeliği gerekli.': 'Corporate mode needs a company membership.',
   'Mod değiştirilemedi. Tekrar dene.': 'Could not change the mode. Try again.',
   'Bildirimler': 'Notifications',
-  'Acik': 'On',
-  'Kapali': 'Off',
+  'Açık': 'On',
+  'Kapalı': 'Off',
   'Dil': 'Language',
-  'Turkce': 'Turkish',
-  'Ingilizce': 'English',
+  'Türkçe': 'Turkish',
+  'İngilizce': 'English',
   'Tema': 'Theme',
+  'Aydınlık': 'Light',
   'Koyu': 'Dark',
-  'Cikis yap': 'Log out',
+  'Çıkış yap': 'Log out',
 
   // auth-page
-  'Sunucuya ulasilamadi. Internet baglantisini kontrol et.':
+  'Sunucuya ulaşılamadı. İnternet bağlantısını kontrol et.':
     'Could not reach the server. Check your internet connection.',
-  'Giris basarisiz. E-posta veya sifre hatali.':
+  'Giriş başarısız. E-posta veya şifre hatalı.':
     'Login failed. Email or password is incorrect.',
-  'Giris basarisiz (sunucu hatasi {kod}).': 'Login failed (server error {kod}).',
-  'Kayit olusturuldu. Hesabina giris yapiliyor...':
+  'Giriş başarısız (sunucu hatası {kod}).': 'Login failed (server error {kod}).',
+  'Kayıt oluşturuldu. Hesabına giriş yapılıyor...':
     'Account created. Signing you in...',
-  'Kayit tamamlanamadi. E-posta zaten kullaniliyor olabilir.':
+  'Kayıt tamamlanamadı. E-posta zaten kullanılıyor olabilir.':
     'Registration could not be completed. The email may already be in use.',
-  'Hos geldin': 'Welcome',
-  'Devam etmek icin giris yap': 'Sign in to continue',
-  'Giris': 'Sign in',
-  'Kayit': 'Sign up',
+  'Hoş geldin': 'Welcome',
+  'Devam etmek için giriş yap': 'Sign in to continue',
+  'Giriş': 'Sign in',
+  'Kayıt': 'Sign up',
   'Ad Soyad': 'Full Name',
   'Telefon': 'Phone',
-  'Sifre': 'Password',
-  'Hazirlaniyor...': 'Preparing...',
-  'Kayit ol': 'Sign up',
-  'Giris yap': 'Sign in',
+  'Şifre': 'Password',
+  'Hazırlanıyor...': 'Preparing...',
+  'Kayıt ol': 'Sign up',
+  'Giriş yap': 'Sign in',
   'veya': 'or',
-  'Google ile giris butonu hazir. Baglanti sonra eklenebilir.':
-    'Google sign-in button is ready. The connection can be added later.',
+  'Google ile giriş henüz çalışmıyor.':
+    'Signing in with Google does not work yet.',
   'Google ile devam et': 'Continue with Google',
-  'Zaten hesabin var mi? Giris yap': 'Already have an account? Sign in',
-  'Hesabin yok mu? Kayit ol': "Don't have an account? Sign up",
+  'Zaten hesabın var mı? Giriş yap': 'Already have an account? Sign in',
+  'Hesabın yok mu? Kayıt ol': "Don't have an account? Sign up",
   'Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.': 'Notification permission was not granted. You can allow it in browser settings.',
   'Bu cihazda anlık bildirim kullanılamıyor.': 'Push notifications are not available on this device.',
   'Bildirimler açılamadı.': 'Could not turn on notifications.',

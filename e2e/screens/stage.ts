@@ -106,7 +106,7 @@ export class Stage {
     }
     await this.page.goto('/events');
     await this.settle();
-    await this.page.getByRole('link', { name: 'Ulasim' }).click();
+    await this.page.getByRole('link', { name: 'Ulaşım' }).click();
     await this.settle();
   }
 

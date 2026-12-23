@@ -12,6 +12,7 @@ import { useNearbyPassengers, useTripPublisher } from '../live-location';
 import { DriverLiveMap, type DriverLiveMapMarker, googleMapsRouteUrl } from '../map';
 import { DriverCommuteLocationPicker } from '../place-picker';
 import { DriverActiveTripScreen } from './active-trip-screen';
+import { DriverMessage } from './driver-message';
 import { DriverIdleScreen } from './idle-screen';
 import { DriverRouteSelectionScreen } from './route-choice-screen';
 import { TripSummaryScreen } from './summary-screen';
@@ -26,8 +27,8 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
   const t = useT();
   const queryClient = useQueryClient();
   const profile = useAppStore((state) => state.profile);
-  // Not: mesaj yazılıyor ama ekranda gösterilmiyor (bkz. README.md, "Known gaps").
-  const [, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const clearMessage = useCallback(() => setMessage(null), []);
   const [pickerTarget, setPickerTarget] = useState<DriverCommuteTarget | null>(null);
   const [sheetState, setSheetState] = useState<SheetState>('peek');
 
@@ -52,11 +53,8 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
     onSuccess: async (updatedProfile) => {
       useAppStore.getState().setProfile(updatedProfile);
       setPickerTarget(null);
-      setMessage(t('Ev/is konumu kaydedildi.'));
+      setMessage(t('Ev/iş konumu kaydedildi.'));
       await queryClient.invalidateQueries({ queryKey: ['profile'] });
-    },
-    onError: () => {
-      setMessage(t('Konum kaydedilemedi.'));
     },
   });
 
@@ -115,10 +113,13 @@ export function DriverTransportView({ mode }: { mode: AppMode }) {
           target={pickerTarget}
           initialLocation={commutePickerLocation(profile, pickerTarget)}
           saving={commuteLocationMutation.isPending}
-          onCancel={() => setPickerTarget(null)}
+          error={commuteLocationMutation.isError ? t('Konum kaydedilemedi.') : null}
+          onCancel={() => { setPickerTarget(null); commuteLocationMutation.reset(); }}
           onSave={(location) => commuteLocationMutation.mutate(commutePayload(pickerTarget, location))}
         />
       )}
+
+      {!pickerTarget && message && <DriverMessage text={message} onGone={clearMessage} />}
 
       {/* Sürüş özeti */}
       {!pickerTarget && tripSummary && (

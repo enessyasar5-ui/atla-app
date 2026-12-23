@@ -8,15 +8,17 @@ import { PinMap } from '../map';
 import { useAddressSearch } from './use-address-search';
 
 /** A window to choose the home or the work place. It saves nothing: "Kaydet" gives the place to `onSave`. */
-export function DriverCommuteLocationPicker({ target, initialLocation, onCancel, onSave, saving }: {
+export function DriverCommuteLocationPicker({ target, initialLocation, onCancel, onSave, saving, error }: {
   target: DriverCommuteTarget;
   initialLocation: DriverCommuteLocation | null;
   onCancel: () => void;
   onSave: (location: DriverCommuteLocation) => void;
   saving: boolean;
+  /** Why the last save failed. The window covers the page, so it must say it itself. */
+  error?: string | null;
 }) {
   const t = useT();
-  const title = target === 'home' ? t('Ev konumu') : t('Is konumu');
+  const title = target === 'home' ? t('Ev konumu') : t('İş konumu');
   const [place, setPlace] = useState<DriverCommuteLocation>(() => initialLocation ?? { ...defaultCommutePickerCenter, address: title });
   const [status, setStatus] = useState(t('Adres ara ya da haritada pini sürükle.'));
   const [closeUp, setCloseUp] = useState<{ zoom: number } | null>(null);
@@ -59,7 +61,7 @@ export function DriverCommuteLocationPicker({ target, initialLocation, onCancel,
     <div className="fixed inset-0 z-50 flex items-end bg-black/35 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
       <div className="w-full max-w-md overflow-hidden rounded-[28px] border border-[var(--kenar)] bg-[var(--kart)] shadow-2xl">
         <div className="relative border-b border-[var(--kenar)] p-4">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--altmetin)]">{target === 'home' ? t('Ev adresi') : t('Is adresi')}</p>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--altmetin)]">{target === 'home' ? t('Ev adresi') : t('İş adresi')}</p>
           <h2 className="mt-1 text-lg font-semibold text-[var(--baslik)]">{target === 'home' ? t('Evinin konumunu seç') : t('İşinin konumunu seç')}</h2>
           <input
             value={search.query}
@@ -96,10 +98,11 @@ export function DriverCommuteLocationPicker({ target, initialLocation, onCancel,
           <div className="rounded-[16px] border border-[var(--kenar)] bg-white/35 p-3">
             <p className="text-sm font-semibold text-[var(--baslik)]">{place.address}</p>
             <p className="mt-1 text-[11px] text-[var(--altmetin)]">{status}</p>
+            {error && <p role="alert" className="mt-1 text-xs font-semibold text-[var(--baslik)]">{error}</p>}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={onCancel} className="rounded-[16px] border border-[var(--kenar)] bg-white/35 px-4 py-3 text-sm font-semibold text-[var(--altmetin)]">
-              {t('Vazgec')}
+              {t('Vazgeç')}
             </button>
             <button type="button" disabled={saving} onClick={() => onSave(place)} className="rounded-[16px] bg-[var(--ana)] px-4 py-3 text-sm font-semibold text-[var(--ana-yazi)] disabled:opacity-45">
               {saving ? t('Kaydediliyor') : t('Kaydet')}

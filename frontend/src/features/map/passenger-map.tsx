@@ -293,15 +293,15 @@ export function PassengerDragMap({
         <div className="relative">
           <div ref={mapContainerRef} className="h-[310px] w-full bg-[var(--kart)]" />
           <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-[var(--kenar)] bg-[var(--kart)]/90 px-3 py-1 text-[10px] font-semibold text-[var(--altmetin)] backdrop-blur">
-            {mapStatus === 'google' ? t('Google canlı harita') : t('Google harita yukleniyor')}
+            {mapStatus === 'google' ? t('Google canlı harita') : t('Google harita yükleniyor')}
           </div>
           <div className="pointer-events-none absolute bottom-3 left-3 right-3 rounded-[14px] border border-[var(--kenar)] bg-[var(--kart)]/95 px-3 py-2 text-[10px] font-semibold text-[var(--altmetin)] shadow-sm backdrop-blur">
-            {activePin === 'pickup' ? t('Haritaya dokun: binis noktasini sec') : t('Haritaya dokun: hedef noktasini sec')}
+            {activePin === 'pickup' ? t('Haritaya dokun: biniş noktasını seç') : t('Haritaya dokun: hedef noktasını seç')}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 p-3 text-[11px] text-[var(--altmetin)]">
           <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">
-            <p className="font-semibold text-[var(--baslik)]">{t('Binis pini')}</p>
+            <p className="font-semibold text-[var(--baslik)]">{t('Biniş pini')}</p>
             <p className="mt-1">{coordinateText(pickup)}</p>
           </div>
           <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">
@@ -352,7 +352,7 @@ export function PassengerDragMap({
       {!fullScreen && (
         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-[var(--altmetin)]">
           <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">
-            <p className="font-semibold text-[var(--baslik)]">{t('Binis pini')}</p>
+            <p className="font-semibold text-[var(--baslik)]">{t('Biniş pini')}</p>
             <p className="mt-1">{coordinateText(pickup)}</p>
           </div>
           <div className="rounded-[14px] border border-[var(--kenar)] bg-white/35 p-3">

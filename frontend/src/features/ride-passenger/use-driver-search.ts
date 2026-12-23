@@ -20,8 +20,8 @@ export function useDriverSearch({ onSelect, onMessage }: {
       const firstRequestable = matches.find((match) => match.requestable);
       onSelect(firstRequestable?.routeOfferId ?? matches[0]?.routeOfferId ?? null);
       onMessage(matches.length > 0
-        ? t('Aktif suruculer olculdu. Her kartta binise ve hedefe kalan mesafe gorunur.')
-        : t('Bu hedef icin aktif surucu bulunamadi.'));
+        ? t('Aktif sürücüler ölçüldü. Her kartta binişe ve hedefe kalan mesafe görünür.')
+        : t('Bu hedef için aktif sürücü bulunamadı.'));
     },
     // Eskiden hata sessizdi: bağlantı koptuğunda liste boş kalıyor, yolcu "sürücü yok" sanıyordu.
     onError: (err: unknown) => {

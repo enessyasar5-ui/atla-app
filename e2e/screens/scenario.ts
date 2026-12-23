@@ -21,6 +21,8 @@ export type Step =
   | { release: true }
   // what must be true now
   | { see: string | string[] }
+  /** Like `see`, and nothing lies over it. */
+  | { readable: string }
   | { hidden: string | string[] }
   | { rests: true }
   | { disabled: string }
@@ -91,7 +93,15 @@ export async function play(stage: Stage, scenario: Scenario, record: (name: stri
     else if ('rests' in step) expect(await stage.work(), `${where}\nthe screen draws itself again and again`).toBeLessThan(50);
     else if ('push' in step) stage.push(step.push, step.body);
     else if ('see' in step) for (const text of list(step.see)) await expect(page.getByText(text).first(), where).toBeVisible({ timeout: 2000 });
-    else if ('hidden' in step) for (const text of list(step.hidden)) await expect(page.getByText(text), where).toHaveCount(0, { timeout: 500 });
+    else if ('readable' in step) {
+      const text = page.getByText(step.readable).first();
+      await expect(text, where).toBeVisible({ timeout: 2000 });
+      const free = await text.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      });
+      expect(free, `${where}\nsomething lies over it`).toBe(true);
+    } else if ('hidden' in step) for (const text of list(step.hidden)) await expect(page.getByText(text), where).toHaveCount(0, { timeout: 500 });
     else if ('disabled' in step) await expect(page.getByRole('button', { name: step.disabled }).first(), where).toBeDisabled({ timeout: 500 });
     else if ('enabled' in step) await expect(page.getByRole('button', { name: step.enabled }).first(), where).toBeEnabled({ timeout: 500 });
     else if ('sent' in step) {

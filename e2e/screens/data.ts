@@ -114,7 +114,7 @@ export const PASSENGER_SERVER: Answers = {
   'GET /api/routes/requests?scope=passenger': [],
   'POST /api/routes/matches': [MATCH, MATCH_FULL],
   'POST /api/intents': { id: 1 },
-  'POST /api/stops/suggestions': { id: 55, name: 'Yolcu sanal duragi', latitude: HOME[0], longitude: HOME[1], stopType: 'VIRTUAL', radiusMeters: 100, active: true },
+  'POST /api/stops/suggestions': { id: 55, name: 'Yolcu sanal durağı', latitude: HOME[0], longitude: HOME[1], stopType: 'VIRTUAL', radiusMeters: 100, active: true },
   'POST /api/routes/requests': REQUEST,
 };
 export const DRIVER_SERVER: Answers = {
