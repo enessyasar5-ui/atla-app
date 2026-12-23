@@ -1,12 +1,12 @@
 # Screen scenarios
 
-The ride screen, played like a person would, with a fake server, a fake map, a fake live connection, a fake position and a clock that stands still. No backend, no database, no Google key. Nothing leaves the computer.
+The ride screen, the events and the profile, played like a person would, with a fake server, a fake map, a fake live connection, a fake position and a clock that stands still. No backend, no database, no Google key. Nothing leaves the computer.
 
 They are the ruler for `ride-passenger`, `ride-driver`, `map`, `live-location`, `place-picker` and `commute` in `frontend/src/features`. If you delete a part of the screen and write it again, these must stay green **without a change**.
 
 | File | What |
 |---|---|
-| `passenger.scenarios.ts`, `driver.scenarios.ts`, `shared.scenarios.ts` | The scenarios, as data: what the server says, what the person does, what must be true |
+| `passenger.scenarios.ts`, `driver.scenarios.ts`, `shared.scenarios.ts`, `pages.scenarios.ts` | The scenarios, as data: what the server says, what the person does, what must be true |
 | `data.ts` | The people, places and rides of the fake server |
 | `stage.ts`, `fake-maps.js`, `fake-browser.js` | The fake world |
 | `scenario.ts` | Plays a scenario |

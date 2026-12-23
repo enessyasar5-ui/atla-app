@@ -35,6 +35,12 @@ const BREAKS = [
   { name: 'the middle of the city is saved as home', scenario: '02c', find: 'useState(initialLocation !== null)', put: 'useState(true)' },
   { name: 'the next person keeps the line of the last one', scenario: '20', find: 'if (state.token !== before.token) disconnectStomp();', put: 'void state; void before;' },
   { name: 'without the map no position goes out', scenario: '09c', find: 'if (!navigator.geolocation) return undefined;', put: 'if (!navigator.geolocation || !window.google) return undefined;' },
+  { name: 'the search for events knows no capital letters', scenario: '23', find: "value!.toLocaleLowerCase('tr-TR').includes(query)", put: 'value!.includes(query)' },
+  { name: 'coming by car is not told to the server', scenario: '24', find: 'if (byCar) params.byCar = true;', put: 'void byCar;' },
+  { name: 'money that waits is not shown', scenario: '25', find: 'done.pendingRefundAmount && done.pendingRefundAmount > 0', put: 'false' },
+  { name: 'the event loses its place on the way to the ride', scenario: '26', find: 'navigate(`/transport?to=${ride.destinationLatitude},${ride.destinationLongitude}`)', put: "navigate('/transport')" },
+  { name: 'company mode fails without a reason', scenario: '27', find: "code === 'COMPANY_MEMBERSHIP_REQUIRED';", put: "code === 'X';" },
+  { name: 'taking back a deletion asks for it again', scenario: '28', find: "api.delete('/api/privacy/deletion')", put: "api.post('/api/privacy/deletion')" },
   { name: 'after the ride the screen still listens to the driver', scenario: '07a', find: 'try { subscription?.unsubscribe(); } catch { /* bağlantı zaten yok */ }', put: 'void subscription;' },
 ];
 
