@@ -1,5 +1,7 @@
 # API Surface
 
+The exact contract is [openapi.json](openapi.json). This page is the short overview.
+
 All protected endpoints require a bearer token from `POST /api/auth/login`.
 
 ## Auth

@@ -14,6 +14,6 @@ Key repository rules:
 Useful references:
 
 - `README.md`
-- `docs/architecture.md`
+- `ARCHITECTURE.md`
 - `docs/api-surface.md`
 - `docs/roadmap.md`

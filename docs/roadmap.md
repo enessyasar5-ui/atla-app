@@ -1,28 +1,24 @@
 # Roadmap
 
-## Phase 1: AI-friendly backend baseline
+State: 23 December 2026. Draft.
 
-- [x] Standard Maven source layout
-- [x] Environment-variable-based runtime config
-- [x] Local run scripts
-- [x] Core docs and handoff files
-- [x] Route DTOs expanded for map rendering
-- [ ] Basic smoke tests for critical flows
+## Done
 
-## Phase 2: Frontend shell
+- Safety: places where a car can stop, PIN, trip sharing, blocking, night rule, message when the driver leaves the route
+- Companies with invite codes, an admin page, notices and a record of decisions
+- Modules with borders, reports and decisions
+- A contract file for the API
 
-- [x] Pick and scaffold frontend stack
-- [x] Login flow
-- [x] App shell and navigation
-- [x] Event list and reservation flow
-- [x] Subscription plans and checkout init
-- [x] Stops and routes list
+## Next
 
-## Phase 3: Map and investor demo polish
+- Password reset and e-mail check (needs an e-mail service)
+- A route shows its exact start. Decide what a passenger may see before the driver says yes.
+- An approved driver should also be able to ride as a passenger
+- Mobile app: Capacitor first, Kotlin later ([decision 003](decisions/003-mobile-capacitor-first.md))
+- One report for each feature
 
-- [x] Map screen with stop markers
-- [x] Stop suggestion interaction
-- [x] Route line rendering
-- [ ] Demo-safe empty and error states
-- [ ] Mobile layout sanity check
-- [ ] Investor walkthrough checklist
+## Can't be solved with code
+
+- Payment company, SMS service, app stores
+- A lawyer for the legal texts, and for money between passenger and driver
+- A pilot with a real company

@@ -4,7 +4,7 @@ Start with `docs/claude-handoff.md` (current state, invariants, tests), then `AG
 
 ## Project intent
 
-This is a backend-first Spring Boot product for events, reservations, subscriptions, and shared transport. Optimize for fast iteration, safe changes, and easy handoff.
+Atla! connects people who drive to work with people who go the same way. Spring Boot backend, React frontend. Optimize for fast iteration, safe changes, and easy handoff.
 
 ## Rules
 
@@ -18,7 +18,6 @@ This is a backend-first Spring Boot product for events, reservations, subscripti
 ## Read next
 
 1. `README.md`
-2. `docs/architecture.md`
-3. `docs/api-surface.md`
-4. `docs/ai-handoff.md`
-5. `docs/roadmap.md`
+2. `ARCHITECTURE.md`
+3. `docs/api-surface.md` and `docs/openapi.json`
+4. `docs/roadmap.md`

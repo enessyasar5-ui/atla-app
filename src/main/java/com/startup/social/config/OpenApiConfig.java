@@ -17,9 +17,9 @@ public class OpenApiConfig {
 
         return new OpenAPI()
                 .info(new Info()
-                        .title("Social API")
+                        .title("Atla API")
                         .version("v1")
-                        .description("Investor demo and AI handoff API surface for auth, events, reservations, transport, and subscriptions."))
+                        .description("The API of Atla. Every change must be in docs/openapi.json (ApiContractIT)."))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName, new SecurityScheme()

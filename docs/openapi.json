@@ -1,0 +1,5080 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "The API of Atla. Every change must be in docs/openapi.json (ApiContractIT).",
+    "title" : "Atla API",
+    "version" : "v1"
+  },
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "paths" : {
+    "/api/admin/companies" : {
+      "get" : {
+        "operationId" : "list",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CompanyView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompanyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      }
+    },
+    "/api/admin/companies/{id}/invites" : {
+      "get" : {
+        "operationId" : "invites",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InviteView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      },
+      "post" : {
+        "operationId" : "invite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InviteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InviteView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      }
+    },
+    "/api/admin/companies/{id}/members" : {
+      "get" : {
+        "operationId" : "members",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MemberView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      }
+    },
+    "/api/admin/companies/{id}/members/{userId}" : {
+      "delete" : {
+        "operationId" : "remove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      }
+    },
+    "/api/admin/company-invites/{id}" : {
+      "delete" : {
+        "operationId" : "revoke",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InviteView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      }
+    },
+    "/api/admin/decisions" : {
+      "get" : {
+        "operationId" : "latest_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DecisionView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "decision-controller" ]
+      }
+    },
+    "/api/admin/driver-applications" : {
+      "get" : {
+        "operationId" : "pendingApplications",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PendingApplication"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "driver-controller" ]
+      }
+    },
+    "/api/admin/reports" : {
+      "get" : {
+        "operationId" : "openReports",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rating-controller" ]
+      }
+    },
+    "/api/admin/reports/{id}" : {
+      "patch" : {
+        "operationId" : "updateReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rating-controller" ]
+      }
+    },
+    "/api/admin/stop-hazards" : {
+      "get" : {
+        "operationId" : "open_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/HazardView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-hazard-controller" ]
+      }
+    },
+    "/api/admin/stop-hazards/{id}" : {
+      "patch" : {
+        "operationId" : "review_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HazardView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-hazard-controller" ]
+      }
+    },
+    "/api/admin/stop-objections" : {
+      "get" : {
+        "operationId" : "open",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ObjectionView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-objection-controller" ]
+      }
+    },
+    "/api/admin/stop-objections/{id}" : {
+      "patch" : {
+        "operationId" : "review",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ObjectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-objection-controller" ]
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthLoginRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sign-in-controller" ]
+      }
+    },
+    "/api/auth/register" : {
+      "post" : {
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthRegisterRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sign-in-controller" ]
+      }
+    },
+    "/api/blocks" : {
+      "get" : {
+        "operationId" : "mine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BlockedPerson"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "pairing-controller" ]
+      },
+      "post" : {
+        "operationId" : "block",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BlockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BlockedPerson"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "pairing-controller" ]
+      }
+    },
+    "/api/blocks/{id}" : {
+      "delete" : {
+        "operationId" : "unblock",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "pairing-controller" ]
+      }
+    },
+    "/api/client-errors" : {
+      "post" : {
+        "operationId" : "report_3",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "client-error-controller" ]
+      }
+    },
+    "/api/company/join" : {
+      "post" : {
+        "operationId" : "join",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JoinRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "company-controller" ]
+      }
+    },
+    "/api/drivers/applications" : {
+      "post" : {
+        "operationId" : "apply",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverApplicationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfileResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "driver-controller" ]
+      }
+    },
+    "/api/drivers/applications/{id}/status" : {
+      "patch" : {
+        "operationId" : "updateStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfileResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "driver-controller" ]
+      }
+    },
+    "/api/drivers/me" : {
+      "get" : {
+        "operationId" : "myProfile",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfileResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "driver-controller" ]
+      }
+    },
+    "/api/drivers/me/commute-locations" : {
+      "patch" : {
+        "operationId" : "updateCommuteLocations",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverCommuteLocationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfileResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "driver-controller" ]
+      }
+    },
+    "/api/drivers/me/point-redemptions" : {
+      "post" : {
+        "operationId" : "redeemPoints",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverPointRedemptionRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfileResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "driver-controller" ]
+      }
+    },
+    "/api/events" : {
+      "get" : {
+        "operationId" : "getAll_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "context",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "INDIVIDUAL"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EventResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EventCreateRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/events/{id}" : {
+      "get" : {
+        "operationId" : "getById_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/events/{id}/rides" : {
+      "get" : {
+        "operationId" : "rides",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EventRide"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-ride-controller" ]
+      }
+    },
+    "/api/features" : {
+      "get" : {
+        "operationId" : "features",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "boolean"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "feature-controller" ]
+      }
+    },
+    "/api/intents" : {
+      "post" : {
+        "operationId" : "createIntent",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PassengerIntentRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerIntentResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "waiting-controller" ]
+      }
+    },
+    "/api/intents/me" : {
+      "get" : {
+        "operationId" : "getMyIntent",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerIntentResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "waiting-controller" ]
+      }
+    },
+    "/api/intents/{id}" : {
+      "delete" : {
+        "operationId" : "cancelIntent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "waiting-controller" ]
+      }
+    },
+    "/api/intents/{id}/accept" : {
+      "post" : {
+        "operationId" : "acceptIntent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "waiting-controller" ]
+      }
+    },
+    "/api/me" : {
+      "get" : {
+        "operationId" : "me_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profile-controller" ]
+      }
+    },
+    "/api/me/commute-locations" : {
+      "patch" : {
+        "operationId" : "saveCommute",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverCommuteLocationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profile-controller" ]
+      }
+    },
+    "/api/me/context" : {
+      "patch" : {
+        "operationId" : "changeContext",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateContextRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profile-controller" ]
+      }
+    },
+    "/api/notices" : {
+      "get" : {
+        "operationId" : "latest",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NoticeView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "notice-controller" ]
+      }
+    },
+    "/api/notices/read" : {
+      "post" : {
+        "operationId" : "markAllRead",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "notice-controller" ]
+      }
+    },
+    "/api/payments/checkout/init" : {
+      "post" : {
+        "operationId" : "startCheckout",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "reservationId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentInitResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reservation-controller" ]
+      }
+    },
+    "/api/payments/webhooks/iyzico" : {
+      "post" : {
+        "operationId" : "webhook",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payment-controller" ]
+      }
+    },
+    "/api/places/autocomplete" : {
+      "get" : {
+        "operationId" : "autocomplete",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sessionToken",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lat",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lng",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlaceSuggestionDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "place-controller" ]
+      }
+    },
+    "/api/places/reverse" : {
+      "get" : {
+        "operationId" : "reverse",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "lat",
+          "required" : true,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lng",
+          "required" : true,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "place-controller" ]
+      }
+    },
+    "/api/places/{placeId}" : {
+      "get" : {
+        "operationId" : "getPlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "placeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sessionToken",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "place-controller" ]
+      }
+    },
+    "/api/privacy" : {
+      "get" : {
+        "operationId" : "status",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "privacy-controller" ]
+      }
+    },
+    "/api/privacy/accept-terms" : {
+      "post" : {
+        "operationId" : "acceptTerms",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "boolean"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "privacy-controller" ]
+      }
+    },
+    "/api/privacy/deletion" : {
+      "delete" : {
+        "operationId" : "cancelDeletion",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "privacy-controller" ]
+      },
+      "post" : {
+        "operationId" : "requestDeletion",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "privacy-controller" ]
+      }
+    },
+    "/api/privacy/export" : {
+      "get" : {
+        "operationId" : "export",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "privacy-controller" ]
+      }
+    },
+    "/api/privacy/location-consent" : {
+      "put" : {
+        "operationId" : "locationConsent",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "boolean"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "privacy-controller" ]
+      }
+    },
+    "/api/public/trip-share/{token}" : {
+      "get" : {
+        "operationId" : "publicView",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicTripView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "safety-controller" ]
+      }
+    },
+    "/api/push/public-key" : {
+      "get" : {
+        "operationId" : "publicKey",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "push-controller" ]
+      }
+    },
+    "/api/push/subscriptions" : {
+      "delete" : {
+        "operationId" : "unsubscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "push-controller" ]
+      },
+      "post" : {
+        "operationId" : "subscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "push-controller" ]
+      }
+    },
+    "/api/ratings" : {
+      "post" : {
+        "operationId" : "rate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RatingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RatingSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rating-controller" ]
+      }
+    },
+    "/api/ratings/pending" : {
+      "get" : {
+        "operationId" : "pending",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PendingRating"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rating-controller" ]
+      }
+    },
+    "/api/ratings/users/{userId}" : {
+      "get" : {
+        "operationId" : "summary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RatingSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rating-controller" ]
+      }
+    },
+    "/api/referrals/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "referral-controller" ]
+      }
+    },
+    "/api/reports" : {
+      "post" : {
+        "operationId" : "report_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rating-controller" ]
+      }
+    },
+    "/api/reservations" : {
+      "get" : {
+        "operationId" : "getAll_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReservationResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reservation-controller" ]
+      }
+    },
+    "/api/reservations/events/{eventId}" : {
+      "post" : {
+        "operationId" : "makeReservation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "eventId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "packageId",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "byCar",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reservation-controller" ]
+      }
+    },
+    "/api/reservations/{id}" : {
+      "get" : {
+        "operationId" : "getById_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reservation-controller" ]
+      }
+    },
+    "/api/reservations/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reservation-controller" ]
+      }
+    },
+    "/api/routes" : {
+      "get" : {
+        "operationId" : "getRoutes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "context",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "INDIVIDUAL"
+          }
+        }, {
+          "in" : "query",
+          "name" : "activeOnly",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RouteOfferResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      },
+      "post" : {
+        "operationId" : "createRoute",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RouteOfferRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RouteOfferResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/candidates" : {
+      "post" : {
+        "operationId" : "getRouteCandidates",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RouteCandidateRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RouteCandidateResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/matches" : {
+      "post" : {
+        "operationId" : "matchRoutes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RouteMatchRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RouteMatchResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/mine" : {
+      "get" : {
+        "operationId" : "getMyRoutes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RouteOfferResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/preview" : {
+      "post" : {
+        "operationId" : "previewRoute",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoutePreviewRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutePreviewResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/requests" : {
+      "get" : {
+        "operationId" : "getRelevantRideRequests",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      },
+      "post" : {
+        "operationId" : "createRideRequest",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RideRequestCreateRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/requests/{id}/boarding" : {
+      "post" : {
+        "operationId" : "confirmBoarding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/requests/{id}/boarding-pin" : {
+      "post" : {
+        "operationId" : "confirmBoardingWithPin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/requests/{id}/no-show" : {
+      "post" : {
+        "operationId" : "markNoShow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/requests/{id}/status" : {
+      "patch" : {
+        "operationId" : "updateRideRequestStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/requests/{id}/wait" : {
+      "post" : {
+        "operationId" : "startWaiting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideRequestResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/{id}/end" : {
+      "patch" : {
+        "operationId" : "endRouteTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripSessionResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/{id}/own-stop" : {
+      "post" : {
+        "operationId" : "checkOwnStop",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnStop"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/{id}/seats" : {
+      "patch" : {
+        "operationId" : "updateRouteSeats",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "availableSeats",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RouteOfferResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/routes/{id}/start" : {
+      "post" : {
+        "operationId" : "startRouteTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripSessionResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "route-controller" ]
+      }
+    },
+    "/api/safety/emergency" : {
+      "post" : {
+        "operationId" : "emergency",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmergencyResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "safety-controller" ]
+      }
+    },
+    "/api/safety/emergency-contact" : {
+      "get" : {
+        "operationId" : "emergencyContact",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmergencyContact"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "safety-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateEmergencyContact",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmergencyContact"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmergencyContact"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "safety-controller" ]
+      }
+    },
+    "/api/safety/share-links" : {
+      "post" : {
+        "operationId" : "createShareLink",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "integer",
+                  "format" : "int64"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShareLinkView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "safety-controller" ]
+      }
+    },
+    "/api/security/csp-report" : {
+      "post" : {
+        "operationId" : "report_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "csp-report-controller" ]
+      }
+    },
+    "/api/stop-hazards" : {
+      "post" : {
+        "operationId" : "report",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HazardView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-hazard-controller" ]
+      }
+    },
+    "/api/stop-objections" : {
+      "post" : {
+        "operationId" : "object",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ObjectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ObjectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-objection-controller" ]
+      }
+    },
+    "/api/stops" : {
+      "get" : {
+        "operationId" : "getStops",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "context",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "INDIVIDUAL"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VirtualStopResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-controller" ]
+      }
+    },
+    "/api/stops/suggestions" : {
+      "post" : {
+        "operationId" : "suggestStop",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StopSuggestionRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VirtualStopResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "stop-controller" ]
+      }
+    },
+    "/api/subscriptions/checkout/init" : {
+      "post" : {
+        "operationId" : "initCheckout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubscriptionCheckoutRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionCheckoutResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "subscription-controller" ]
+      }
+    },
+    "/api/subscriptions/plans" : {
+      "get" : {
+        "operationId" : "getPlans",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubscriptionPlanResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "subscription-controller" ]
+      }
+    },
+    "/api/venues" : {
+      "get" : {
+        "operationId" : "getAll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VenueResponseDTO"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "venue-controller" ]
+      },
+      "post" : {
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VenueCreateRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VenueResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "venue-controller" ]
+      }
+    },
+    "/api/venues/{id}" : {
+      "get" : {
+        "operationId" : "getById",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VenueResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "venue-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AuthLoginRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email", "password" ]
+      },
+      "AuthRegisterRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "acceptLocation" : {
+            "type" : "boolean"
+          },
+          "acceptTerms" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "fullName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "inviteCode" : {
+            "type" : "string",
+            "maxLength" : 12,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          },
+          "phone" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[+0-9 ()-]{7,20}$"
+          }
+        },
+        "required" : [ "email", "fullName", "password", "phone" ]
+      },
+      "BlockRequest" : {
+        "type" : "object",
+        "properties" : {
+          "rideRequestId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "rideRequestId" ]
+      },
+      "BlockedPerson" : {
+        "type" : "object",
+        "properties" : {
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "since" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CompanyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CompanyView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DecisionView" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "adminName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "outcome" : {
+            "type" : "string"
+          },
+          "targetId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "DriverApplicationRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "brandModel" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "color" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "companyOnly" : {
+            "type" : "boolean"
+          },
+          "insurancePolicyNumber" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "licenseNumber" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "managedByCompany" : {
+            "type" : "boolean"
+          },
+          "plateNumber" : {
+            "type" : "string",
+            "maxLength" : 15,
+            "minLength" : 0
+          },
+          "rewardPointsPerPassenger" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "seatCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 8,
+            "minimum" : 1
+          },
+          "vehicleType" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "insurancePolicyNumber", "licenseNumber", "plateNumber", "vehicleType" ]
+      },
+      "DriverCommuteLocationRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "homeAddress" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "homeLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homeLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homePlaceId" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "workAddress" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "workLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workPlaceId" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        }
+      },
+      "DriverPointRedemptionRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "points" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 1
+          },
+          "venueId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "venueId" ]
+      },
+      "DriverProfileResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "approvalNotes" : {
+            "type" : "string"
+          },
+          "brandModel" : {
+            "type" : "string"
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "companyOnly" : {
+            "type" : "boolean"
+          },
+          "homeAddress" : {
+            "type" : "string"
+          },
+          "homeLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homeLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homePlaceId" : {
+            "type" : "string"
+          },
+          "homeSnappedLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homeSnappedLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "insurancePolicyNumber" : {
+            "type" : "string"
+          },
+          "licenseNumber" : {
+            "type" : "string"
+          },
+          "managedByCompany" : {
+            "type" : "boolean"
+          },
+          "plateNumber" : {
+            "type" : "string"
+          },
+          "rewardPointBalance" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rewardPointsPerPassenger" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rewardProgramEnabled" : {
+            "type" : "boolean"
+          },
+          "seatCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "totalRewardPointsEarned" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalRewardPointsSpent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "vehicleType" : {
+            "type" : "string"
+          },
+          "workAddress" : {
+            "type" : "string"
+          },
+          "workLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workPlaceId" : {
+            "type" : "string"
+          },
+          "workSnappedLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workSnappedLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "EmergencyContact" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EmergencyResult" : {
+        "type" : "object",
+        "properties" : {
+          "contactName" : {
+            "type" : "string"
+          },
+          "shareUrl" : {
+            "type" : "string"
+          },
+          "smsSent" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "EventCreateRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "capacity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "companyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "context" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "eventDate" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paymentMode" : {
+            "type" : "string"
+          },
+          "prepaidAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "venueId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "visibility" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "eventDate", "prepaidAmount", "title" ]
+      },
+      "EventPackageDTO" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "recommended" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "EventResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "capacity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "chainLabel" : {
+            "type" : "string"
+          },
+          "companyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "context" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "eventDate" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "packages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventPackageDTO"
+            }
+          },
+          "paymentMode" : {
+            "type" : "string"
+          },
+          "prepaidAmount" : {
+            "type" : "number"
+          },
+          "remainingCapacity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reservedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventStageDTO"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "venueId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "venueName" : {
+            "type" : "string"
+          },
+          "visibility" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EventRide" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "departureTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "driverFirstName" : {
+            "type" : "string"
+          },
+          "originName" : {
+            "type" : "string"
+          },
+          "remainingSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeOfferId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "EventStageDTO" : {
+        "type" : "object",
+        "properties" : {
+          "endTime" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "startTime" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "transfer" : {
+            "type" : "string"
+          },
+          "venue" : {
+            "type" : "string"
+          }
+        }
+      },
+      "HazardView" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "nearbyReporters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "reporterName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "InviteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "maxUses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "InviteView" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxUses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "usable" : {
+            "type" : "boolean"
+          },
+          "usedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "JoinRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MeResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "activeContext" : {
+            "type" : "string"
+          },
+          "bonusPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "companyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "department" : {
+            "type" : "string"
+          },
+          "driverRewardPointBalance" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "driverRewardPointsPerPassenger" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "driverRewardProgramEnabled" : {
+            "type" : "boolean"
+          },
+          "driverStatus" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "employeeTitle" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "homeAddress" : {
+            "type" : "string"
+          },
+          "homeLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homeLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homePlaceId" : {
+            "type" : "string"
+          },
+          "homeSnappedLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "homeSnappedLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "subscriptionEndDate" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "subscriptionStatus" : {
+            "type" : "string"
+          },
+          "workAddress" : {
+            "type" : "string"
+          },
+          "workLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workPlaceId" : {
+            "type" : "string"
+          },
+          "workSnappedLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "workSnappedLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "MemberView" : {
+        "type" : "object",
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "NoticeView" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "read" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ObjectionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ObjectionView" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "OwnStop" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "offsetMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "NO_STOP", "FAST_ROAD", "UNCLEAR_ROAD", "NIGHT_SIDE_STREET", "NOT_ON_ROUTE" ]
+          },
+          "verdict" : {
+            "type" : "string",
+            "enum" : [ "ALLOWED", "DOUBTFUL", "FORBIDDEN" ]
+          },
+          "walkMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PassengerIntentRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "context" : {
+            "type" : "string"
+          },
+          "dropoffLatitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "dropoffLongitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 180,
+            "minimum" : -180
+          },
+          "pickupLatitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "pickupLongitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 180,
+            "minimum" : -180
+          }
+        },
+        "required" : [ "dropoffLatitude", "dropoffLongitude", "pickupLatitude", "pickupLongitude" ]
+      },
+      "PassengerIntentResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "context" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dropoffLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "dropoffLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "matchedRouteOfferId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "snappedDropoffLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "snappedDropoffLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "snappedPickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "snappedPickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PaymentInitResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "paymentPageUrl" : {
+            "type" : "string"
+          },
+          "paymentProvider" : {
+            "type" : "string"
+          },
+          "reservationId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PendingApplication" : {
+        "type" : "object",
+        "properties" : {
+          "brandModel" : {
+            "type" : "string"
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "insurancePolicyNumber" : {
+            "type" : "string"
+          },
+          "licenseNumber" : {
+            "type" : "string"
+          },
+          "plateNumber" : {
+            "type" : "string"
+          },
+          "reviewReason" : {
+            "type" : "string"
+          },
+          "seatCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PendingRating" : {
+        "type" : "object",
+        "properties" : {
+          "departureTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rateeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rateeName" : {
+            "type" : "string"
+          },
+          "rideRequestId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "role" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PlaceDTO" : {
+        "type" : "object",
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "placeId" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PlaceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "PlaceSuggestionDTO" : {
+        "type" : "object",
+        "properties" : {
+          "placeId" : {
+            "type" : "string"
+          },
+          "primaryText" : {
+            "type" : "string"
+          },
+          "secondaryText" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PublicTripView" : {
+        "type" : "object",
+        "properties" : {
+          "color" : {
+            "type" : "string"
+          },
+          "driverFirstName" : {
+            "type" : "string"
+          },
+          "dropoffLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "dropoffLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "dropoffName" : {
+            "type" : "string"
+          },
+          "emergency" : {
+            "type" : "boolean"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "locationAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupName" : {
+            "type" : "string"
+          },
+          "plate" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "vehicle" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RatingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "comment" : {
+            "type" : "string"
+          },
+          "rideRequestId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "RatingSummary" : {
+        "type" : "object",
+        "properties" : {
+          "average" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ReferralSummary" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "invitedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "rewardPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rewardedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ReportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "reportedUserId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rideRequestId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ReportView" : {
+        "type" : "object",
+        "properties" : {
+          "adminNote" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reportedId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reportedName" : {
+            "type" : "string"
+          },
+          "reporterId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reporterName" : {
+            "type" : "string"
+          },
+          "rideRequestId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReservationResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "amountToPay" : {
+            "type" : "number"
+          },
+          "arrivalByCar" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "eventId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "eventTitle" : {
+            "type" : "string"
+          },
+          "freeCancellation" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "packageId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "packageName" : {
+            "type" : "string"
+          },
+          "payUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paymentRequired" : {
+            "type" : "boolean"
+          },
+          "pendingRefundAmount" : {
+            "type" : "number"
+          },
+          "refundedAmount" : {
+            "type" : "number"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "venueName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RideRequestCreateRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxDestinationWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5000,
+            "minimum" : 0
+          },
+          "maxPickupWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5000,
+            "minimum" : 0
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ownPickup" : {
+            "type" : "boolean"
+          },
+          "ownPickupConfirmed" : {
+            "type" : "boolean"
+          },
+          "pickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "requestedSeats" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 6,
+            "minimum" : 0
+          },
+          "routeOfferId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "routeOfferId" ]
+      },
+      "RideRequestResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "activeTripId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "boardingPin" : {
+            "type" : "string"
+          },
+          "boardingPinRequired" : {
+            "type" : "boolean"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "destinationStopName" : {
+            "type" : "string"
+          },
+          "destinationWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "driverId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "driverName" : {
+            "type" : "string"
+          },
+          "driverPlateNumber" : {
+            "type" : "string"
+          },
+          "driverRewardPointBalance" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "driverRewardPointsAwarded" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "driverVehicleBrandModel" : {
+            "type" : "string"
+          },
+          "driverVehicleColor" : {
+            "type" : "string"
+          },
+          "driverVehicleType" : {
+            "type" : "string"
+          },
+          "dropoffRouteOffsetMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "matchProvider" : {
+            "type" : "string"
+          },
+          "matchQuality" : {
+            "type" : "string"
+          },
+          "originLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originStopName" : {
+            "type" : "string"
+          },
+          "ownPickup" : {
+            "type" : "string"
+          },
+          "passengerBoarded" : {
+            "type" : "boolean"
+          },
+          "passengerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "passengerName" : {
+            "type" : "string"
+          },
+          "pickupRouteOffsetMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pickupWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "requestedDestinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedDestinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedPickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedPickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeContext" : {
+            "type" : "string"
+          },
+          "routeDepartureTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "routeDestinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeDestinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeDestinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "routeDestinationStopName" : {
+            "type" : "string"
+          },
+          "routeOfferId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "routeOriginLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeOriginLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeOriginStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "routeOriginStopName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RouteCandidateRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "availableSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "companyOnly" : {
+            "type" : "boolean"
+          },
+          "context" : {
+            "type" : "string"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationName" : {
+            "type" : "string"
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originName" : {
+            "type" : "string"
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "RouteCandidateResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "candidateKey" : {
+            "type" : "string"
+          },
+          "coveredStopCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "coveredStopIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "coveredStopNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "distanceMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "nearbyIntentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "recommended" : {
+            "type" : "boolean"
+          },
+          "routeEncodedPolyline" : {
+            "type" : "string"
+          },
+          "routePath" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeometryPointDTO"
+            }
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "warning" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RouteGeometryPointDTO" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "RouteMatchRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "context" : {
+            "type" : "string"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "maxDestinationWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxPickupWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "RouteMatchResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "activeTripId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "activeTripStartedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "availableSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "context" : {
+            "type" : "string"
+          },
+          "destinationSnapProvider" : {
+            "type" : "string"
+          },
+          "destinationSnappedToRoad" : {
+            "type" : "boolean"
+          },
+          "destinationWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "driverId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "driverName" : {
+            "type" : "string"
+          },
+          "dropoffLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "dropoffLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "dropoffPointName" : {
+            "type" : "string"
+          },
+          "dropoffPointType" : {
+            "type" : "string"
+          },
+          "dropoffRouteOffsetMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dropoffWalkPolyline" : {
+            "type" : "string"
+          },
+          "matchQuality" : {
+            "type" : "string"
+          },
+          "meetOthers" : {
+            "type" : "boolean"
+          },
+          "ownPickup" : {
+            "type" : "string"
+          },
+          "pickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pickupPointName" : {
+            "type" : "string"
+          },
+          "pickupPointType" : {
+            "type" : "string"
+          },
+          "pickupRouteOffsetMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pickupSnapProvider" : {
+            "type" : "string"
+          },
+          "pickupSnappedToRoad" : {
+            "type" : "boolean"
+          },
+          "pickupWalkMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pickupWalkPolyline" : {
+            "type" : "string"
+          },
+          "rejectionReason" : {
+            "type" : "string"
+          },
+          "remainingSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "requestable" : {
+            "type" : "boolean"
+          },
+          "requestedDestinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedDestinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedPickupLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedPickupLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "requestedSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reservedSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeDestinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeDestinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeDestinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "routeDestinationStopName" : {
+            "type" : "string"
+          },
+          "routeDistanceMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeEncodedPolyline" : {
+            "type" : "string"
+          },
+          "routeOfferId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "routeOriginLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeOriginLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "routeOriginStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "routeOriginStopName" : {
+            "type" : "string"
+          },
+          "routePath" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeometryPointDTO"
+            }
+          },
+          "routingProvider" : {
+            "type" : "string"
+          },
+          "walkDistanceSource" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RouteOfferRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "availableSeats" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 6,
+            "minimum" : 0
+          },
+          "companyOnly" : {
+            "type" : "boolean"
+          },
+          "context" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "departureTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "eventId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "originLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "selectedCandidateKey" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "context" ]
+      },
+      "RouteOfferResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "activeForPassengers" : {
+            "type" : "boolean"
+          },
+          "activeTripId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "activeTripStartedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "activeTripStatus" : {
+            "type" : "string"
+          },
+          "availableSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "companyOnly" : {
+            "type" : "boolean"
+          },
+          "context" : {
+            "type" : "string"
+          },
+          "coveredStopCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "coveredStopIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "departureTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "destinationStopName" : {
+            "type" : "string"
+          },
+          "driverId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "driverName" : {
+            "type" : "string"
+          },
+          "driverRewardPointBalance" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "estimatedRewardPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "originLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originStopName" : {
+            "type" : "string"
+          },
+          "rewardPointsPerPassenger" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeCandidateSource" : {
+            "type" : "string"
+          },
+          "routeCandidateWarning" : {
+            "type" : "string"
+          },
+          "routeDistanceMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeEncodedPolyline" : {
+            "type" : "string"
+          },
+          "routePath" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeometryPointDTO"
+            }
+          },
+          "routingComputedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "routingProvider" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RoutePreviewRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "context" : {
+            "type" : "string"
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "RoutePreviewResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "context" : {
+            "type" : "string"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "destinationStopName" : {
+            "type" : "string"
+          },
+          "originLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originStopName" : {
+            "type" : "string"
+          },
+          "routeDistanceMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeEncodedPolyline" : {
+            "type" : "string"
+          },
+          "routePath" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeometryPointDTO"
+            }
+          },
+          "routingProvider" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ShareLinkView" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StopSuggestionRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 180,
+            "minimum" : -180
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "routeOfferId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "latitude", "longitude" ]
+      },
+      "SubscriptionCheckoutRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "planId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "planId" ]
+      },
+      "SubscriptionCheckoutResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "checkoutUrl" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subscriptionId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "SubscriptionPlanResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "intervalType" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "type" : "number"
+          }
+        }
+      },
+      "TripSessionResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "context" : {
+            "type" : "string"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "destinationStopName" : {
+            "type" : "string"
+          },
+          "driverId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "driverName" : {
+            "type" : "string"
+          },
+          "driverRewardPointBalance" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "originStopId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originStopName" : {
+            "type" : "string"
+          },
+          "rewardPointsPerPassenger" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeDistanceMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "routeEncodedPolyline" : {
+            "type" : "string"
+          },
+          "routeOfferId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "routePath" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeometryPointDTO"
+            }
+          },
+          "routingProvider" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UpdateContextRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "activeContext" : {
+            "type" : "string"
+          }
+        }
+      },
+      "VenueCreateRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "acceptsDriverPoints" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "type" : "string"
+          },
+          "contactEmail" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "VenueResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "acceptsDriverPoints" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "type" : "string"
+          },
+          "contactEmail" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "VirtualStopResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "companyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "createdByUserId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "eventId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "eventTitle" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "radiusMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stopType" : {
+            "type" : "string"
+          },
+          "temporaryStop" : {
+            "type" : "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "name" : "bearerAuth",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
+}

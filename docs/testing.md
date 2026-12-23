@@ -11,6 +11,10 @@ Dört katman var. Hepsi GitHub'da her push'ta kendiliğinden çalışır; yereld
 
 **Gerçek `social_db` veritabanına hiçbir test dokunmaz.** Testlerde Google, push ve SMS gibi dış servisler kapalıdır. Bu yüzden ücret çıkmaz, kota harcanmaz ve sonuç her seferinde aynıdır. Uygulama bu servisler yokken yerel yedek hesaplara düşer.
 
+## API sözleşmesi
+
+`ApiContractIT`, sunucunun verdiği API ile `docs/openapi.json` dosyasını karşılaştırır. Değişiklik isteyerek yapıldıysa `target/openapi.json` dosyasını (CI'da "openapi" dosyası) `docs/openapi.json` yerine koy. Alan silmeden önce yenisini ekle: telefonlardaki eski sürümler bir süre daha çalışır.
+
 ## Bir test nasıl hata yakalar
 
 Test, "şu girdiyi verirsem şu sonucu bekliyorum" diye yazılır. Gerçek sonuç beklenenden farklıysa test kırmızı olur ve neyin tutmadığını yazar. Örnek:

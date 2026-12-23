@@ -1,48 +1,29 @@
 # AGENTS.md
 
-Use this file as a short map, not as an encyclopedia.
+Atla! connects people in İzmir who drive to work with people who go the same way. It isn't a taxi. Safety comes before speed, and speed before features.
 
-## Repository intent
+## Read first
 
-This repo is a backend-first social/events/transport product that is being prepared for rapid AI-assisted iteration. Optimize for clarity, small safe changes, and easy handoff.
+1. `docs/claude-handoff.md`: the state, the rules that must stay, how to test
+2. `ARCHITECTURE.md`: how it is built and what is weak
+3. The `README.md` in the module you change
+4. `docs/features/README.md`: every optional feature and how to remove it
+5. `docs/design-tokens.md` for any screen
 
-## Where to look first
+## Rules
 
-0. `docs/claude-handoff.md` (current state, security invariants, how to test)
-1. `README.md`
-2. `docs/architecture.md`
-3. `docs/api-surface.md`
-4. `docs/ai-handoff.md`
-5. `docs/design-tokens.md`
-6. `docs/roadmap.md`
+- Java 21, MySQL. No secrets in files.
+- Use a module only through its interface. Don't add names to the lists in `ModuleBoundaryTest`.
+- A module that doesn't work is deleted and written again from its tests (`docs/decisions/002`).
+- A change in the tables is a new Flyway file. Never edit an old one.
+- A change in the API is also a change in `docs/openapi.json` (`ApiContractIT`).
+- A new table with personal data needs a `PersonalData` class, so that "delete my account" stays true.
+- Don't skip or weaken a test to make it green.
 
-## Working rules
-
-- Keep MySQL as the primary database.
-- Use Java 21.
-- Keep secrets out of source files.
-- Prefer adding DTOs and docs over expanding direct entity exposure.
-- Keep backend changes scoped and verifiable.
-- Respect the UI palette in `docs/design-tokens.md`.
-
-## Commands
-
-Windows PowerShell:
+## Commands (Windows PowerShell)
 
 ```powershell
-.\scripts\maven.ps1 clean compile
+.\scripts\maven.ps1 test
 .\scripts\run-backend.ps1
+cd frontend; npx tsc -b --force; npx vite build
 ```
-
-## Current priorities
-
-1. Improve API contracts and replace direct entity payloads.
-2. Add smoke tests and API discoverability.
-3. Tighten frontend empty states, walkthrough polish, and edge-case handling.
-4. Prepare a reliable investor-demo script.
-
-## Known gaps
-
-- Limited test coverage.
-- Some controllers still accept entities directly.
-- Frontend exists under `frontend`, and route responses already include coordinates for map rendering.

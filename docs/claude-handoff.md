@@ -5,7 +5,7 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 
 ## Branch state
 - `main`: merged `onurtamer` + Atla! rebrand + safe pickup rules + optional features (flags) + JWT/demo-seed hardening + test/CI infrastructure.
-- `ek-ozellikler/sohbet-engelleme` (local only, not pushed): **parked** features (in-app chat with leak filter, user blocking, repeat-pair limit). Do NOT merge or reimplement them unless the owner asks.
+- `ek-ozellikler/sohbet-engelleme` (local only, not pushed): **parked** features (in-app chat with leak filter, user blocking, repeat-pair limit). Blocking and the repeat limit were written again in `transport/pairing`; only the chat is still parked. Do NOT merge the branch.
 
 ## Non-negotiable invariants (tests enforce most of them)
 1. **JWT secret**: `APP_JWT_SECRET` is required. The old default `change-me-please-…` is refused in every environment (`JwtUtil`). Never add a fallback secret.
@@ -19,6 +19,9 @@ Product name is **Atla!** (repo/package still called `social`). Backend: Spring 
 9. **Payment webhooks** are applied once, under a row lock, and only when the amount matches (`PaymentWebhookIT`). Lock order: payment first, then reservation.
 10. **Route changes take turns**: every change of a ride starts with `RouteOffers.lock` (route row first, then the ride). Never lock a ride before its route (`ConcurrencyIT`).
 11. **Schema**: only through a new Flyway file; never edit one that is on `main`.
+12. **API**: `docs/openapi.json` is the contract (`ApiContractIT`). Add a new field first and remove the old one later: phones keep old versions.
+13. **Personal data**: a module that keeps it implements `account/PersonalData`; `AccountIT` looks for a deleted person in every table.
+14. **Places people choose are private**: a temporary stop is visible only to its creator.
 
 ## Where things live
 - Feature flags: `config/FeatureFlags.java` (`app.features.<name>=false` disables; unlisted = on), `GET /api/features`, frontend `lib/features.ts` → `useFeature('<name>')`. Catalog with removal instructions: `docs/features/README.md`.
