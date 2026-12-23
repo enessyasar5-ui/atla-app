@@ -52,16 +52,20 @@ The tests use 25 saved İzmir routes, so they run without calling Google.
 
 ## Tests
 
-From the CI runs of 23 December 2026:
+From the CI runs of 24 December 2026:
 
 | Check | Result |
 |---|---|
-| Unit tests | 126 passed |
-| Integration and security tests, with a real MySQL | 142 passed |
+| Unit tests of the server | 165 passed |
+| Unit tests of the screens | 81 passed |
+| Integration and security tests, with a real MySQL | 148 passed |
+| Scenarios of the screens, with a fake server and a fake map | 55 passed |
 | Browser tests (Playwright) | 15 passed |
 | Frontend: types and build | passed |
 | Backend container: builds, starts, is not root | passed |
 | Security scans (secrets, packages, code) | passed |
+
+The tests are tested too. Once a week CI breaks 59 rules on purpose, one at a time, and a test must turn red each time.
 
 How it got there: [reports](docs/reports/README.md). Why it is built like this: [decisions](docs/decisions/README.md).
 
