@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Yönetici uçları /api/admin/** altında: yalnızca ROLE_ADMIN (SecurityConfig). */
+/** Yolcu itiraz eder; /api/admin/** altındaki uçlar yalnızca ROLE_ADMIN (SecurityConfig). */
 @RestController
 class StopObjectionController {
 

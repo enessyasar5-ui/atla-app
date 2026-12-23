@@ -1,6 +1,7 @@
 package com.startup.social.transport.objection;
 
 import com.startup.social.entity.User;
+import com.startup.social.transport.road.OwnStop;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -27,6 +28,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 class StopObjection {
 
+    static final int NOTE_LENGTH = 300;
+
     enum Status { OPEN, APPROVED, REJECTED }
 
     @Id
@@ -43,13 +46,15 @@ class StopObjection {
     @Column(nullable = false)
     private Double longitude;
 
+    /** Uygulamanın "hayır" deme nedeni; bilinmiyorsa boş. */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(length = 20)
-    private String reason;
+    private OwnStop.Reason reason;
 
-    @Column(length = 300)
+    @Column(length = NOTE_LENGTH)
     private String note;
 
-    /** Metin sütunu (MySQL enum değil): yeni durum eklemek için tablo değişmez. */
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)

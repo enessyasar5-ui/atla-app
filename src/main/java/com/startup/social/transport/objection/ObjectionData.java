@@ -22,12 +22,13 @@ class ObjectionData implements PersonalData {
 
     @Override
     public Object export(Long userId) {
-        return objections.findAllByUserId(userId).stream()
+        return objections.findAllByUser_Id(userId).stream()
                 .map(objection -> {
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("createdAt", objection.getCreatedAt());
                     row.put("latitude", objection.getLatitude());
                     row.put("longitude", objection.getLongitude());
+                    row.put("reason", objection.getReason() == null ? null : objection.getReason().name());
                     row.put("note", objection.getNote());
                     row.put("status", objection.getStatus().name());
                     return row;
@@ -35,11 +36,12 @@ class ObjectionData implements PersonalData {
                 .toList();
     }
 
+    /** Yöneticinin açtığı yer başkalarına da açıktır, o kalır; kişinin yazdığı not ve diğer yerler silinir. */
     @Override
     public void forget(Long userId) {
-        for (StopObjection objection : objections.findAllByUserId(userId)) {
+        for (StopObjection objection : objections.findAllByUser_Id(userId)) {
             if (objection.getStatus() == StopObjection.Status.APPROVED) {
-                objection.setNote(null); // onaylanan nokta herkes için açık kalır
+                objection.setNote(null);
             } else {
                 objections.delete(objection);
             }

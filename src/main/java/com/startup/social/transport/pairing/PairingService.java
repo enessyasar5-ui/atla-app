@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,7 +20,7 @@ import java.util.Set;
 class PairingService implements Pairing {
 
     private static final String BLOCK = "user-block";
-    private static final String REPEAT_LIMIT = "repeat-limit";
+    private static final String REPEAT = "repeat-limit";
 
     private final UserBlockRepository blocks;
     private final SharedRides rides;
@@ -48,27 +49,32 @@ class PairingService implements Pairing {
         features.require(BLOCK);
         User other = rides.otherPerson(user.getId(), rideRequestId)
                 .orElseThrow(() -> new NotFoundException("Ride request not found"));
-        accounts.lock(user.getId()); // iki kez basılırsa ikinci istek ilkini görsün
-        return view(blocks.findByBlockerIdAndBlockedId(user.getId(), other.getId()).orElseGet(() -> {
-            UserBlock block = new UserBlock();
-            block.setBlocker(user);
-            block.setBlocked(other);
-            block.setCreatedAt(LocalDateTime.now());
-            return blocks.save(block);
-        }));
+        User blocker = accounts.lock(user.getId()); // düğmeye iki kez basmak tek engel açar
+        return blocks.findByBlocker_IdAndBlocked_Id(blocker.getId(), other.getId())
+                .map(PairingService::view)
+                .orElseGet(() -> {
+                    UserBlock block = new UserBlock();
+                    block.setBlocker(blocker);
+                    block.setBlocked(other);
+                    block.setCreatedAt(LocalDateTime.now());
+                    return view(blocks.save(block));
+                });
     }
 
+    /** Başkasının engeli yokmuş gibi yanıtlanır: kimse engellendiğini buradan öğrenmesin. */
     @Override
     @Transactional
     public void unblock(User user, Long blockId) {
-        blocks.delete(blocks.findByIdAndBlockerId(blockId, user.getId())
+        features.require(BLOCK);
+        blocks.delete(blocks.findByIdAndBlocker_Id(blockId, user.getId())
                 .orElseThrow(() -> new NotFoundException("Block not found")));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<BlockedPerson> blockedBy(User user) {
-        return blocks.findAllByBlockerIdOrderByCreatedAtDesc(user.getId()).stream().map(PairingService::view).toList();
+        features.require(BLOCK);
+        return blocks.findAllByBlocker_IdOrderByCreatedAtDescIdDesc(user.getId()).stream().map(PairingService::view).toList();
     }
 
     @Override
@@ -77,22 +83,16 @@ class PairingService implements Pairing {
         return withDrivers(passengerId, List.of(driverId)).get(driverId);
     }
 
+    /** Sorulan her sürücü için bir yanıt vardır. */
     @Override
     @Transactional(readOnly = true)
     public Map<Long, Fit> withDrivers(Long passengerId, Collection<Long> driverIds) {
-        if (driverIds.isEmpty()) {
-            return Map.of();
-        }
         Set<Long> blocked = blockedWith(passengerId);
-        Map<Long, Integer> together = features.isEnabled(REPEAT_LIMIT)
-                ? rides.completedWithDrivers(passengerId, LocalDateTime.now().minusDays(days))
-                : Map.of();
+        Map<Long, Integer> together = features.isEnabled(REPEAT)
+                ? rides.completedWithDrivers(passengerId, LocalDateTime.now().minusDays(days)) : Map.of();
         Map<Long, Fit> fits = new HashMap<>();
         for (Long driverId : driverIds) {
-            int count = together.getOrDefault(driverId, 0);
-            fits.put(driverId, blocked.contains(driverId) ? Fit.BLOCKED
-                    : count > stopAfter ? Fit.TOO_OFTEN
-                    : count > oftenAfter ? Fit.OFTEN : Fit.OK);
+            fits.put(driverId, blocked.contains(driverId) ? Fit.BLOCKED : repeated(together.getOrDefault(driverId, 0)));
         }
         return fits;
     }
@@ -100,11 +100,26 @@ class PairingService implements Pairing {
     @Override
     @Transactional(readOnly = true)
     public Set<Long> blockedWith(Long userId) {
-        return features.isEnabled(BLOCK) ? Set.copyOf(blocks.blockedWith(userId)) : Set.of();
+        if (!features.isEnabled(BLOCK)) {
+            return Set.of();
+        }
+        Set<Long> people = new HashSet<>(blocks.blockedBy(userId));
+        people.addAll(blocks.blockersOf(userId));
+        return people;
+    }
+
+    private Fit repeated(int ridesTogether) {
+        if (ridesTogether > stopAfter) {
+            return Fit.TOO_OFTEN;
+        }
+        return ridesTogether > oftenAfter ? Fit.OFTEN : Fit.OK;
     }
 
     private static BlockedPerson view(UserBlock block) {
-        String name = block.getBlocked().getFullName();
-        return new BlockedPerson(block.getId(), name == null || name.isBlank() ? "Kullanıcı" : name.trim().split("\\s+")[0], block.getCreatedAt());
+        return new BlockedPerson(block.getId(), firstName(block.getBlocked().getFullName()), block.getCreatedAt());
+    }
+
+    private static String firstName(String fullName) {
+        return fullName == null ? "" : fullName.trim().split("\\s+")[0];
     }
 }

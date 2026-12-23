@@ -4,6 +4,7 @@ import com.startup.social.account.Accounts;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,7 +20,7 @@ import java.util.List;
 @RequestMapping("/api/blocks")
 class PairingController {
 
-    record BlockRequest(@NotNull Long rideRequestId) {
+    record BlockRequest(@NotNull(message = "Yolculuk seçilmedi") Long rideRequestId) {
     }
 
     private final Pairing pairing;
@@ -31,13 +32,13 @@ class PairingController {
     }
 
     @GetMapping
-    List<Pairing.BlockedPerson> mine() {
-        return pairing.blockedBy(accounts.current());
+    ResponseEntity<List<Pairing.BlockedPerson>> mine() {
+        return ResponseEntity.ok(pairing.blockedBy(accounts.current()));
     }
 
     @PostMapping
-    Pairing.BlockedPerson block(@RequestBody @Valid BlockRequest request) {
-        return pairing.block(accounts.current(), request.rideRequestId());
+    ResponseEntity<Pairing.BlockedPerson> block(@RequestBody @Valid BlockRequest request) {
+        return ResponseEntity.ok(pairing.block(accounts.current(), request.rideRequestId()));
     }
 
     @DeleteMapping("/{id}")

@@ -7,13 +7,12 @@ import java.util.List;
 
 interface StopObjectionRepository extends JpaRepository<StopObjection, Long> {
 
-    List<StopObjection> findAllByStatusOrderByCreatedAtAsc(StopObjection.Status status);
+    long countByUser_IdAndCreatedAtAfter(Long userId, LocalDateTime since);
 
-    List<StopObjection> findAllByStatusAndLatitudeBetweenAndLongitudeBetween(StopObjection.Status status,
-                                                                             double minLatitude, double maxLatitude,
-                                                                             double minLongitude, double maxLongitude);
+    List<StopObjection> findAllByStatusOrderByCreatedAtAscIdAsc(StopObjection.Status status);
 
-    long countByUserIdAndCreatedAtAfter(Long userId, LocalDateTime after);
+    List<StopObjection> findAllByStatusAndLatitudeBetweenAndLongitudeBetween(
+            StopObjection.Status status, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude);
 
-    List<StopObjection> findAllByUserId(Long userId);
+    List<StopObjection> findAllByUser_Id(Long userId);
 }
