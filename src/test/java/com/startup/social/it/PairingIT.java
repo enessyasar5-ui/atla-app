@@ -118,6 +118,60 @@ class PairingIT extends TransportScenario {
         assertFalse(match(passenger, usual).path("meetOthers").asBoolean());
     }
 
+    /** Her gün aynı yolu giden iki iş arkadaşı: yolda başka kimse yoksa yolcu sürücüsüz kalmamalı. */
+    @Test
+    void theUsualDriverStaysWhenThereIsNobodyElse() {
+        Map<String, Object> quietRoad = Map.of("context", "INDIVIDUAL", "requestedSeats", 1,
+                "pickupLatitude", 38.2000, "pickupLongitude", 27.9185, "destinationLatitude", 38.1200, "destinationLongitude", 27.7815);
+        Driver usual = driverWithActiveTrip(3);
+        String passenger = subscribedPassenger();
+        long ride = approvedRide(usual, passenger);
+        ok(call("PATCH", "/api/routes/requests/" + ride + "/status?status=COMPLETED", usual.token(), null));
+        rodeTogetherBefore(ride, 6);
+        moveToQuietRoad(usual);
+
+        assertTrue(usualIsSuggested(passenger, quietRoad, usual), "başka sürücü yok");
+
+        Driver other = driverWithActiveTrip(3);
+        moveToQuietRoad(other);
+        assertFalse(usualIsSuggested(passenger, quietRoad, usual), "başka uygun sürücü var");
+        Map<String, Object> seat = new java.util.HashMap<>(quietRoad);
+        seat.put("routeOfferId", usual.routeId());
+        Response refused = call("POST", "/api/routes/requests", passenger, seat);
+        assertEquals(List.of(409, "MEET_OTHERS"), List.of(refused.status(), String.valueOf(refused.code())), refused.raw());
+
+        // Diğer sürücünün yeri dolunca yolcu yine her zamanki sürücüsüyle gidebilir
+        Map<String, Object> allSeats = new java.util.HashMap<>(quietRoad);
+        allSeats.put("routeOfferId", other.routeId());
+        allSeats.put("requestedSeats", 3);
+        ok(call("POST", "/api/routes/requests", subscribedPassenger(), allSeats));
+        assertTrue(usualIsSuggested(passenger, quietRoad, usual));
+        ok(call("POST", "/api/routes/requests", passenger, seat));
+        ok(call("PATCH", "/api/routes/" + usual.routeId() + "/end", usual.token(), null));
+        ok(call("PATCH", "/api/routes/" + other.routeId() + "/end", other.token(), null));
+    }
+
+    private void moveToQuietRoad(Driver driver) {
+        var route = routes.findById(driver.routeId()).orElseThrow();
+        route.setRoutePathJson("[{\"latitude\":38.23,\"longitude\":27.97},{\"latitude\":38.09,\"longitude\":27.73}]");
+        route.setRouteEncodedPolyline(null);
+        route.setRouteStepsJson(null);
+        route.setNoStopRangesJson(null);
+        routes.save(route);
+    }
+
+    private boolean usualIsSuggested(String passenger, Map<String, Object> search, Driver usual) {
+        Response found = call("POST", "/api/routes/matches", passenger, search);
+        ok(found);
+        for (JsonNode match : found.body()) {
+            if (match.path("routeOfferId").asLong() == usual.routeId()) {
+                assertTrue(match.path("requestable").asBoolean() && match.path("meetOthers").asBoolean(), match.toString());
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void rodeTogetherBefore(long rideId, int times) {
         RideRequest done = rideRequests.findById(rideId).orElseThrow();
         for (int i = 0; i < times; i++) {
