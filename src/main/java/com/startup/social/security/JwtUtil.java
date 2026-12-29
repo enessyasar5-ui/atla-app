@@ -1,21 +1,36 @@
 package com.startup.social.security;
 
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
-import java.util.Date;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 
+/** Giris token'i: yalnizca imzali (HMAC) token uretir ve kabul eder. Sifreli (JWE) ya da imzasiz token reddedilir. */
 @Component
 public class JwtUtil {
 
     /** application.properties'teki bilinen gelistirme varsayilani. Prod'da ASLA kullanilmamali. */
     private static final String INSECURE_DEFAULT_SECRET = "change-me-please-change-me-please-1234567890";
 
-    private final String secret;
-    private final long expirationMillis;
+    private final MacAlgorithm algorithm;
+    private final JwtEncoder encoder;
+    private final JwtDecoder decoder;
+    private final Duration lifetime;
 
     public JwtUtil(@Value("${app.jwt.secret}") String secret,
                    @Value("${app.jwt.expiration-hours:24}") long expirationHours,
@@ -35,37 +50,43 @@ public class JwtUtil {
                     "Guvenli olmayan varsayilan JWT anahtari kullanilamaz. APP_JWT_SECRET'i guclu, rastgele bir degerle ayarlayin "
                             + "(python scripts/generate-jwt-secret.py).");
         }
-        this.secret = secret;
-        this.expirationMillis = expirationHours * 60L * 60L * 1000L;
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        this.algorithm = strongestFor(bytes.length);
+        SecretKey key = new SecretKeySpec(bytes, "HmacSHA" + algorithm.getName().substring(2));
+        this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
+        NimbusJwtDecoder nimbus = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(algorithm).build();
+        // Varsayilan 60 saniyelik tolerans yok: suresi dolan token hemen gecersizdir.
+        nimbus.setJwtValidator(new JwtTimestampValidator(Duration.ZERO));
+        this.decoder = nimbus;
+        this.lifetime = Duration.ofHours(expirationHours);
     }
 
-    private SecretKey getKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
+    private static MacAlgorithm strongestFor(int keyBytes) {
+        if (keyBytes >= 64) {
+            return MacAlgorithm.HS512;
+        }
+        return keyBytes >= 48 ? MacAlgorithm.HS384 : MacAlgorithm.HS256;
     }
 
     public String generateToken(String email) {
-        return Jwts.builder()
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(email)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expirationMillis))
-                .signWith(getKey())
-                .compact();
+                .issuedAt(now)
+                .expiresAt(now.plus(lifetime))
+                .build();
+        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(algorithm).build(), claims)).getTokenValue();
     }
 
     public String extractEmail(String token) {
-        return Jwts.parser()
-                .verifyWith(getKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
+        return decoder.decode(token).getSubject();
     }
 
     public boolean isTokenValid(String token) {
         try {
             extractEmail(token);
             return true;
-        } catch (Exception e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
     }

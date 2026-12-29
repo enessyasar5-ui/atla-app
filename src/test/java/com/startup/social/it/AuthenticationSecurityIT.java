@@ -1,7 +1,11 @@
 package com.startup.social.it;
 
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Kimlik doğrulama, oturum ve genel HTTP güvenliği (OWASP A01/A02/A05/A07). */
 class AuthenticationSecurityIT extends ApiIT {
 
+    private static final String SERVER_SECRET = "integration-tests-only-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
+
     @ParameterizedTest(name = "girişsiz {0} → 401")
     @ValueSource(strings = {
             "/api/me", "/api/routes/requests", "/api/reservations", "/api/privacy", "/api/privacy/export",
@@ -32,18 +38,15 @@ class AuthenticationSecurityIT extends ApiIT {
 
     @Test
     void forgedTokensAreRejected() {
+        // Kontrol: aynı yöntemle, doğru anahtarla imzalanan token girer. Yoksa aşağıdakiler yanlış nedenle reddediliyor olabilir.
+        assertEquals(200, withRawToken("GET", "/api/me", signed(SERVER_SECRET, DEMO)).status());
+
         // Başka anahtarla imzalanmış, admin e-postası taşıyan token
-        String foreign = Jwts.builder().subject(DEMO).issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 3_600_000))
-                .signWith(Keys.hmacShaKeyFor("attacker-secret-0123456789-abcdefghijklmnopqrstuvwxyz".getBytes(StandardCharsets.UTF_8)))
-                .compact();
+        String foreign = signed("attacker-secret-0123456789-abcdefghijklmnopqrstuvwxyz", DEMO);
         assertEquals(401, withRawToken("GET", "/api/me", foreign).status());
 
         // Eski, herkesin bildiği varsayılan anahtarla imzalanmış token
-        String withOldDefault = Jwts.builder().subject(DEMO).issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 3_600_000))
-                .signWith(Keys.hmacShaKeyFor("change-me-please-change-me-please-1234567890".getBytes(StandardCharsets.UTF_8)))
-                .compact();
+        String withOldDefault = signed("change-me-please-change-me-please-1234567890", DEMO);
         assertEquals(401, withRawToken("GET", "/api/me", withOldDefault).status());
 
         // "alg: none" — imzasız token hilesi
@@ -62,10 +65,7 @@ class AuthenticationSecurityIT extends ApiIT {
 
     @Test
     void validTokenOfDeletedOrUnknownUserIsRejected() {
-        String unknown = Jwts.builder().subject("nobody-" + System.nanoTime() + "@example.com").issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 3_600_000))
-                .signWith(Keys.hmacShaKeyFor("integration-tests-only-secret-0123456789-abcdefghijklmnopqrstuvwxyz".getBytes(StandardCharsets.UTF_8)))
-                .compact();
+        String unknown = signed(SERVER_SECRET, "nobody-" + System.nanoTime() + "@example.com");
         assertEquals(401, withRawToken("GET", "/api/me", unknown).status());
     }
 
@@ -151,6 +151,20 @@ class AuthenticationSecurityIT extends ApiIT {
         Response app = send("OPTIONS", "/api/me", null, null, Map.of(
                 "Origin", "http://localhost:5173", "Access-Control-Request-Method", "GET"));
         assertEquals("http://localhost:5173", app.headers().firstValue("Access-Control-Allow-Origin").orElse(null));
+    }
+
+    /** Sunucunun kullandığı kütüphane kodundan bağımsız, elle imzalanmış token. */
+    private static String signed(String secret, String email) {
+        int length = secret.getBytes(StandardCharsets.UTF_8).length;
+        JWSAlgorithm algorithm = length >= 64 ? JWSAlgorithm.HS512 : length >= 48 ? JWSAlgorithm.HS384 : JWSAlgorithm.HS256;
+        SignedJWT jwt = new SignedJWT(new JWSHeader(algorithm), new JWTClaimsSet.Builder().subject(email).issueTime(new Date())
+                .expirationTime(new Date(System.currentTimeMillis() + 3_600_000)).build());
+        try {
+            jwt.sign(new MACSigner(secret));
+        } catch (JOSEException e) {
+            throw new IllegalStateException(e);
+        }
+        return jwt.serialize();
     }
 
     private static String b64(String json) {

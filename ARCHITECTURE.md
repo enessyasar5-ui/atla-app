@@ -56,7 +56,7 @@ From the CI runs of 24 December 2026:
 
 | Check | Result |
 |---|---|
-| Unit tests of the server | 165 passed |
+| Unit tests of the server | 166 passed |
 | Unit tests of the screens | 81 passed |
 | Integration and security tests, with a real MySQL | 148 passed |
 | Scenarios of the screens, with a fake server and a fake map | 55 passed |
